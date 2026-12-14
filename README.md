@@ -11,10 +11,10 @@ Todo o código principal reside em **um único arquivo** (`driver-backup.ps1`). 
 Como roda diretamente em memória, **não é bloqueado pela `ExecutionPolicy` do PowerShell** e não precisa do `Iniciar.bat`.
 
 1. Abra o **PowerShell como Administrador** na máquina alvo (com acesso à internet).
-2. Execute o comando abaixo substituindo `<USUARIO>/<REPO>` e `<BRANCH>` pelos dados do seu repositório GitHub:
+2. Execute o comando abaixo:
 
 ```powershell
-irm "https://raw.githubusercontent.com/<USUARIO>/<REPO>/<BRANCH>/driver-backup.ps1" | iex
+irm "https://raw.githubusercontent.com/marllonferreira/CLI-Driver-Backup/main/driver-backup.ps1" | iex
 ```
 
 ---
