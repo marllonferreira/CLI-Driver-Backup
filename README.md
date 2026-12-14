@@ -1,6 +1,6 @@
-# CLI Driver Backup
+# CLI Master Win
 
-Ferramenta com interface gráfica nativa para Windows 10/11 que realiza backup completo ou personalizado de drivers (com pastas organizadas e legíveis) e restauração validada por `info-backup.txt`, funcionando em **Modo Local** (pendrive/pasta) e **Modo Remoto via Git**.
+Suíte completa com interface gráfica nativa para Windows 10/11 voltada para bancada técnica: **Backup/Restauração de Drivers**, **Otimização (WinScript)**, **Personalização de Interface**, **Controle de Sistema** e **Diagnóstico/Estresse de Hardware**, com seletor de tema (**Automático**, **Escuro** e **Claro**), funcionando em **Modo Local** (pendrive/pasta) e **Modo Remoto via Git**.
 
 Todo o código principal reside em **um único arquivo** (`driver-backup.ps1`). Para facilitar a execução local por duplo clique em máquinas com restrição de `ExecutionPolicy`, o repositório também inclui o atalho `Iniciar.bat`.
 
@@ -14,7 +14,7 @@ Como roda diretamente em memória, **não é bloqueado pela `ExecutionPolicy` do
 2. Execute o comando abaixo:
 
 ```powershell
-irm "https://raw.githubusercontent.com/marllonferreira/CLI-Driver-Backup/main/driver-backup.ps1" | iex
+irm "https://raw.githubusercontent.com/marllonferreira/CLI-Master-Win/main/driver-backup.ps1" | iex
 ```
 
 ---
@@ -30,7 +30,7 @@ irm "https://raw.githubusercontent.com/marllonferreira/CLI-Driver-Backup/main/dr
 
 ---
 
-## Funcionalidades (5 Abas)
+## Funcionalidades (6 Abas)
 
 > Consulte o manual completo com todas as funções e descrições detalhadas em **[FUNCOES.md](FUNCOES.md)**.
 
@@ -49,6 +49,10 @@ irm "https://raw.githubusercontent.com/marllonferreira/CLI-Driver-Backup/main/dr
    - Painel dedicado de personalização visual do Windows 10/11 com **detecção de estado atual** e **alternância reversível (1 clique)** para: Modo Escuro/Claro, Menu de Contexto Clássico (Win10/Win11), Visualizador de Fotos Clássico, Extensões de Arquivos, Finalizar Tarefa na barra, Arquivos Ocultos, Barra de Tarefas à esquerda/centro, Apps Recentes no Iniciar, Página Inicial das Configurações e Início/Galeria do Explorer.
 5. **Sistema**:
    - Controle direto com leitura de estado atual para **Planos de Energia** (Equilibrado, Alto Desempenho, Desempenho Máximo), **Windows Update** (Padrão, Apenas Segurança, Desativar, Verificar e Pausa de 20 anos), **Windows Defender** (Tempo Real, Limitar CPU, Varredura Rápida), **Hibernação**, **Fast Startup** e **Ponto de Restauração**.
+6. **Hardware**:
+   - Diagnóstico completo e monitoramento em tempo real dividido em 6 sub-abas: **CPU**, **Placa-Mãe**, **Memória**, **GPU**, **Discos** (NVMe/SATA, Firmware e S.M.A.R.T.) e **Sensores & Estresse**.
+   - Monitoramento em tempo real de temperaturas, VCore, potência (W), uso de CPU/RAM/GPU, clocks e ventoinhas via `libs\LibreHardwareMonitorLib.dll` (no Modo Remoto, carrega automaticamente em memória e limpa arquivos temporários).
+   - Teste de estresse de CPU (**Multi-Thread 100%**, **Multi-Thread 50%** ou **Single-Thread**) com trava térmica automática seletiva (`92°C`) marcada por padrão e exportação de relatório `.txt`.
 
 ## Estrutura de Pastas Gerada
 

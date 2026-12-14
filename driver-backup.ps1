@@ -14,8 +14,11 @@
 # ==============================================================================
 # CONFIGURAÇÕES GLOBAIS E ASSEMBLIES
 # ==============================================================================
-$script:ToolName    = "CLI Driver Backup"
-$script:ToolVersion = "1.0.1"
+$script:ToolName         = "CLI Master Win"
+$script:ToolVersion      = "2.0.0"
+$script:ThemeChoiceIndex = 0
+$script:InitialTabIndex  = 1
+$script:RestartGui       = $false
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -385,12 +388,14 @@ public class StyledMenuRenderer : ToolStripProfessionalRenderer {
     $state = [PSCustomObject]@{
         Control       = $container
         Button        = $btn
+        Arrow         = $lblArrow
         Menu          = $menu
         Items         = (New-Object System.Collections.ArrayList)
         SelectedIndex = -1
         SelectedItem  = $null
         OnChanged     = $null
     }
+    if ($null -ne $script:AllStyledCombos) { [void]$script:AllStyledCombos.Add($state) }
 
     $state | Add-Member -MemberType ScriptMethod -Name "AddItems" -Value {
         param([array]$List)
@@ -2796,6 +2801,411 @@ function Get-InterfaceTweaksCatalog {
 }
 
 # ==============================================================================
+# MOTOR DE DIAGNOSTICO DE HARDWARE, SENSORES (DLL) E ESTRESSE DE CPU
+# ==============================================================================
+
+function Resolve-MemoryTypeName {
+    param([int]$SmbiosType)
+    switch ($SmbiosType) {
+        20 { return "DDR" }
+        21 { return "DDR2" }
+        24 { return "DDR3" }
+        26 { return "DDR4" }
+        34 { return "DDR5" }
+        default { return "RAM ($SmbiosType)" }
+    }
+}
+
+function Get-HardwareInventory {
+    $cpus   = @(Get-CimInstance -ClassName Win32_Processor -ErrorAction SilentlyContinue)
+    $cs     = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue
+    $board  = Get-CimInstance -ClassName Win32_BaseBoard -ErrorAction SilentlyContinue
+    $bios   = Get-CimInstance -ClassName Win32_BIOS -ErrorAction SilentlyContinue
+    $mems   = @(Get-CimInstance -ClassName Win32_PhysicalMemory -ErrorAction SilentlyContinue)
+    $gpus   = @(Get-CimInstance -ClassName Win32_VideoController -ErrorAction SilentlyContinue)
+    $disks  = @(Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction SilentlyContinue)
+
+    $caches = @(Get-CimInstance -ClassName Win32_CacheMemory -ErrorAction SilentlyContinue)
+    $l1KB = 0
+    foreach ($c in $caches) { if ([int]$c.Level -eq 3 -and $c.InstalledSize) { $l1KB += [int]$c.InstalledSize } }
+
+    $cpu = $cpus | Select-Object -First 1
+    $cpuObj = [PSCustomObject]@{
+        Name          = if ($cpu) { $cpu.Name.Trim() } else { "Desconhecido" }
+        Manufacturer  = if ($cpu) { $cpu.Manufacturer.Trim() } else { "-" }
+        Socket        = if ($cpu -and $cpu.SocketDesignation) { $cpu.SocketDesignation.Trim() } else { "-" }
+        Architecture  = if ($env:PROCESSOR_ARCHITECTURE) { $env:PROCESSOR_ARCHITECTURE } else { "-" }
+        Cores         = if ($cpu) { [int]$cpu.NumberOfCores } else { 0 }
+        Threads       = if ($cpu) { [int]$cpu.NumberOfLogicalProcessors } else { [Environment]::ProcessorCount }
+        MaxClockMHz   = if ($cpu) { [int]$cpu.MaxClockSpeed } else { 0 }
+        CurClockMHz   = if ($cpu) { [int]$cpu.CurrentClockSpeed } else { 0 }
+        L1CacheKB     = $l1KB
+        L2CacheKB     = if ($cpu) { [int]$cpu.L2CacheSize } else { 0 }
+        L3CacheKB     = if ($cpu) { [int]$cpu.L3CacheSize } else { 0 }
+    }
+
+    $biosDateStr = "-"
+    if ($bios -and $bios.ReleaseDate) {
+        try { $biosDateStr = ([datetime]$bios.ReleaseDate).ToString("dd/MM/yyyy") } catch { $biosDateStr = "$($bios.ReleaseDate)" }
+    }
+    $boardObj = [PSCustomObject]@{
+        SystemModel  = if ($cs) { "$($cs.Manufacturer) $($cs.Model)".Trim() } else { "-" }
+        Manufacturer = if ($board -and $board.Manufacturer) { $board.Manufacturer.Trim() } else { "-" }
+        Product      = if ($board -and $board.Product) { $board.Product.Trim() } else { "-" }
+        Serial       = if ($board -and $board.SerialNumber) { $board.SerialNumber.Trim() } else { "-" }
+        BiosVendor   = if ($bios -and $bios.Manufacturer) { $bios.Manufacturer.Trim() } else { "-" }
+        BiosVersion  = if ($bios -and $bios.SMBIOSBIOSVersion) { $bios.SMBIOSBIOSVersion.Trim() } else { "-" }
+        BiosDate     = $biosDateStr
+    }
+
+    $slotList = @()
+    $slotIdx = 0
+    $totalMemBytes = 0
+    foreach ($m in $mems) {
+        $slotIdx++
+        $capBytes = [int64]$m.Capacity
+        $totalMemBytes += $capBytes
+        $capGB = [math]::Round($capBytes / 1GB, 2)
+        $loc = if ($m.DeviceLocator) { $m.DeviceLocator.Trim() } else { "Slot #$slotIdx" }
+        $nomSpd = if ($m.Speed) { [int]$m.Speed } else { 0 }
+        $cfgSpd = if ($m.ConfiguredClockSpeed) { [int]$m.ConfiguredClockSpeed } else { $nomSpd }
+        $cfgVolt = if ($m.ConfiguredVoltage) { [math]::Round([double]$m.ConfiguredVoltage / 1000, 2) } else { $null }
+        $mfg = if ($m.Manufacturer) { $m.Manufacturer.Trim() } else { "Desconhecido" }
+        $pn  = if ($m.PartNumber) { $m.PartNumber.Trim() } else { "-" }
+        $sn  = if ($m.SerialNumber) { $m.SerialNumber.Trim() } else { "-" }
+        $typ = Resolve-MemoryTypeName -SmbiosType ([int]$m.SMBIOSMemoryType)
+        $slotList += [PSCustomObject]@{
+            Label           = "$loc ($capGB GB $typ @ $cfgSpd MHz)"
+            Slot            = $loc
+            CapacityGB      = $capGB
+            SpeedMHz        = $cfgSpd
+            NominalSpeedMHz = $nomSpd
+            VoltageV        = $cfgVolt
+            Type            = $typ
+            Manufacturer    = $mfg
+            PartNumber      = $pn
+            Serial          = $sn
+        }
+    }
+    $totalRamGB = if ($totalMemBytes -gt 0) { [math]::Round($totalMemBytes / 1GB, 2) } elseif ($cs) { [math]::Round($cs.TotalPhysicalMemory / 1GB, 2) } else { 0 }
+
+    $gpuList = @()
+    foreach ($g in $gpus) {
+        $vramGB = if ($g.AdapterRAM) { [math]::Round([uint64]$g.AdapterRAM / 1GB, 2) } else { 0 }
+        $drvDate = "-"
+        if ($g.DriverDate) { try { $drvDate = ([datetime]$g.DriverDate).ToString("dd/MM/yyyy") } catch {} }
+        $res = if ($g.CurrentHorizontalResolution -and $g.CurrentVerticalResolution) { "$($g.CurrentHorizontalResolution) x $($g.CurrentVerticalResolution)" } else { "-" }
+        $hz  = if ($g.CurrentRefreshRate) { "$($g.CurrentRefreshRate) Hz" } else { "-" }
+        $gpuList += [PSCustomObject]@{
+            Name          = if ($g.Name) { $g.Name.Trim() } else { "GPU" }
+            VramGB        = $vramGB
+            DriverVersion = if ($g.DriverVersion) { $g.DriverVersion } else { "-" }
+            DriverDate    = $drvDate
+            Resolution    = $res
+            RefreshRate   = $hz
+        }
+    }
+
+    $diskList = @()
+    $physDisks = @(Get-PhysicalDisk -ErrorAction SilentlyContinue)
+    if ($physDisks.Count -gt 0) {
+        foreach ($pd in $physDisks) {
+            $szGB = if ($pd.Size) { [math]::Round([uint64]$pd.Size / 1GB, 1) } else { 0 }
+            $diskList += [PSCustomObject]@{
+                Model     = if ($pd.FriendlyName) { $pd.FriendlyName.Trim() } else { "Disco" }
+                MediaType = if ($pd.MediaType) { "$($pd.MediaType)" } else { "-" }
+                BusType   = if ($pd.BusType) { "$($pd.BusType)" } else { "-" }
+                Firmware  = if ($pd.FirmwareVersion) { $pd.FirmwareVersion.Trim() } else { "-" }
+                Serial    = if ($pd.SerialNumber) { $pd.SerialNumber.Trim() } else { "-" }
+                SizeGB    = $szGB
+                Health    = if ($pd.HealthStatus) { "$($pd.HealthStatus)" } else { "OK" }
+                OpStatus  = if ($pd.OperationalStatus) { "$($pd.OperationalStatus)" } else { "OK" }
+            }
+        }
+    } else {
+        foreach ($dk in $disks) {
+            $szGB = if ($dk.Size) { [math]::Round([uint64]$dk.Size / 1GB, 1) } else { 0 }
+            $diskList += [PSCustomObject]@{
+                Model     = if ($dk.Model) { $dk.Model.Trim() } else { "Disco" }
+                MediaType = if ($dk.MediaType) { $dk.MediaType } else { "-" }
+                BusType   = if ($dk.InterfaceType) { $dk.InterfaceType } else { "-" }
+                Firmware  = if ($dk.FirmwareRevision) { $dk.FirmwareRevision } else { "-" }
+                Serial    = if ($dk.SerialNumber) { $dk.SerialNumber.Trim() } else { "-" }
+                SizeGB    = $szGB
+                Health    = if ($dk.Status) { $dk.Status } else { "OK" }
+                OpStatus  = if ($dk.Status) { $dk.Status } else { "OK" }
+            }
+        }
+    }
+
+    return [PSCustomObject]@{
+        Cpu    = $cpuObj
+        Board  = $boardObj
+        Memory = [PSCustomObject]@{ TotalGB = $totalRamGB; Slots = $slotList }
+        Gpus   = $gpuList
+        Disks  = $diskList
+    }
+}
+
+function Import-NugetDllInMemory {
+    param(
+        [string]$AssemblyName,
+        [string]$LocalPath,
+        [string]$NugetUrl,
+        [string]$EntryPath
+    )
+    $existing = [System.AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { $_.GetName().Name -eq $AssemblyName } | Select-Object -First 1
+    if ($existing) { return @{ Assembly = $existing; Mode = "Mem" } }
+
+    if ($LocalPath -and (Test-Path -LiteralPath $LocalPath)) {
+        $bytes = [System.IO.File]::ReadAllBytes($LocalPath)
+        return @{ Assembly = [System.Reflection.Assembly]::Load($bytes); Mode = "Local" }
+    }
+
+    $tmpZip = Join-Path $env:TEMP ("cli-" + [guid]::NewGuid().ToString("N") + ".zip")
+    $tmpDll = Join-Path $env:TEMP ("cli-" + [guid]::NewGuid().ToString("N") + ".dll")
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri $NugetUrl -OutFile $tmpZip -UseBasicParsing -TimeoutSec 25
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $zip = [System.IO.Compression.ZipFile]::OpenRead($tmpZip)
+        $entry = $zip.Entries | Where-Object { $_.FullName -eq $EntryPath } | Select-Object -First 1
+        if (-not $entry) { $entry = $zip.Entries | Where-Object { $_.FullName -like "*$AssemblyName.dll" } | Select-Object -First 1 }
+        if ($entry) {
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $tmpDll, $true)
+            $zip.Dispose()
+            $bytes = [System.IO.File]::ReadAllBytes($tmpDll)
+            return @{ Assembly = [System.Reflection.Assembly]::Load($bytes); Mode = "Remoto" }
+        }
+        $zip.Dispose()
+    } finally {
+        Remove-Item -LiteralPath $tmpZip, $tmpDll -Force -ErrorAction SilentlyContinue
+    }
+    return $null
+}
+
+function Initialize-HardwareSensorEngine {
+    $state = [PSCustomObject]@{
+        Available = $false
+        Computer  = $null
+        Source    = "Indispon$([char]0x00ED)vel"
+        Error     = ""
+    }
+
+    try {
+        $libsDir = $null
+        $cands = @()
+        if ($PSScriptRoot) { $cands += (Join-Path $PSScriptRoot "libs") }
+        if ($MyInvocation.MyCommand.Path) { $cands += (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "libs") }
+        $cands += (Join-Path (Get-Location).Path "libs")
+        foreach ($c in $cands) { if ($c -and (Test-Path -LiteralPath $c)) { $libsDir = $c; break } }
+
+        $hidLocal = if ($libsDir) { Join-Path $libsDir "HidSharp.dll" } else { $null }
+        $lhmLocal = if ($libsDir) { Join-Path $libsDir "LibreHardwareMonitorLib.dll" } else { $null }
+
+        $hidRes = Import-NugetDllInMemory -AssemblyName "HidSharp" -LocalPath $hidLocal -NugetUrl "https://www.nuget.org/api/v2/package/HidSharp/2.1.0" -EntryPath "lib/net35/HidSharp.dll"
+        if ($hidRes -and $hidRes.Assembly) {
+            $script:HidSharpAsmRef = $hidRes.Assembly
+            if (-not $script:HidResolveBound) {
+                $script:HidResolveBound = $true
+                [System.AppDomain]::CurrentDomain.add_AssemblyResolve({
+                    param($sender, $args)
+                    if ($args.Name -like "HidSharp*" -and $script:HidSharpAsmRef) { return $script:HidSharpAsmRef }
+                    return $null
+                })
+            }
+        }
+
+        $lhmRes = Import-NugetDllInMemory -AssemblyName "LibreHardwareMonitorLib" -LocalPath $lhmLocal -NugetUrl "https://www.nuget.org/api/v2/package/LibreHardwareMonitorLib/0.9.3" -EntryPath "lib/net472/LibreHardwareMonitorLib.dll"
+        if ($lhmRes -and $lhmRes.Assembly) {
+            $state.Source = if ($lhmRes.Mode -eq "Local") { "Local (libs)" } elseif ($lhmRes.Mode -eq "Remoto") { "Remoto (Mem$([char]0x00F3)ria / Limpo)" } else { "Em Mem$([char]0x00F3)ria" }
+            $comp = $lhmRes.Assembly.CreateInstance("LibreHardwareMonitor.Hardware.Computer")
+            if ($comp) {
+                $comp.IsCpuEnabled         = $true
+                $comp.IsGpuEnabled         = $true
+                $comp.IsMotherboardEnabled = $true
+                $comp.IsMemoryEnabled      = $true
+                $comp.IsStorageEnabled     = $true
+                $comp.IsControllerEnabled  = $true
+                $comp.Open()
+                $state.Computer  = $comp
+                $state.Available = $true
+            }
+        }
+    } catch {
+        $state.Error = $_.Exception.Message
+    }
+    return $state
+}
+
+function Get-HardwareSensorsSnapshot {
+    param(
+        $Engine,
+        [string]$Scope = "All"
+    )
+
+    $snap = [PSCustomObject]@{
+        CpuTemp     = $null
+        CpuVoltage  = $null
+        CpuPowerW   = $null
+        CpuClockMHz = $null
+        CpuLoadPct  = $null
+        MemUsedGB   = $null
+        MemAvailGB  = $null
+        MemLoadPct  = $null
+        GpuName     = ""
+        GpuTemp     = $null
+        GpuLoadPct  = $null
+        GpuClockMHz = $null
+        GpuMemMB    = $null
+        DiskLoadPct = $null
+        DiskReadMBs = $null
+        DiskWriteMBs= $null
+        DiskTemps   = @()
+        FansRpm     = @()
+    }
+
+    if ($Scope -in @("All", "Disk")) {
+        try {
+            $dPerf = Get-CimInstance -ClassName Win32_PerfFormattedData_PerfDisk_PhysicalDisk -Filter "Name='_Total'" -ErrorAction SilentlyContinue
+            if ($dPerf) {
+                $snap.DiskLoadPct  = [math]::Min(100, [int]$dPerf.PercentDiskTime)
+                $snap.DiskReadMBs  = [math]::Round(([double]$dPerf.DiskReadBytesPersec / 1MB), 1)
+                $snap.DiskWriteMBs = [math]::Round(([double]$dPerf.DiskWriteBytesPersec / 1MB), 1)
+            }
+        } catch {}
+    }
+
+    if (-not $Engine -or -not $Engine.Available -or -not $Engine.Computer) {
+        if ($Scope -in @("All", "Memory")) {
+            try {
+                $osMem = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction SilentlyContinue
+                if ($osMem) {
+                    $totKB = [double]$osMem.TotalVisibleMemorySize
+                    $freeKB = [double]$osMem.FreePhysicalMemory
+                    $usedKB = [math]::Max(0, $totKB - $freeKB)
+                    $snap.MemUsedGB  = [math]::Round($usedKB / 1MB, 2)
+                    $snap.MemAvailGB = [math]::Round($freeKB / 1MB, 2)
+                    if ($totKB -gt 0) { $snap.MemLoadPct = [math]::Round(($usedKB / $totKB) * 100, 1) }
+                }
+            } catch {}
+        }
+        return $snap
+    }
+
+    $cpuCoreTemps = @()
+    $cpuClocks = @()
+
+    $visitHw = {
+        param($hw)
+        $tName = "$($hw.HardwareType)"
+        $needUpdate = ($Scope -eq "All") -or ($Scope -eq "Cpu" -and $tName -eq "Cpu") -or ($Scope -eq "Memory" -and $tName -eq "Memory") -or ($Scope -eq "Gpu" -and $tName -like "Gpu*") -or ($Scope -eq "Disk" -and $tName -eq "Storage")
+        if (-not $needUpdate) { return }
+        try { $hw.Update() } catch {}
+        foreach ($s in $hw.Sensors) {
+            if ($null -eq $s.Value) { continue }
+            $val = [double]$s.Value
+            $sType = "$($s.SensorType)"
+            $sName = "$($s.Name)"
+
+            if ($tName -eq "Cpu") {
+                if ($sType -eq "Temperature") {
+                    if ($sName -match "Package|Tctl|Tdie|CPU") { $snap.CpuTemp = [math]::Round($val, 1) }
+                    elseif ($sName -match "Core") { $cpuCoreTemps += $val }
+                } elseif ($sType -eq "Voltage" -and ($sName -match "Core|VID|CPU" -or $null -eq $snap.CpuVoltage)) {
+                    $snap.CpuVoltage = [math]::Round($val, 3)
+                } elseif ($sType -eq "Power" -and $sName -match "Package|CPU" -and $val -gt 0.1) {
+                    $snap.CpuPowerW = [math]::Round($val, 1)
+                } elseif ($sType -eq "Clock" -and $sName -match "Core" -and $val -gt 0) {
+                    $cpuClocks += $val
+                } elseif ($sType -eq "Load" -and $sName -eq "CPU Total") {
+                    $snap.CpuLoadPct = [math]::Round($val, 1)
+                }
+            } elseif ($tName -eq "Memory") {
+                if ($sType -eq "Data" -and $sName -eq "Memory Used") { $snap.MemUsedGB = [math]::Round($val, 2) }
+                elseif ($sType -eq "Data" -and $sName -eq "Memory Available") { $snap.MemAvailGB = [math]::Round($val, 2) }
+                elseif ($sType -eq "Load" -and $sName -eq "Memory") { $snap.MemLoadPct = [math]::Round($val, 1) }
+            } elseif ($tName -like "Gpu*") {
+                if (-not $snap.GpuName) { $snap.GpuName = $hw.Name }
+                if ($sType -eq "Temperature" -and $null -eq $snap.GpuTemp) { $snap.GpuTemp = [math]::Round($val, 1) }
+                if ($sType -eq "Load" -and $sName -match "Core|D3D 3D" -and $null -eq $snap.GpuLoadPct) { $snap.GpuLoadPct = [math]::Round($val, 1) }
+                if ($sType -eq "Clock" -and $sName -match "Core" -and $val -gt 0 -and $null -eq $snap.GpuClockMHz) { $snap.GpuClockMHz = [math]::Round($val, 0) }
+                if ($sType -eq "SmallData" -and $sName -match "D3D Dedicated Memory Used|GPU Memory Used|D3D Shared Memory Used" -and $null -eq $snap.GpuMemMB) { $snap.GpuMemMB = [math]::Round($val, 0) }
+            } elseif ($tName -eq "Storage") {
+                if ($sType -eq "Temperature" -and $sName -notmatch "Warning|Critical") {
+                    $snap.DiskTemps += "$($hw.Name): $([math]::Round($val, 0))$([char]0x00B0)C"
+                }
+            }
+
+            if ($sType -eq "Fan" -and $val -gt 0) {
+                $snap.FansRpm += "$sName : $([math]::Round($val, 0)) RPM"
+            }
+        }
+        foreach ($sub in $hw.SubHardware) { & $visitHw $sub }
+    }
+
+    foreach ($hw in $Engine.Computer.Hardware) { & $visitHw $hw }
+
+    if ($Scope -in @("All", "Cpu")) {
+        if ($null -eq $snap.CpuTemp -and $cpuCoreTemps.Count -gt 0) {
+            $snap.CpuTemp = [math]::Round((($cpuCoreTemps | Measure-Object -Maximum).Maximum), 1)
+        }
+        if ($cpuClocks.Count -gt 0) {
+            $snap.CpuClockMHz = [math]::Round((($cpuClocks | Measure-Object -Average).Average), 0)
+        } else {
+            try {
+                $pPerf = Get-CimInstance -ClassName Win32_PerfFormattedData_Counters_ProcessorInformation -Filter "Name='_Total'" -ErrorAction SilentlyContinue
+                if (-not $script:BaseCpuMHz) {
+                    $script:BaseCpuMHz = [int](Get-CimInstance -ClassName Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1).MaxClockSpeed
+                }
+                if ($pPerf -and $pPerf.PercentProcessorPerformance -gt 0 -and $script:BaseCpuMHz -gt 0) {
+                    $snap.CpuClockMHz = [math]::Round(($script:BaseCpuMHz * ($pPerf.PercentProcessorPerformance / 100.0)), 0)
+                }
+            } catch {}
+        }
+    }
+    return $snap
+}
+
+function Start-CpuStressWorkers {
+    param([int]$ThreadCount = 1)
+    $sync = [hashtable]::Synchronized(@{ Stop = $false })
+    $workers = @()
+    $n = [math]::Max(1, $ThreadCount)
+    for ($i = 0; $i -lt $n; $i++) {
+        $rs = [runspacefactory]::CreateRunspace()
+        $rs.Open()
+        $rs.SessionStateProxy.SetVariable("SyncFlag", $sync)
+        $ps = [powershell]::Create()
+        $ps.Runspace = $rs
+        [void]$ps.AddScript({
+            $x = 1.0001
+            while (-not $SyncFlag.Stop) {
+                for ($k = 0; $k -lt 50000; $k++) {
+                    $x = [Math]::Sqrt($x + 1.234567) * [Math]::Sin($x) + 1.5
+                    if ($x -gt 10000) { $x = 1.0001 }
+                }
+            }
+        })
+        $ar = $ps.BeginInvoke()
+        $workers += [PSCustomObject]@{ Runspace = $rs; PS = $ps; Async = $ar }
+    }
+    return [PSCustomObject]@{ Sync = $sync; Workers = $workers; Threads = $n }
+}
+
+function Stop-CpuStressWorkers {
+    param($StressHandle)
+    if (-not $StressHandle) { return }
+    try { $StressHandle.Sync.Stop = $true } catch {}
+    foreach ($w in $StressHandle.Workers) {
+        try { $w.PS.Stop() } catch {}
+        try { $w.PS.Dispose() } catch {}
+        try { $w.Runspace.Close() } catch {}
+        try { $w.Runspace.Dispose() } catch {}
+    }
+}
+
+# ==============================================================================
 # INTERFACE GRÁFICA MODERNA (2 ABAS: BACKUP | RESTAURAR DRIVERS)
 # ==============================================================================
 
@@ -2824,28 +3234,48 @@ function Show-DriverBackupGUI {
         }
     } catch {}
 
-    $isDark = Test-WindowsDarkMode
-    if ($isDark) {
-        $bgMain    = [System.Drawing.Color]::FromArgb(24, 24, 28)
-        $bgCard    = [System.Drawing.Color]::FromArgb(36, 36, 42)
-        $bgInput   = [System.Drawing.Color]::FromArgb(48, 48, 56)
-        $bgConsole = [System.Drawing.Color]::FromArgb(16, 16, 20)
-        $fgText    = [System.Drawing.Color]::FromArgb(242, 242, 247)
-        $fgMuted   = [System.Drawing.Color]::FromArgb(175, 175, 190)
-        $borderCol = [System.Drawing.Color]::FromArgb(75, 75, 88)
-        $accent    = [System.Drawing.Color]::FromArgb(0, 120, 215)
-        $accentOk  = [System.Drawing.Color]::FromArgb(52, 199, 122)
-    } else {
-        $bgMain    = [System.Drawing.Color]::FromArgb(243, 243, 247)
-        $bgCard    = [System.Drawing.Color]::FromArgb(255, 255, 255)
-        $bgInput   = [System.Drawing.Color]::FromArgb(248, 248, 252)
-        $bgConsole = [System.Drawing.Color]::FromArgb(250, 250, 252)
-        $fgText    = [System.Drawing.Color]::FromArgb(24, 24, 28)
-        $fgMuted   = [System.Drawing.Color]::FromArgb(95, 95, 108)
-        $borderCol = [System.Drawing.Color]::FromArgb(200, 200, 212)
-        $accent    = [System.Drawing.Color]::FromArgb(0, 103, 192)
-        $accentOk  = [System.Drawing.Color]::FromArgb(16, 137, 62)
+    $script:AllStyledCombos = New-Object System.Collections.ArrayList
+    $script:CurrentTabIndex = $script:InitialTabIndex
+    $script:CurrentHwSubTab = 1
+    $script:IsDarkMode = switch ($script:ThemeChoiceIndex) {
+        1 { $true }
+        2 { $false }
+        default { Test-WindowsDarkMode }
     }
+
+    $getPalette = {
+        param([bool]$Dark)
+        if ($Dark) {
+            return @{
+                Main    = [System.Drawing.Color]::FromArgb(24, 24, 28)
+                Card    = [System.Drawing.Color]::FromArgb(36, 36, 42)
+                Input   = [System.Drawing.Color]::FromArgb(48, 48, 56)
+                Console = [System.Drawing.Color]::FromArgb(16, 16, 20)
+                Text    = [System.Drawing.Color]::FromArgb(242, 242, 247)
+                Muted   = [System.Drawing.Color]::FromArgb(175, 175, 190)
+                Border  = [System.Drawing.Color]::FromArgb(75, 75, 88)
+                Accent  = [System.Drawing.Color]::FromArgb(0, 120, 215)
+                Ok      = [System.Drawing.Color]::FromArgb(52, 199, 122)
+            }
+        } else {
+            return @{
+                Main    = [System.Drawing.Color]::FromArgb(243, 243, 247)
+                Card    = [System.Drawing.Color]::FromArgb(255, 255, 255)
+                Input   = [System.Drawing.Color]::FromArgb(248, 248, 252)
+                Console = [System.Drawing.Color]::FromArgb(250, 250, 252)
+                Text    = [System.Drawing.Color]::FromArgb(24, 24, 28)
+                Muted   = [System.Drawing.Color]::FromArgb(95, 95, 108)
+                Border  = [System.Drawing.Color]::FromArgb(200, 200, 212)
+                Accent  = [System.Drawing.Color]::FromArgb(0, 103, 192)
+                Ok      = [System.Drawing.Color]::FromArgb(16, 137, 62)
+            }
+        }
+    }
+
+    $isDark    = $script:IsDarkMode
+    $pal       = & $getPalette -Dark $isDark
+    $bgMain    = $pal.Main; $bgCard = $pal.Card; $bgInput = $pal.Input; $bgConsole = $pal.Console
+    $fgText    = $pal.Text; $fgMuted = $pal.Muted; $borderCol = $pal.Border; $accent = $pal.Accent; $accentOk = $pal.Ok
 
     $fontTitle = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
     $fontSec   = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
@@ -2887,13 +3317,18 @@ function Show-DriverBackupGUI {
     $lblTitle.AutoSize = $true
     $pnlHeader.Controls.Add($lblTitle)
 
+    $cmbTheme = New-StyledComboBox -X 516 -Y 10 -Width 172 -Height 24 -BgInput $bgInput -FgText $fgText -BorderColor $borderCol -Accent $accent
+    $cmbTheme.AddItems(@("Tema: Autom$([char]0x00E1)tico", "Tema: Escuro", "Tema: Claro"))
+    $cmbTheme.SetIndex($script:ThemeChoiceIndex)
+    $pnlHeader.Controls.Add($cmbTheme.Control)
+
     $lblBadge = New-Object System.Windows.Forms.Label
     $lblBadge.Text = "Administrador [OK]"
     $lblBadge.ForeColor = $accentOk
     $lblBadge.Font = $fontSec
     $lblBadge.TextAlign = [System.Drawing.ContentAlignment]::MiddleRight
-    $lblBadge.Location = New-Object System.Drawing.Point(600, 12)
-    $lblBadge.Size = New-Object System.Drawing.Size(258, 22)
+    $lblBadge.Location = New-Object System.Drawing.Point(698, 12)
+    $lblBadge.Size = New-Object System.Drawing.Size(160, 22)
     $pnlHeader.Controls.Add($lblBadge)
 
     $lblSysInfo = New-Object System.Windows.Forms.Label
@@ -2907,37 +3342,44 @@ function Show-DriverBackupGUI {
     $btnTab1 = New-Object System.Windows.Forms.Button
     $btnTab1.Text = "Backup"
     $btnTab1.Location = New-Object System.Drawing.Point(16, 90)
-    $btnTab1.Size = New-Object System.Drawing.Size(168, 32)
+    $btnTab1.Size = New-Object System.Drawing.Size(139, 32)
     $btnTab1.FlatStyle = "Flat"; $btnTab1.FlatAppearance.BorderSize = 0; $btnTab1.Font = $fontSec
     $form.Controls.Add($btnTab1)
 
     $btnTab2 = New-Object System.Windows.Forms.Button
-    $btnTab2.Text = "Restaurar Drivers"
-    $btnTab2.Location = New-Object System.Drawing.Point(192, 90)
-    $btnTab2.Size = New-Object System.Drawing.Size(168, 32)
+    $btnTab2.Text = "Restaurar"
+    $btnTab2.Location = New-Object System.Drawing.Point(163, 90)
+    $btnTab2.Size = New-Object System.Drawing.Size(139, 32)
     $btnTab2.FlatStyle = "Flat"; $btnTab2.FlatAppearance.BorderSize = 0; $btnTab2.Font = $fontSec
     $form.Controls.Add($btnTab2)
 
     $btnTab3 = New-Object System.Windows.Forms.Button
     $btnTab3.Text = "Otimiza$([char]0x00E7)$([char]0x00E3)o"
-    $btnTab3.Location = New-Object System.Drawing.Point(368, 90)
-    $btnTab3.Size = New-Object System.Drawing.Size(168, 32)
+    $btnTab3.Location = New-Object System.Drawing.Point(310, 90)
+    $btnTab3.Size = New-Object System.Drawing.Size(139, 32)
     $btnTab3.FlatStyle = "Flat"; $btnTab3.FlatAppearance.BorderSize = 0; $btnTab3.Font = $fontSec
     $form.Controls.Add($btnTab3)
 
     $btnTab4 = New-Object System.Windows.Forms.Button
     $btnTab4.Text = "Interface"
-    $btnTab4.Location = New-Object System.Drawing.Point(544, 90)
-    $btnTab4.Size = New-Object System.Drawing.Size(168, 32)
+    $btnTab4.Location = New-Object System.Drawing.Point(457, 90)
+    $btnTab4.Size = New-Object System.Drawing.Size(139, 32)
     $btnTab4.FlatStyle = "Flat"; $btnTab4.FlatAppearance.BorderSize = 0; $btnTab4.Font = $fontSec
     $form.Controls.Add($btnTab4)
 
     $btnTab5 = New-Object System.Windows.Forms.Button
     $btnTab5.Text = "Sistema"
-    $btnTab5.Location = New-Object System.Drawing.Point(720, 90)
-    $btnTab5.Size = New-Object System.Drawing.Size(168, 32)
+    $btnTab5.Location = New-Object System.Drawing.Point(604, 90)
+    $btnTab5.Size = New-Object System.Drawing.Size(139, 32)
     $btnTab5.FlatStyle = "Flat"; $btnTab5.FlatAppearance.BorderSize = 0; $btnTab5.Font = $fontSec
     $form.Controls.Add($btnTab5)
+
+    $btnTab6 = New-Object System.Windows.Forms.Button
+    $btnTab6.Text = "Hardware"
+    $btnTab6.Location = New-Object System.Drawing.Point(751, 90)
+    $btnTab6.Size = New-Object System.Drawing.Size(137, 32)
+    $btnTab6.FlatStyle = "Flat"; $btnTab6.FlatAppearance.BorderSize = 0; $btnTab6.Font = $fontSec
+    $form.Controls.Add($btnTab6)
 
     $tabPanel1 = New-Object System.Windows.Forms.Panel
     $tabPanel1.Location = New-Object System.Drawing.Point(16, 130)
@@ -2972,6 +3414,13 @@ function Show-DriverBackupGUI {
     $tabPanel5.BackColor = $bgMain
     $tabPanel5.Visible = $false
     $form.Controls.Add($tabPanel5)
+
+    $tabPanel6 = New-Object System.Windows.Forms.Panel
+    $tabPanel6.Location = New-Object System.Drawing.Point(16, 130)
+    $tabPanel6.Size = New-Object System.Drawing.Size(872, 554)
+    $tabPanel6.BackColor = $bgMain
+    $tabPanel6.Visible = $false
+    $form.Controls.Add($tabPanel6)
 
     # Metadados compartilhados
     $autoTag = if ($sysMeta.OSCaption -match "Windows 11") { "win-11" }
@@ -4477,15 +4926,647 @@ function Show-DriverBackupGUI {
     & $refreshSystem5
 
     # ==========================================================================
+    # ABA 6: HARDWARE (INVENTARIO, TEMPO REAL, SENSORES VIA DLL E ESTRESSE CPU)
+    # ==========================================================================
+    $btnHwCpu = New-Object System.Windows.Forms.Button
+    $btnHwCpu.Text = "CPU"; $btnHwCpu.Font = $fontSec; $btnHwCpu.FlatStyle = "Flat"; $btnHwCpu.FlatAppearance.BorderSize = 0
+    $btnHwCpu.Location = New-Object System.Drawing.Point(0, 0); $btnHwCpu.Size = New-Object System.Drawing.Size(139, 32)
+    $tabPanel6.Controls.Add($btnHwCpu)
+
+    $btnHwBoard = New-Object System.Windows.Forms.Button
+    $btnHwBoard.Text = "Placa-M$([char]0x00E3)e"; $btnHwBoard.Font = $fontSec; $btnHwBoard.FlatStyle = "Flat"; $btnHwBoard.FlatAppearance.BorderSize = 0
+    $btnHwBoard.Location = New-Object System.Drawing.Point(147, 0); $btnHwBoard.Size = New-Object System.Drawing.Size(139, 32)
+    $tabPanel6.Controls.Add($btnHwBoard)
+
+    $btnHwMem = New-Object System.Windows.Forms.Button
+    $btnHwMem.Text = "Mem$([char]0x00F3)ria"; $btnHwMem.Font = $fontSec; $btnHwMem.FlatStyle = "Flat"; $btnHwMem.FlatAppearance.BorderSize = 0
+    $btnHwMem.Location = New-Object System.Drawing.Point(294, 0); $btnHwMem.Size = New-Object System.Drawing.Size(139, 32)
+    $tabPanel6.Controls.Add($btnHwMem)
+
+    $btnHwGpu = New-Object System.Windows.Forms.Button
+    $btnHwGpu.Text = "GPU"; $btnHwGpu.Font = $fontSec; $btnHwGpu.FlatStyle = "Flat"; $btnHwGpu.FlatAppearance.BorderSize = 0
+    $btnHwGpu.Location = New-Object System.Drawing.Point(441, 0); $btnHwGpu.Size = New-Object System.Drawing.Size(139, 32)
+    $tabPanel6.Controls.Add($btnHwGpu)
+
+    $btnHwDisk = New-Object System.Windows.Forms.Button
+    $btnHwDisk.Text = "Discos"; $btnHwDisk.Font = $fontSec; $btnHwDisk.FlatStyle = "Flat"; $btnHwDisk.FlatAppearance.BorderSize = 0
+    $btnHwDisk.Location = New-Object System.Drawing.Point(588, 0); $btnHwDisk.Size = New-Object System.Drawing.Size(139, 32)
+    $tabPanel6.Controls.Add($btnHwDisk)
+
+    $btnHwStress = New-Object System.Windows.Forms.Button
+    $btnHwStress.Text = "Sensores/Estresse"; $btnHwStress.Font = $fontSec; $btnHwStress.FlatStyle = "Flat"; $btnHwStress.FlatAppearance.BorderSize = 0
+    $btnHwStress.Location = New-Object System.Drawing.Point(735, 0); $btnHwStress.Size = New-Object System.Drawing.Size(137, 32)
+    $tabPanel6.Controls.Add($btnHwStress)
+
+    # Sub-paineis (872 x 462)
+    $pnlHwCpu    = New-Object System.Windows.Forms.Panel; $pnlHwCpu.Location = New-Object System.Drawing.Point(0, 40); $pnlHwCpu.Size = New-Object System.Drawing.Size(872, 462); $pnlHwCpu.BackColor = $bgCard; $tabPanel6.Controls.Add($pnlHwCpu)
+    $pnlHwBoard  = New-Object System.Windows.Forms.Panel; $pnlHwBoard.Location = New-Object System.Drawing.Point(0, 40); $pnlHwBoard.Size = New-Object System.Drawing.Size(872, 462); $pnlHwBoard.BackColor = $bgCard; $pnlHwBoard.Visible = $false; $tabPanel6.Controls.Add($pnlHwBoard)
+    $pnlHwMem    = New-Object System.Windows.Forms.Panel; $pnlHwMem.Location = New-Object System.Drawing.Point(0, 40); $pnlHwMem.Size = New-Object System.Drawing.Size(872, 462); $pnlHwMem.BackColor = $bgCard; $pnlHwMem.Visible = $false; $tabPanel6.Controls.Add($pnlHwMem)
+    $pnlHwGpu    = New-Object System.Windows.Forms.Panel; $pnlHwGpu.Location = New-Object System.Drawing.Point(0, 40); $pnlHwGpu.Size = New-Object System.Drawing.Size(872, 462); $pnlHwGpu.BackColor = $bgCard; $pnlHwGpu.Visible = $false; $tabPanel6.Controls.Add($pnlHwGpu)
+    $pnlHwDisk   = New-Object System.Windows.Forms.Panel; $pnlHwDisk.Location = New-Object System.Drawing.Point(0, 40); $pnlHwDisk.Size = New-Object System.Drawing.Size(872, 462); $pnlHwDisk.BackColor = $bgCard; $pnlHwDisk.Visible = $false; $tabPanel6.Controls.Add($pnlHwDisk)
+    $pnlHwStress = New-Object System.Windows.Forms.Panel; $pnlHwStress.Location = New-Object System.Drawing.Point(0, 40); $pnlHwStress.Size = New-Object System.Drawing.Size(872, 462); $pnlHwStress.BackColor = $bgMain; $pnlHwStress.Visible = $false; $tabPanel6.Controls.Add($pnlHwStress)
+
+    # --- SUB-ABA 1: CPU (TEMPO REAL + INVENTARIO) ---
+    $lblCpuLive6 = New-Object System.Windows.Forms.Label
+    $lblCpuLive6.Text = "Tempo Real: Uso -- %  |  Clock -- MHz  |  Temp -- $([char]0x00B0)C  |  VCore -- V  |  -- W"
+    $lblCpuLive6.Font = $fontSec; $lblCpuLive6.ForeColor = $accentOk
+    $lblCpuLive6.Location = New-Object System.Drawing.Point(18, 14); $lblCpuLive6.Size = New-Object System.Drawing.Size(836, 22)
+    $pnlHwCpu.Controls.Add($lblCpuLive6)
+
+    $txtHwCpu = New-Object System.Windows.Forms.TextBox
+    $txtHwCpu.Multiline = $true; $txtHwCpu.ReadOnly = $true; $txtHwCpu.BorderStyle = "None"; $txtHwCpu.ScrollBars = "None"; $txtHwCpu.TabStop = $false
+    $txtHwCpu.BackColor = $bgCard; $txtHwCpu.ForeColor = $fgText; $txtHwCpu.Font = $fontMono
+    $txtHwCpu.Location = New-Object System.Drawing.Point(18, 46); $txtHwCpu.Size = New-Object System.Drawing.Size(836, 398)
+    $txtHwCpu.Text = "Carregando informa$([char]0x00E7)$([char]0x00F5)es de hardware..."
+    $pnlHwCpu.Controls.Add($txtHwCpu)
+
+    # --- SUB-ABA 2: PLACA-MAE & BIOS ---
+    $txtHwBoard = New-Object System.Windows.Forms.TextBox
+    $txtHwBoard.Multiline = $true; $txtHwBoard.ReadOnly = $true; $txtHwBoard.BorderStyle = "None"; $txtHwBoard.ScrollBars = "None"; $txtHwBoard.TabStop = $false
+    $txtHwBoard.BackColor = $bgCard; $txtHwBoard.ForeColor = $fgText; $txtHwBoard.Font = $fontMono
+    $txtHwBoard.Location = New-Object System.Drawing.Point(18, 18); $txtHwBoard.Size = New-Object System.Drawing.Size(836, 426)
+    $pnlHwBoard.Controls.Add($txtHwBoard)
+
+    # --- SUB-ABA 3: MEMORIA (TEMPO REAL + PENTES INDIVIDUAIS) ---
+    $lblMemLive6 = New-Object System.Windows.Forms.Label
+    $lblMemLive6.Text = "Mem$([char]0x00F3)ria em Uso: -- GB / -- GB (--%)  |  Dispon$([char]0x00ED)vel: -- GB"
+    $lblMemLive6.Font = $fontSec; $lblMemLive6.ForeColor = $accentOk
+    $lblMemLive6.Location = New-Object System.Drawing.Point(18, 14); $lblMemLive6.Size = New-Object System.Drawing.Size(836, 22)
+    $pnlHwMem.Controls.Add($lblMemLive6)
+
+    $lblSlotSel6 = New-Object System.Windows.Forms.Label
+    $lblSlotSel6.Text = "Selecionar Pente / Slot:"; $lblSlotSel6.Font = $fontSec; $lblSlotSel6.ForeColor = $fgText
+    $lblSlotSel6.Location = New-Object System.Drawing.Point(18, 48); $lblSlotSel6.AutoSize = $true
+    $pnlHwMem.Controls.Add($lblSlotSel6)
+
+    $cmbSlot6 = New-StyledComboBox -X 195 -Y 44 -Width 410 -Height 26 -BgInput $bgInput -FgText $fgText -BorderColor $borderCol -Accent $accent
+    $pnlHwMem.Controls.Add($cmbSlot6.Control)
+
+    $txtHwMem = New-Object System.Windows.Forms.TextBox
+    $txtHwMem.Multiline = $true; $txtHwMem.ReadOnly = $true; $txtHwMem.BorderStyle = "None"; $txtHwMem.ScrollBars = "None"; $txtHwMem.TabStop = $false
+    $txtHwMem.BackColor = $bgCard; $txtHwMem.ForeColor = $fgText; $txtHwMem.Font = $fontMono
+    $txtHwMem.Location = New-Object System.Drawing.Point(18, 86); $txtHwMem.Size = New-Object System.Drawing.Size(836, 358)
+    $pnlHwMem.Controls.Add($txtHwMem)
+
+    # --- SUB-ABA 4: GPU (TEMPO REAL + INVENTARIO) ---
+    $lblGpuLive6 = New-Object System.Windows.Forms.Label
+    $lblGpuLive6.Text = "Tempo Real GPU: Uso -- %  |  Temp -- $([char]0x00B0)C  |  Clock -- MHz  |  VRAM Usada -- MB"
+    $lblGpuLive6.Font = $fontSec; $lblGpuLive6.ForeColor = $accentOk
+    $lblGpuLive6.Location = New-Object System.Drawing.Point(18, 14); $lblGpuLive6.Size = New-Object System.Drawing.Size(836, 22)
+    $pnlHwGpu.Controls.Add($lblGpuLive6)
+
+    $txtHwGpu = New-Object System.Windows.Forms.TextBox
+    $txtHwGpu.Multiline = $true; $txtHwGpu.ReadOnly = $true; $txtHwGpu.BorderStyle = "None"; $txtHwGpu.ScrollBars = "None"; $txtHwGpu.TabStop = $false
+    $txtHwGpu.BackColor = $bgCard; $txtHwGpu.ForeColor = $fgText; $txtHwGpu.Font = $fontMono
+    $txtHwGpu.Location = New-Object System.Drawing.Point(18, 46); $txtHwGpu.Size = New-Object System.Drawing.Size(836, 398)
+    $pnlHwGpu.Controls.Add($txtHwGpu)
+
+    # --- SUB-ABA 5: DISCOS (NVMe / SATA / FIRMWARE / SMART) ---
+    $lblDiskLive6 = New-Object System.Windows.Forms.Label
+    $lblDiskLive6.Text = "Tempo Real Disco: Uso -- %  |  Leitura: -- MB/s  |  Grava$([char]0x00E7)$([char]0x00E3)o: -- MB/s"
+    $lblDiskLive6.Font = $fontSec; $lblDiskLive6.ForeColor = $accentOk
+    $lblDiskLive6.Location = New-Object System.Drawing.Point(18, 14); $lblDiskLive6.Size = New-Object System.Drawing.Size(836, 22)
+    $pnlHwDisk.Controls.Add($lblDiskLive6)
+
+    $txtHwDisk = New-Object System.Windows.Forms.TextBox
+    $txtHwDisk.Multiline = $true; $txtHwDisk.ReadOnly = $true; $txtHwDisk.BorderStyle = "None"; $txtHwDisk.ScrollBars = "None"; $txtHwDisk.TabStop = $false
+    $txtHwDisk.BackColor = $bgCard; $txtHwDisk.ForeColor = $fgText; $txtHwDisk.Font = $fontMono
+    $txtHwDisk.Location = New-Object System.Drawing.Point(18, 46); $txtHwDisk.Size = New-Object System.Drawing.Size(836, 398)
+    $pnlHwDisk.Controls.Add($txtHwDisk)
+
+    # --- SUB-ABA 6: SENSORES & ESTRESSE DE CPU ---
+    $pnlSensCard6 = New-Object System.Windows.Forms.Panel
+    $pnlSensCard6.Location = New-Object System.Drawing.Point(0, 0); $pnlSensCard6.Size = New-Object System.Drawing.Size(872, 232); $pnlSensCard6.BackColor = $bgCard
+    $pnlHwStress.Controls.Add($pnlSensCard6)
+
+    $lblSensTitle6 = New-Object System.Windows.Forms.Label
+    $lblSensTitle6.Text = "Sensores em Tempo Real (LibreHardwareMonitorLib)"
+    $lblSensTitle6.Font = $fontSec; $lblSensTitle6.ForeColor = $fgText
+    $lblSensTitle6.Location = New-Object System.Drawing.Point(14, 10); $lblSensTitle6.AutoSize = $true
+    $pnlSensCard6.Controls.Add($lblSensTitle6)
+
+    $lblSensSrc6 = New-Object System.Windows.Forms.Label
+    $lblSensSrc6.Text = "Motor: Aguardando..."; $lblSensSrc6.ForeColor = $fgMuted
+    $lblSensSrc6.TextAlign = [System.Drawing.ContentAlignment]::MiddleRight
+    $lblSensSrc6.Location = New-Object System.Drawing.Point(450, 10); $lblSensSrc6.Size = New-Object System.Drawing.Size(408, 20)
+    $pnlSensCard6.Controls.Add($lblSensSrc6)
+
+    $lblCpuTempLive6 = New-Object System.Windows.Forms.Label
+    $lblCpuTempLive6.Text = "Temp. CPU: -- $([char]0x00B0)C"; $lblCpuTempLive6.Font = $fontTitle; $lblCpuTempLive6.ForeColor = $accentOk
+    $lblCpuTempLive6.Location = New-Object System.Drawing.Point(14, 42); $lblCpuTempLive6.Size = New-Object System.Drawing.Size(260, 30)
+    $pnlSensCard6.Controls.Add($lblCpuTempLive6)
+
+    $lblCpuMaxLive6 = New-Object System.Windows.Forms.Label
+    $lblCpuMaxLive6.Text = "Pico M$([char]0x00E1)x.: -- $([char]0x00B0)C"; $lblCpuMaxLive6.Font = $fontSec; $lblCpuMaxLive6.ForeColor = $fgMuted
+    $lblCpuMaxLive6.Location = New-Object System.Drawing.Point(286, 48); $lblCpuMaxLive6.Size = New-Object System.Drawing.Size(180, 22)
+    $pnlSensCard6.Controls.Add($lblCpuMaxLive6)
+
+    $lblCpuLoadLive6 = New-Object System.Windows.Forms.Label
+    $lblCpuLoadLive6.Text = "Uso CPU: -- %"; $lblCpuLoadLive6.Font = $fontSec; $lblCpuLoadLive6.ForeColor = $fgText
+    $lblCpuLoadLive6.Location = New-Object System.Drawing.Point(480, 48); $lblCpuLoadLive6.Size = New-Object System.Drawing.Size(160, 22)
+    $pnlSensCard6.Controls.Add($lblCpuLoadLive6)
+
+    $lblCpuVoltLive6 = New-Object System.Windows.Forms.Label
+    $lblCpuVoltLive6.Text = "VCore: -- V  |  -- W"; $lblCpuVoltLive6.Font = $fontSec; $lblCpuVoltLive6.ForeColor = $fgText
+    $lblCpuVoltLive6.Location = New-Object System.Drawing.Point(650, 48); $lblCpuVoltLive6.Size = New-Object System.Drawing.Size(208, 22)
+    $pnlSensCard6.Controls.Add($lblCpuVoltLive6)
+
+    $txtSensors6 = New-Object System.Windows.Forms.TextBox
+    $txtSensors6.Multiline = $true; $txtSensors6.ReadOnly = $true; $txtSensors6.BorderStyle = "FixedSingle"; $txtSensors6.ScrollBars = "Vertical"; $txtSensors6.TabStop = $false
+    $txtSensors6.BackColor = $bgConsole; $txtSensors6.ForeColor = $fgText; $txtSensors6.Font = $fontMono
+    $txtSensors6.Location = New-Object System.Drawing.Point(14, 82); $txtSensors6.Size = New-Object System.Drawing.Size(844, 136)
+    $pnlSensCard6.Controls.Add($txtSensors6)
+
+    # Card Estresse de CPU
+    $pnlStressCard6 = New-Object System.Windows.Forms.Panel
+    $pnlStressCard6.Location = New-Object System.Drawing.Point(0, 240); $pnlStressCard6.Size = New-Object System.Drawing.Size(872, 222); $pnlStressCard6.BackColor = $bgCard
+    $pnlHwStress.Controls.Add($pnlStressCard6)
+
+    $lblStressTitle6 = New-Object System.Windows.Forms.Label
+    $lblStressTitle6.Text = "Teste de Estresse de CPU"
+    $lblStressTitle6.Font = $fontSec; $lblStressTitle6.ForeColor = $fgText
+    $lblStressTitle6.Location = New-Object System.Drawing.Point(14, 12); $lblStressTitle6.AutoSize = $true
+    $pnlStressCard6.Controls.Add($lblStressTitle6)
+
+    $lblStressMode6 = New-Object System.Windows.Forms.Label
+    $lblStressMode6.Text = "Modo de Estresse:"
+    $lblStressMode6.Font = $fontSec; $lblStressMode6.ForeColor = $fgText
+    $lblStressMode6.Location = New-Object System.Drawing.Point(14, 48); $lblStressMode6.AutoSize = $true
+    $pnlStressCard6.Controls.Add($lblStressMode6)
+
+    $cmbStressMode6 = New-StyledComboBox -X 152 -Y 44 -Width 310 -Height 26 -BgInput $bgInput -FgText $fgText -BorderColor $borderCol -Accent $accent
+    $cmbStressMode6.AddItems(@(
+        "Multi-Thread (100% - Todos os N$([char]0x00FA)cleos)",
+        "Multi-Thread (50% - Carga Moderada)",
+        "Single-Thread (1 Thread)"
+    ))
+    $cmbStressMode6.SetIndex(0)
+    $pnlStressCard6.Controls.Add($cmbStressMode6.Control)
+
+    $chkThermalLimit6 = New-Object System.Windows.Forms.CheckBox
+    $chkThermalLimit6.Text = "Trava t$([char]0x00E9)rmica autom$([char]0x00E1)tica: parar se CPU atingir 92 $([char]0x00B0)C"
+    $chkThermalLimit6.ForeColor = $fgText; $chkThermalLimit6.Checked = $true
+    $chkThermalLimit6.Location = New-Object System.Drawing.Point(484, 47); $chkThermalLimit6.AutoSize = $true
+    $pnlStressCard6.Controls.Add($chkThermalLimit6)
+
+    $btnStressStart6 = New-Object System.Windows.Forms.Button
+    $btnStressStart6.Text = "Iniciar Estresse CPU"; $btnStressStart6.BackColor = $accent; $btnStressStart6.ForeColor = [System.Drawing.Color]::White
+    $btnStressStart6.Font = $fontSec; $btnStressStart6.FlatStyle = "Flat"; $btnStressStart6.FlatAppearance.BorderSize = 0
+    $btnStressStart6.Location = New-Object System.Drawing.Point(14, 92); $btnStressStart6.Size = New-Object System.Drawing.Size(210, 40)
+    $pnlStressCard6.Controls.Add($btnStressStart6)
+
+    $btnStressStop6 = New-Object System.Windows.Forms.Button
+    $btnStressStop6.Text = "Parar Estresse"; $btnStressStop6.BackColor = $bgInput; $btnStressStop6.ForeColor = $fgMuted
+    $btnStressStop6.Font = $fontSec; $btnStressStop6.FlatStyle = "Flat"; $btnStressStop6.FlatAppearance.BorderSize = 1; $btnStressStop6.FlatAppearance.BorderColor = $borderCol
+    $btnStressStop6.Location = New-Object System.Drawing.Point(236, 92); $btnStressStop6.Size = New-Object System.Drawing.Size(170, 40)
+    $btnStressStop6.Enabled = $false
+    $pnlStressCard6.Controls.Add($btnStressStop6)
+
+    $lblStressTimer6 = New-Object System.Windows.Forms.Label
+    $lblStressTimer6.Text = "Tempo: 00:00  |  Estado: Parado"
+    $lblStressTimer6.Font = $fontSec; $lblStressTimer6.ForeColor = $fgMuted
+    $lblStressTimer6.Location = New-Object System.Drawing.Point(424, 102); $lblStressTimer6.Size = New-Object System.Drawing.Size(434, 22)
+    $pnlStressCard6.Controls.Add($lblStressTimer6)
+
+    $lblStressWarn6 = New-Object System.Windows.Forms.Label
+    $lblStressWarn6.Text = "Dica de bancada: Use 'Multi-Thread (100%)' para testar aquecimento e cooler, ou 'Single-Thread' para validar pico de clock por n$([char]0x00FA)cleo."
+    $lblStressWarn6.ForeColor = $fgMuted
+    $lblStressWarn6.Location = New-Object System.Drawing.Point(14, 152); $lblStressWarn6.Size = New-Object System.Drawing.Size(844, 48)
+    $pnlStressCard6.Controls.Add($lblStressWarn6)
+
+    # Rodape Aba 6
+    $btnExportHw6 = New-Object System.Windows.Forms.Button
+    $btnExportHw6.Text = "Exportar Relat$([char]0x00F3)rio (.txt)"; $btnExportHw6.BackColor = $accent; $btnExportHw6.ForeColor = [System.Drawing.Color]::White
+    $btnExportHw6.Font = $fontSec; $btnExportHw6.FlatStyle = "Flat"; $btnExportHw6.FlatAppearance.BorderSize = 0
+    $btnExportHw6.Location = New-Object System.Drawing.Point(0, 512); $btnExportHw6.Size = New-Object System.Drawing.Size(210, 36)
+    $tabPanel6.Controls.Add($btnExportHw6)
+
+    $btnRefreshHw6 = New-Object System.Windows.Forms.Button
+    $btnRefreshHw6.Text = "Atualizar Hardware"; $btnRefreshHw6.BackColor = $bgInput; $btnRefreshHw6.ForeColor = $fgText
+    $btnRefreshHw6.FlatStyle = "Flat"; $btnRefreshHw6.FlatAppearance.BorderColor = $borderCol
+    $btnRefreshHw6.Location = New-Object System.Drawing.Point(222, 512); $btnRefreshHw6.Size = New-Object System.Drawing.Size(170, 36)
+    $tabPanel6.Controls.Add($btnRefreshHw6)
+
+    $chkLiveSensors6 = New-Object System.Windows.Forms.CheckBox
+    $chkLiveSensors6.Text = "Tempo Real"
+    $chkLiveSensors6.Font = $fontSec; $chkLiveSensors6.ForeColor = $fgText; $chkLiveSensors6.Checked = $false
+    $chkLiveSensors6.Location = New-Object System.Drawing.Point(404, 519); $chkLiveSensors6.AutoSize = $true
+    $tabPanel6.Controls.Add($chkLiveSensors6)
+
+    $lblStatus6 = New-Object System.Windows.Forms.Label
+    $lblStatus6.Text = "Pronto."
+    $lblStatus6.ForeColor = $fgMuted
+    $lblStatus6.Location = New-Object System.Drawing.Point(518, 520); $lblStatus6.Size = New-Object System.Drawing.Size(354, 22)
+    $tabPanel6.Controls.Add($lblStatus6)
+
+    $lblLoading6 = New-Object System.Windows.Forms.Label
+    $lblLoading6.Text = "Carregando informa$([char]0x00E7)$([char]0x00F5)es de hardware e sensores... Aguarde..."
+    $lblLoading6.Font = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)
+    $lblLoading6.ForeColor = $accent
+    $lblLoading6.BackColor = $bgCard
+    $lblLoading6.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
+    $lblLoading6.Location = New-Object System.Drawing.Point(16, 180)
+    $lblLoading6.Size = New-Object System.Drawing.Size(840, 80)
+    $lblLoading6.Visible = $false
+    $tabPanel6.Controls.Add($lblLoading6)
+    $lblLoading6.BringToFront()
+
+    $script:HwInv6          = $null
+    $script:SensorEngine6   = $null
+    $script:HwInitialized6  = $false
+    $script:HwLoading6      = $false
+    $script:StressHandle6   = $null
+    $script:StressStartDt6  = $null
+    $script:PeakCpuTemp6    = $null
+
+    $setStopButtonStyle6 = {
+        param([bool]$Running)
+        if ($Running) {
+            $btnStressStop6.Enabled = $true
+            $btnStressStop6.BackColor = [System.Drawing.Color]::FromArgb(200, 48, 48)
+            $btnStressStop6.ForeColor = [System.Drawing.Color]::White
+            $btnStressStop6.FlatAppearance.BorderSize = 0
+        } else {
+            $btnStressStop6.Enabled = $false
+            $btnStressStop6.BackColor = $bgInput
+            $btnStressStop6.ForeColor = $fgMuted
+            $btnStressStop6.FlatAppearance.BorderSize = 1
+            $btnStressStop6.FlatAppearance.BorderColor = $borderCol
+        }
+    }
+
+    $switchHwSubTab = {
+        param([int]$SubIdx)
+        $script:CurrentHwSubTab = $SubIdx
+        $pnlHwCpu.Visible    = ($SubIdx -eq 1)
+        $pnlHwBoard.Visible  = ($SubIdx -eq 2)
+        $pnlHwMem.Visible    = ($SubIdx -eq 3)
+        $pnlHwGpu.Visible    = ($SubIdx -eq 4)
+        $pnlHwDisk.Visible   = ($SubIdx -eq 5)
+        $pnlHwStress.Visible = ($SubIdx -eq 6)
+
+        $pairs = @(
+            @{ B = $btnHwCpu;    I = 1 },
+            @{ B = $btnHwBoard;  I = 2 },
+            @{ B = $btnHwMem;    I = 3 },
+            @{ B = $btnHwGpu;    I = 4 },
+            @{ B = $btnHwDisk;   I = 5 },
+            @{ B = $btnHwStress; I = 6 }
+        )
+        foreach ($p in $pairs) {
+            $p.B.BackColor = if ($SubIdx -eq $p.I) { $accent } else { $bgCard }
+            $p.B.ForeColor = if ($SubIdx -eq $p.I) { [System.Drawing.Color]::White } else { $fgText }
+        }
+    }
+    $btnHwCpu.Add_Click({ & $switchHwSubTab -SubIdx 1 })
+    $btnHwBoard.Add_Click({ & $switchHwSubTab -SubIdx 2 })
+    $btnHwMem.Add_Click({ & $switchHwSubTab -SubIdx 3 })
+    $btnHwGpu.Add_Click({ & $switchHwSubTab -SubIdx 4 })
+    $btnHwDisk.Add_Click({ & $switchHwSubTab -SubIdx 5 })
+    $btnHwStress.Add_Click({ & $switchHwSubTab -SubIdx 6 })
+    & $switchHwSubTab -SubIdx 1
+
+    $renderSlotMem6 = {
+        if (-not $script:HwInv6 -or $script:HwInv6.Memory.Slots.Count -eq 0) {
+            $txtHwMem.Text = "Nenhum pente de mem$([char]0x00F3)ria detectado via SMBIOS."
+            return
+        }
+        $idx = $cmbSlot6.SelectedIndex
+        if ($idx -lt 0 -or $idx -ge $script:HwInv6.Memory.Slots.Count) { $idx = 0 }
+        $sl = $script:HwInv6.Memory.Slots[$idx]
+        $voltTxt = if ($null -ne $sl.VoltageV) { "$($sl.VoltageV) V" } else { "-" }
+        $halfMhz = [math]::Round($sl.SpeedMHz / 2, 0)
+        $txtHwMem.Text = @(
+            "=== DETALHES DO PENTE SELECIONADO ===",
+            "",
+            "Slot / Localiza$([char]0x00E7)$([char]0x00E3)o : $($sl.Slot)",
+            "Capacidade         : $($sl.CapacityGB) GB  ($($sl.Type))",
+            "Clock em Opera$([char]0x00E7)$([char]0x00E3)o : $($sl.SpeedMHz) MHz DDR (~$halfMhz MHz real) | Nom: $($sl.NominalSpeedMHz) MHz",
+            "Tens$([char]0x00E3)o Configurada : $voltTxt",
+            "Fabricante (ID)    : $($sl.Manufacturer)",
+            "Part Number        : $($sl.PartNumber)",
+            "N$([char]0x00FA)mero de S$([char]0x00E9)rie    : $($sl.Serial)",
+            "",
+            "=== RESUMO DE TODOS OS SLOTS ==="
+        ) -join "`r`n"
+        foreach ($sItem in $script:HwInv6.Memory.Slots) {
+            $txtHwMem.AppendText("`r`n - $($sItem.Slot): $($sItem.CapacityGB) GB $($sItem.Type) @ $($sItem.SpeedMHz) MHz`r`n   PN: $($sItem.PartNumber)  |  Fab: $($sItem.Manufacturer)")
+        }
+        $txtHwMem.AppendText("`r`n`r`nNota: Mem$([char]0x00F3)rias DDR transferem 2 dados/ciclo (ex: 3200 MHz DDR = ~1600 MHz reais no barramento).")
+        $measuredMem = [System.Windows.Forms.TextRenderer]::MeasureText($txtHwMem.Text, $fontMono, (New-Object System.Drawing.Size(820, 0)), [System.Windows.Forms.TextFormatFlags]::WordBreak)
+        $txtHwMem.ScrollBars = if ($measuredMem.Height -gt ($txtHwMem.Height - 4)) { "Vertical" } else { "None" }
+    }
+    $cmbSlot6.OnSelect({ & $renderSlotMem6 })
+
+    $populateHardwareUI6 = {
+        param($inv)
+        $script:HwInv6 = $inv
+
+        $l1Txt = if ($inv.Cpu.L1CacheKB -gt 0) { "$($inv.Cpu.L1CacheKB) KB" } else { "-" }
+        $txtHwCpu.Text = @(
+            "=== PROCESSADOR (CPU) ===",
+            "",
+            "Modelo             : $($inv.Cpu.Name)",
+            "Fabricante         : $($inv.Cpu.Manufacturer)",
+            "Arquitetura        : $($inv.Cpu.Architecture)",
+            "Socket (Placa)     : $($inv.Cpu.Socket)",
+            "N$([char]0x00FA)cleos F$([char]0x00ED)sicos    : $($inv.Cpu.Cores)",
+            "Threads L$([char]0x00F3)gicas    : $($inv.Cpu.Threads)",
+            "Clock Base Nominal : $($inv.Cpu.MaxClockMHz) MHz",
+            "Cache L1           : $l1Txt",
+            "Cache L2           : $($inv.Cpu.L2CacheKB) KB",
+            "Cache L3           : $($inv.Cpu.L3CacheKB) KB",
+            "",
+            "Nota: 'Clock Base Nominal' $([char]0x00E9) o clock de f$([char]0x00E1)brica sem Turbo Boost;",
+            "o clock real com Turbo ativo $([char]0x00E9) exibido na barra verde acima."
+        ) -join "`r`n"
+
+        $txtHwBoard.Text = @(
+            "=== PLACA-M$([char]0x00C3)E & BIOS ===",
+            "",
+            "Computador / Modelo: $($inv.Board.SystemModel)",
+            "Fabricante Placa   : $($inv.Board.Manufacturer)",
+            "Modelo da Placa    : $($inv.Board.Product)",
+            "S$([char]0x00E9)rie da Placa     : $($inv.Board.Serial)",
+            "",
+            "Fabricante BIOS    : $($inv.Board.BiosVendor)",
+            "Vers$([char]0x00E3)o da BIOS     : $($inv.Board.BiosVersion)",
+            "Data da BIOS       : $($inv.Board.BiosDate)"
+        ) -join "`r`n"
+
+        $cmbSlot6.Items.Clear() | Out-Null
+        if ($inv.Memory.Slots.Count -gt 0) {
+            $cmbSlot6.AddItems(@($inv.Memory.Slots | ForEach-Object { $_.Label }))
+            $cmbSlot6.SetIndex(0)
+        }
+        & $renderSlotMem6
+
+        $gpuLines = @("=== PLACAS DE V$([char]0x00CD)DEO (GPU) ===", "")
+        foreach ($g in $inv.Gpus) {
+            $gpuLines += "Modelo             : $($g.Name)"
+            $gpuLines += "VRAM               : $($g.VramGB) GB"
+            $gpuLines += "Driver / Data      : $($g.DriverVersion) ($($g.DriverDate))"
+            $gpuLines += "Resolu$([char]0x00E7)$([char]0x00E3)o / Taxa  : $($g.Resolution) @ $($g.RefreshRate)"
+            $gpuLines += ""
+        }
+        $txtHwGpu.Text = $gpuLines -join "`r`n"
+
+        $diskLines = @("=== UNIDADES DE ARMAZENAMENTO (DISCOS / SSDs) ===", "")
+        foreach ($dk in $inv.Disks) {
+            $diskLines += "Modelo             : $($dk.Model)"
+            $diskLines += "Capacidade         : $($dk.SizeGB) GB"
+            $diskLines += "Tipo / Barramento  : $($dk.MediaType)  |  $($dk.BusType)"
+            $diskLines += "Firmware / Serial  : $($dk.Firmware)  |  $($dk.Serial)"
+            $diskLines += "Sa$([char]0x00FA)de / Status     : $($dk.Health) ($($dk.OpStatus))"
+            $diskLines += "------------------------------------------------------------"
+        }
+        $txtHwDisk.Text = $diskLines -join "`r`n"
+
+        foreach ($tb in @($txtHwCpu, $txtHwBoard, $txtHwGpu, $txtHwDisk)) {
+            $mSz = [System.Windows.Forms.TextRenderer]::MeasureText($tb.Text, $fontMono, (New-Object System.Drawing.Size(820, 0)), [System.Windows.Forms.TextFormatFlags]::WordBreak)
+            $tb.ScrollBars = if ($mSz.Height -gt ($tb.Height - 4)) { "Vertical" } else { "None" }
+        }
+
+        if (-not $script:SensorEngine6) {
+            $script:SensorEngine6 = Initialize-HardwareSensorEngine
+        }
+        if ($script:SensorEngine6.Available) {
+            $lblSensSrc6.Text = "Motor: $($script:SensorEngine6.Source)"
+            $lblStatus6.Text = "Hardware e sensores carregados."
+        } else {
+            $lblSensSrc6.Text = "Motor: Indispon$([char]0x00ED)vel (offline/sem DLL)"
+            $txtSensors6.Text = "Sensores avan$([char]0x00E7)ados indispon$([char]0x00ED)veis neste ambiente ($($script:SensorEngine6.Error)).`r`nO invent$([char]0x00E1)rio completo e o teste de estresse continuam funcionando."
+            $lblStatus6.Text = "Hardware carregado (sensores via DLL indispon$([char]0x00ED)veis)."
+        }
+        $script:HwInitialized6 = $true
+        $lblLoading6.Visible = $false
+        $btnRefreshHw6.Enabled = $true
+        & $updateLiveView6 -Scope "All"
+        if ($chkLiveSensors6.Checked) { $sensorTimer6.Start() }
+    }
+
+    $hwLoadTimer6 = New-Object System.Windows.Forms.Timer
+    $hwLoadTimer6.Interval = 150
+    $script:HwBgPS6 = $null
+    $script:HwBgAsync6 = $null
+
+    $hwLoadTimer6.Add_Tick({
+        if ($script:HwBgAsync6 -and $script:HwBgAsync6.IsCompleted) {
+            $hwLoadTimer6.Stop()
+            $invRes = $null
+            try { $invRes = $script:HwBgPS6.EndInvoke($script:HwBgAsync6) | Select-Object -First 1 } catch {}
+            try { if ($script:HwBgPS6) { $script:HwBgPS6.Dispose() } } catch {}
+            $script:HwLoading6 = $false
+            if ($invRes) {
+                & $populateHardwareUI6 -inv $invRes
+            } else {
+                $lblLoading6.Visible = $false
+                $btnRefreshHw6.Enabled = $true
+                $lblStatus6.Text = "Falha ao ler informa$([char]0x00E7)$([char]0x00F5)es de hardware."
+            }
+        }
+    })
+
+    $loadHardwareData6 = {
+        if ($script:HwLoading6) { return }
+        $script:HwLoading6 = $true
+        $btnRefreshHw6.Enabled = $false
+        $lblLoading6.Visible = $true
+        $lblLoading6.BringToFront()
+        $lblStatus6.Text = "Carregando informa$([char]0x00E7)$([char]0x00F5)es de hardware em segundo plano..."
+
+        $rs = [runspacefactory]::CreateRunspace()
+        $rs.Open()
+        $ps = [powershell]::Create()
+        $ps.Runspace = $rs
+        $fnResMem = ${function:Resolve-MemoryTypeName}.ToString()
+        $fnGetInv = ${function:Get-HardwareInventory}.ToString()
+        [void]$ps.AddScript("function Resolve-MemoryTypeName { $fnResMem }`nfunction Get-HardwareInventory { $fnGetInv }`nGet-HardwareInventory")
+        $script:HwBgPS6    = $ps
+        $script:HwBgAsync6 = $ps.BeginInvoke()
+        $hwLoadTimer6.Start()
+    }
+
+    $updateLiveView6 = {
+        param([string]$Scope = "All")
+        $snap = Get-HardwareSensorsSnapshot -Engine $script:SensorEngine6 -Scope $Scope
+
+        if ($Scope -in @("All", "Memory") -and $null -ne $snap.MemUsedGB -and $script:HwInv6) {
+            $clkMemTxt = if ($script:HwInv6.Memory.Slots.Count -gt 0) { "$($script:HwInv6.Memory.Slots[0].SpeedMHz) MHz" } else { "-" }
+            $lblMemLive6.Text = "RAM em Uso: $($snap.MemUsedGB) / $($script:HwInv6.Memory.TotalGB) GB ($($snap.MemLoadPct)%)  |  Livre: $($snap.MemAvailGB) GB  |  Clock BIOS: $clkMemTxt"
+        }
+        if ($Scope -in @("All", "Disk") -and $null -ne $snap.DiskLoadPct) {
+            $dTempExtra = if ($snap.DiskTemps.Count -gt 0) { "  |  $($snap.DiskTemps[0])" } else { "" }
+            $lblDiskLive6.Text = "Tempo Real Disco: Uso $($snap.DiskLoadPct) %  |  Leitura: $($snap.DiskReadMBs) MB/s  |  Grava$([char]0x00E7)$([char]0x00E3)o: $($snap.DiskWriteMBs) MB/s$dTempExtra"
+        }
+
+        if ($script:SensorEngine6 -and $script:SensorEngine6.Available) {
+            $tStr = if ($null -ne $snap.CpuTemp) { "$($snap.CpuTemp) $([char]0x00B0)C" } else { "-- $([char]0x00B0)C" }
+            $uStr = if ($null -ne $snap.CpuLoadPct) { "$($snap.CpuLoadPct) %" } else { "-- %" }
+            $cStr = if ($null -ne $snap.CpuClockMHz) { "$($snap.CpuClockMHz) MHz" } else { "-- MHz" }
+            $vStr = if ($null -ne $snap.CpuVoltage) { "$($snap.CpuVoltage) V" } else { "-- V" }
+            $pStr = if ($null -ne $snap.CpuPowerW) { "$($snap.CpuPowerW) W" } else { "N/D" }
+
+            if ($Scope -in @("All", "Cpu")) {
+                $lblCpuLive6.Text = "Tempo Real: Uso $uStr  |  Clock $cStr  |  Temp $tStr  |  VCore $vStr  |  Pot$([char]0x00EA)ncia: $pStr"
+            }
+
+            if ($Scope -in @("All", "Gpu")) {
+                $gT = if ($null -ne $snap.GpuTemp) { "$($snap.GpuTemp) $([char]0x00B0)C" } else { "N/D" }
+                $gL = if ($null -ne $snap.GpuLoadPct) { "$($snap.GpuLoadPct) %" } else { "-- %" }
+                $gC = if ($null -ne $snap.GpuClockMHz) { "$($snap.GpuClockMHz) MHz" } else { "N/D" }
+                $gM = if ($null -ne $snap.GpuMemMB) { "$($snap.GpuMemMB) MB" } else { "-- MB" }
+                $lblGpuLive6.Text = "Tempo Real GPU: Uso $gL  |  Temp $gT  |  Clock $gC  |  Mem$([char]0x00F3)ria GPU Usada: $gM"
+            }
+
+            if ($Scope -eq "All") {
+                if ($null -ne $snap.CpuTemp) {
+                    $lblCpuTempLive6.Text = "Temp. CPU: $($snap.CpuTemp) $([char]0x00B0)C"
+                    $lblCpuTempLive6.ForeColor = if ($snap.CpuTemp -ge 85) { [System.Drawing.Color]::FromArgb(235, 75, 75) } elseif ($snap.CpuTemp -ge 72) { [System.Drawing.Color]::FromArgb(235, 175, 45) } else { $accentOk }
+                    if ($null -eq $script:PeakCpuTemp6 -or $snap.CpuTemp -gt $script:PeakCpuTemp6) { $script:PeakCpuTemp6 = $snap.CpuTemp }
+                    $lblCpuMaxLive6.Text = "Pico M$([char]0x00E1)x.: $($script:PeakCpuTemp6) $([char]0x00B0)C"
+                }
+                if ($null -ne $snap.CpuLoadPct) { $lblCpuLoadLive6.Text = "Uso CPU: $($snap.CpuLoadPct) %" }
+                $lblCpuVoltLive6.Text = "VCore: $vStr  |  $pStr"
+
+                $gT = if ($null -ne $snap.GpuTemp) { "$($snap.GpuTemp) $([char]0x00B0)C" } else { "N/D" }
+                $gL = if ($null -ne $snap.GpuLoadPct) { "$($snap.GpuLoadPct) %" } else { "-- %" }
+                $gC = if ($null -ne $snap.GpuClockMHz) { "$($snap.GpuClockMHz) MHz" } else { "N/D" }
+                $lines = @()
+                if ($null -ne $snap.CpuClockMHz) { $lines += "Clock M$([char]0x00E9)dio N$([char]0x00FA)cleos : $($snap.CpuClockMHz) MHz" }
+                if ($snap.GpuName) { $lines += "GPU ($($snap.GpuName)): Temp $gT | Uso $gL | Clock $gC" }
+                if ($snap.DiskTemps.Count -gt 0) { $lines += "Discos: " + ($snap.DiskTemps -join "  |  ") }
+                if ($snap.FansRpm.Count -gt 0)   { $lines += "Ventoinhas: " + ($snap.FansRpm -join "  |  ") }
+                if ($lines.Count -eq 0) { $lines += "Aguardando leitura dos sensores..." }
+                $txtSensors6.Text = $lines -join "`r`n"
+
+                if ($script:StressHandle6 -and $chkThermalLimit6.Checked -and $null -ne $snap.CpuTemp -and $snap.CpuTemp -ge 92) {
+                    Stop-CpuStressWorkers -StressHandle $script:StressHandle6
+                    $script:StressHandle6 = $null
+                    $btnStressStart6.Enabled = $true
+                    & $setStopButtonStyle6 -Running $false
+                    $lblStressTimer6.Text = "PARADO POR TRAVA T$([char]0x00C9)RMICA ($($snap.CpuTemp) $([char]0x00B0)C)"
+                    $lblStressTimer6.ForeColor = [System.Drawing.Color]::FromArgb(235, 75, 75)
+                    $lblStatus6.Text = "Estresse interrompido: CPU atingiu $($snap.CpuTemp) $([char]0x00B0)C!"
+                }
+            }
+        }
+    }
+
+    $sensorTimer6 = New-Object System.Windows.Forms.Timer
+    $sensorTimer6.Interval = 1500
+    $sensorTimer6.Add_Tick({
+        if (-not $tabPanel6.Visible -and -not $script:StressHandle6) { $sensorTimer6.Stop(); return }
+        if (-not $chkLiveSensors6.Checked -and -not $script:StressHandle6) { $sensorTimer6.Stop(); return }
+
+        $scope = if ($script:StressHandle6) {
+            "All"
+        } else {
+            switch ($script:CurrentHwSubTab) {
+                1 { "Cpu" }
+                2 { "None" }
+                3 { "Memory" }
+                4 { "Gpu" }
+                5 { "Disk" }
+                6 { "All" }
+                default { "None" }
+            }
+        }
+        if ($scope -ne "None") { & $updateLiveView6 -Scope $scope }
+
+        if ($script:StressHandle6 -and $script:StressStartDt6) {
+            $el = (Get-Date) - $script:StressStartDt6
+            $tsStr = "{0:mm\:ss}" -f $el
+            $lblStressTimer6.Text = "Tempo: $tsStr  |  Ativo ($($script:StressHandle6.Threads) thread(s))"
+            $lblStressTimer6.ForeColor = $accentOk
+        }
+    })
+
+    $chkLiveSensors6.Add_CheckedChanged({
+        if ($chkLiveSensors6.Checked) {
+            if ($script:HwInitialized6) { & $updateLiveView6 -Scope "All" }
+            $sensorTimer6.Start()
+            $lblStatus6.Text = "Monitoramento em tempo real ativado."
+        } else {
+            if (-not $script:StressHandle6) { $sensorTimer6.Stop() }
+            $lblStatus6.Text = "Monitoramento em tempo real pausado."
+        }
+    })
+
+    $btnStressStart6.Add_Click({
+        $allT = [Environment]::ProcessorCount
+        $nThreads = switch ($cmbStressMode6.SelectedIndex) {
+            1 { [math]::Max(1, [int]($allT / 2)) }
+            2 { 1 }
+            default { $allT }
+        }
+        $script:PeakCpuTemp6 = $null
+        $script:StressStartDt6 = Get-Date
+        $script:StressHandle6 = Start-CpuStressWorkers -ThreadCount $nThreads
+        $btnStressStart6.Enabled = $false
+        & $setStopButtonStyle6 -Running $true
+        $lblStressTimer6.Text = "Tempo: 00:00  |  Ativo ($nThreads thread(s))"
+        $lblStatus6.Text = "Estresse de CPU iniciado ($nThreads thread(s))."
+        $sensorTimer6.Start()
+    })
+
+    $btnStressStop6.Add_Click({
+        if ($script:StressHandle6) {
+            Stop-CpuStressWorkers -StressHandle $script:StressHandle6
+            $script:StressHandle6 = $null
+        }
+        $btnStressStart6.Enabled = $true
+        & $setStopButtonStyle6 -Running $false
+        $lblStressTimer6.Text = "Estado: Parado manualmente"
+        $lblStressTimer6.ForeColor = $fgMuted
+        $lblStatus6.Text = "Estresse de CPU encerrado."
+    })
+
+    $btnRefreshHw6.Add_Click({ & $loadHardwareData6 })
+
+    $btnExportHw6.Add_Click({
+        if (-not $script:HwInitialized6) { & $loadHardwareData6 }
+        $sfd = New-Object System.Windows.Forms.SaveFileDialog
+        $sfd.Filter = "Texto (*.txt)|*.txt"
+        $sfd.FileName = "Relatorio-Hardware-$($env:COMPUTERNAME).txt"
+        if ($sfd.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+            $rep = @(
+                "$($script:ToolName) v$($script:ToolVersion) - Relat$([char]0x00F3)rio de Hardware",
+                "Data: $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss') | M$([char]0x00E1)quina: $($env:COMPUTERNAME)",
+                "",
+                $lblCpuLive6.Text, $txtHwCpu.Text, "",
+                $txtHwBoard.Text, "",
+                $lblMemLive6.Text, $txtHwMem.Text, "",
+                $lblGpuLive6.Text, $txtHwGpu.Text, "",
+                $txtHwDisk.Text, "",
+                "=== SENSORES ===",
+                "$($lblCpuTempLive6.Text) | $($lblCpuMaxLive6.Text) | $($lblCpuVoltLive6.Text)",
+                $txtSensors6.Text
+            ) -join "`r`n"
+            [System.IO.File]::WriteAllText($sfd.FileName, $rep, (New-Object System.Text.UTF8Encoding($true)))
+            $lblStatus6.Text = "Relat$([char]0x00F3)rio salvo em: $($sfd.FileName)"
+        }
+    })
+
+    $cmbTheme.OnSelect({
+        $script:ThemeChoiceIndex = $cmbTheme.SelectedIndex
+        $script:InitialTabIndex  = $script:CurrentTabIndex
+        $script:RestartGui       = $true
+        $form.Close()
+    })
+
+    # ==========================================================================
     # TROCA DE ABAS E CARREGAMENTO INICIAL DOS DRIVERS
     # ==========================================================================
     $switchTab = {
         param([int]$TabIndex)
+        $script:CurrentTabIndex = $TabIndex
         $tabPanel1.Visible = ($TabIndex -eq 1)
         $tabPanel2.Visible = ($TabIndex -eq 2)
         $tabPanel3.Visible = ($TabIndex -eq 3)
         $tabPanel4.Visible = ($TabIndex -eq 4)
         $tabPanel5.Visible = ($TabIndex -eq 5)
+        $tabPanel6.Visible = ($TabIndex -eq 6)
         $btnTab1.BackColor = if ($TabIndex -eq 1) { $accent } else { $bgCard }
         $btnTab1.ForeColor = if ($TabIndex -eq 1) { [System.Drawing.Color]::White } else { $fgText }
         $btnTab2.BackColor = if ($TabIndex -eq 2) { $accent } else { $bgCard }
@@ -4496,6 +5577,15 @@ function Show-DriverBackupGUI {
         $btnTab4.ForeColor = if ($TabIndex -eq 4) { [System.Drawing.Color]::White } else { $fgText }
         $btnTab5.BackColor = if ($TabIndex -eq 5) { $accent } else { $bgCard }
         $btnTab5.ForeColor = if ($TabIndex -eq 5) { [System.Drawing.Color]::White } else { $fgText }
+        $btnTab6.BackColor = if ($TabIndex -eq 6) { $accent } else { $bgCard }
+        $btnTab6.ForeColor = if ($TabIndex -eq 6) { [System.Drawing.Color]::White } else { $fgText }
+
+        if ($TabIndex -eq 6) {
+            if (-not $script:HwInitialized6) { & $loadHardwareData6 }
+            elseif ($chkLiveSensors6.Checked) { $sensorTimer6.Start() }
+        } else {
+            if (-not $script:StressHandle6) { $sensorTimer6.Stop() }
+        }
     }
 
     $btnTab1.Add_Click({ & $switchTab -TabIndex 1 })
@@ -4503,7 +5593,8 @@ function Show-DriverBackupGUI {
     $btnTab3.Add_Click({ & $switchTab -TabIndex 3 })
     $btnTab4.Add_Click({ & $switchTab -TabIndex 4 })
     $btnTab5.Add_Click({ & $switchTab -TabIndex 5 })
-    & $switchTab -TabIndex 1
+    $btnTab6.Add_Click({ & $switchTab -TabIndex 6 })
+    & $switchTab -TabIndex $script:InitialTabIndex
 
     # Carregamento assíncrono dos drivers via Runspace para não travar a janela
     $loadTimer = New-Object System.Windows.Forms.Timer
@@ -4563,12 +5654,20 @@ function Show-DriverBackupGUI {
         $txtOut1.Text = "Clique em 'Carregar Lista de Drivers' ou acesse a aba Restaurar Drivers."
     })
 
-    $form.Add_FormClosed({ [System.Environment]::Exit(0) })
+    $form.Add_FormClosed({
+        try { if ($sensorTimer6) { $sensorTimer6.Stop() } } catch {}
+        try { if ($script:StressHandle6) { Stop-CpuStressWorkers -StressHandle $script:StressHandle6 } } catch {}
+        try { if ($script:SensorEngine6 -and $script:SensorEngine6.Computer) { $script:SensorEngine6.Computer.Close() } } catch {}
+        if (-not $script:RestartGui) { [System.Environment]::Exit(0) }
+    })
     [void]$form.ShowDialog()
 }
 
 try {
-    Show-DriverBackupGUI
+    do {
+        $script:RestartGui = $false
+        Show-DriverBackupGUI
+    } while ($script:RestartGui)
 } catch {
     try {
         $cPtr = [Win32Helper]::GetConsoleWindow()

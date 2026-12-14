@@ -1,6 +1,6 @@
-# Manual Completo de Funções — CLI Driver Backup
+# Manual Completo de Funções — CLI Master Win
 
-Este documento lista todas as funcionalidades disponíveis nas **5 abas** do [driver-backup.ps1](driver-backup.ps1), servindo como referência para uso e futuras atualizações baseadas no WinScript.
+Este documento lista todas as funcionalidades disponíveis nas **6 abas** do [driver-backup.ps1](driver-backup.ps1), servindo como referência para uso e futuras atualizações baseadas no WinScript.
 
 ---
 
@@ -198,3 +198,16 @@ Painel de controle direto (lê o estado atual do Windows e aplica/reverte imedia
 2. **Política do Windows Update**: alterna entre *Padrão do Windows*, *Apenas Segurança* (adiamento de recursos) e *Desativar Updates*, além de atalhos para *Verificar Atualizações* e *Liberar Pausa de 20 Anos*.
 3. **Windows Defender**: exibe status de Proteção em Tempo Real, Tamper Protection e limite de CPU; permite alternar *Tempo Real* (quando Tamper Protection não bloquear), *Limitar CPU (25% / 50%)*, iniciar *Varredura Rápida* e abrir a *Segurança do Windows*.
 4. **Hibernação, Fast Startup e Restauração**: alterna Hibernação (`powercfg -h`), Inicialização Rápida (`HiberbootEnabled`) e cria Ponto de Restauração com 1 clique.
+
+---
+
+## 6. Aba **Hardware** (Diagnóstico + Tempo Real + Sensores + Estresse)
+1. **CPU**: Uso atual (%), clock médio (MHz), temperatura, VCore e potência em tempo real, além de modelo, fabricante, arquitetura, socket, núcleos, threads e caches L2/L3.
+2. **Placa-Mãe**: Modelo do sistema, fabricante/modelo/série da placa-mãe, fabricante, versão e data da BIOS.
+3. **Memória**: Uso em tempo real (Total, Em Uso GB/%, Disponível GB) e seletor individual por pente/slot comparando **Clock Configurado Real** vs. **Clock Nominal do Pente**, tensão, tipo DDR, fabricante, Part Number e Serial.
+4. **GPU**: Uso (%), temperatura, clock e VRAM utilizada em tempo real, além de modelo, VRAM total, driver, resolução e taxa de atualização (Hz).
+5. **Discos**: Tipo de mídia (`SSD`/`HDD`), barramento (`NVMe`/`SATA`/`USB`), capacidade, versão do Firmware, Serial, saúde (`HealthStatus`/`OperationalStatus`), temperatura, desgaste S.M.A.R.T. (%) e horas ligado.
+6. **Sensores & Estresse**:
+   - Leitura em tempo real (a cada 1s) de temperatura CPU/GPU/Discos, pico máximo térmico, uso de CPU (%), VCore, potência (W), clock médio e RPM de ventoinhas via `LibreHardwareMonitorLib.dll` (carregada de `libs\` localmente ou em memória no modo remoto com limpeza imediata do temporário).
+   - Teste de Estresse de CPU com modos **Multi-Thread (100%)**, **Multi-Thread (50%)** e **Single-Thread (1 Thread)**, cronômetro e trava térmica seletiva (`92 °C`) marcada por padrão.
+   - Botão **Exportar Relatório (.txt)** com ficha completa do hardware da máquina.
