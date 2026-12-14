@@ -471,11 +471,12 @@ function Show-DriverBackupGUI {
     $pnlHeader.Controls.Add($lblTitle)
 
     $lblBadge = New-Object System.Windows.Forms.Label
-    $lblBadge.Text = "ADMIN [OK]  |  Modo: $execMode"
+    $lblBadge.Text = "Administrador [OK]"
     $lblBadge.ForeColor = $accentOk
     $lblBadge.Font = $fontSec
-    $lblBadge.Location = New-Object System.Drawing.Point(450, 12)
-    $lblBadge.AutoSize = $true
+    $lblBadge.TextAlign = [System.Drawing.ContentAlignment]::MiddleRight
+    $lblBadge.Location = New-Object System.Drawing.Point(440, 12)
+    $lblBadge.Size = New-Object System.Drawing.Size(258, 22)
     $pnlHeader.Controls.Add($lblBadge)
 
     $lblSysInfo = New-Object System.Windows.Forms.Label
