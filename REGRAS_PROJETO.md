@@ -13,3 +13,6 @@ Este documento registra as regras obrigatórias para qualquer manutenção futur
 
 ## 3. Segurança em Testes
 - **Nunca** executar comandos de restauração (`pnputil /add-driver ... /install`) ou remoção de drivers na máquina de desenvolvimento. Validar apenas a sintaxe e o carregamento da interface gráfica; testes reais de restauração devem ser feitos exclusivamente em máquina de teste ou VM.
+
+## 4. Ordem de Execução na Aba Otimização
+- **`Executar MAS (Microsoft Activation Scripts)` sempre por último**: Quando habilitado, o MAS (`irm "https://get.activated.win" | iex`) deve ser **sempre** a última etapa de otimização executada antes do reinício opcional do Windows Explorer (ou seja, será a penúltima ação se `Reiniciar Windows Explorer ao finalizar` estiver marcado, e a última caso contrário). Por isso ele fica como controle dedicado no painel inferior e não dentro da lista geral.

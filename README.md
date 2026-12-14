@@ -30,7 +30,9 @@ irm "https://raw.githubusercontent.com/marllonferreira/CLI-Driver-Backup/main/dr
 
 ---
 
-## Funcionalidades (2 Abas)
+## Funcionalidades (5 Abas)
+
+> Consulte o manual completo com todas as funções e descrições detalhadas em **[FUNCOES.md](FUNCOES.md)**.
 
 1. **Backup**:
    - Carrega os drivers de terceiros em segundo plano (sem travar a tela), já marcados por padrão para backup completo ou filtráveis por categoria (`Vídeo`, `Rede`, `Áudio`, `Bluetooth`, `Outros`).
@@ -39,6 +41,14 @@ irm "https://raw.githubusercontent.com/marllonferreira/CLI-Driver-Backup/main/dr
 2. **Restaurar Drivers**:
    - Valida se a pasta (ou subpasta única imediata) contém `info-backup.txt` gerado pela ferramenta; caso haja múltiplos backups na mesma pasta raiz, orienta a escolher a subpasta específica.
    - Permite **Restaurar Tudo** ou **Restaurar Selecionados** via `pnputil.exe`.
+3. **Otimização**:
+   - Reúne 102 opções organizadas nas 7 categorias oficiais do WinScript (`Ferramentas`, `Debloat`, `Privacidade`, `Telemetria`, `Jogos`, `Desempenho` — incluindo seletores de DNS — e `Vários`), com busca em tempo real e painel de detalhes.
+   - Perfis prontos (*Pós-Instalação*, *WinScript Básico*, *Rígido*, *Extremo*, *Remover IA do Windows*, *Remover OneDrive*, *Desativar BitLocker*, *Reparar Sistema*) além do modo *Personalizado (Manual)*.
+   - Painel de seleção individual para os 47 apps nativos da Microsoft e 27 apps de terceiros, executando tudo em uma **nova janela dedicada do PowerShell**.
+4. **Interface**:
+   - Painel dedicado de personalização visual do Windows 10/11 com **detecção de estado atual** e **alternância reversível (1 clique)** para: Modo Escuro/Claro, Menu de Contexto Clássico (Win10/Win11), Visualizador de Fotos Clássico, Extensões de Arquivos, Finalizar Tarefa na barra, Arquivos Ocultos, Barra de Tarefas à esquerda/centro, Apps Recentes no Iniciar, Página Inicial das Configurações e Início/Galeria do Explorer.
+5. **Sistema**:
+   - Controle direto com leitura de estado atual para **Planos de Energia** (Equilibrado, Alto Desempenho, Desempenho Máximo), **Windows Update** (Padrão, Apenas Segurança, Desativar, Verificar e Pausa de 20 anos), **Windows Defender** (Tempo Real, Limitar CPU, Varredura Rápida), **Hibernação**, **Fast Startup** e **Ponto de Restauração**.
 
 ## Estrutura de Pastas Gerada
 
