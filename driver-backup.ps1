@@ -3110,8 +3110,17 @@ function Get-HardwareSensorsSnapshot {
 
             if ($tName -eq "Cpu") {
                 if ($sType -eq "Temperature") {
-                    if ($sName -match "Package|Tctl|Tdie|CPU") { $snap.CpuTemp = [math]::Round($val, 1) }
-                    elseif ($sName -match "Core") { $cpuCoreTemps += $val }
+                    if ($sName -notmatch "Distance to TjMax") {
+                        if ($sName -match "Package|Tctl|Tdie") {
+                            $snap.CpuTemp = [math]::Round($val, 1)
+                        }
+                        elseif ($sName -eq "Core Max" -and $null -eq $snap.CpuTemp) {
+                            $snap.CpuTemp = [math]::Round($val, 1)
+                        }
+                        elseif ($sName -match "^CPU Core #\d+$|^Core #\d+$") {
+                            $cpuCoreTemps += $val
+                        }
+                    }
                 } elseif ($sType -eq "Voltage" -and ($sName -match "Core|VID|CPU" -or $null -eq $snap.CpuVoltage)) {
                     $snap.CpuVoltage = [math]::Round($val, 3)
                 } elseif ($sType -eq "Power" -and $sName -match "Package|CPU" -and $val -gt 0.1) {
@@ -3121,6 +3130,7 @@ function Get-HardwareSensorsSnapshot {
                 } elseif ($sType -eq "Load" -and $sName -eq "CPU Total") {
                     $snap.CpuLoadPct = [math]::Round($val, 1)
                 }
+
             } elseif ($tName -eq "Memory") {
                 if ($sType -eq "Data" -and $sName -eq "Memory Used") { $snap.MemUsedGB = [math]::Round($val, 2) }
                 elseif ($sType -eq "Data" -and $sName -eq "Memory Available") { $snap.MemAvailGB = [math]::Round($val, 2) }
@@ -5031,8 +5041,137 @@ function Show-DriverBackupGUI {
     $txtHwDisk = New-Object System.Windows.Forms.TextBox
     $txtHwDisk.Multiline = $true; $txtHwDisk.ReadOnly = $true; $txtHwDisk.BorderStyle = "None"; $txtHwDisk.ScrollBars = "None"; $txtHwDisk.TabStop = $false
     $txtHwDisk.BackColor = $bgCard; $txtHwDisk.ForeColor = $fgText; $txtHwDisk.Font = $fontMono
-    $txtHwDisk.Location = New-Object System.Drawing.Point(18, 46); $txtHwDisk.Size = New-Object System.Drawing.Size(836, 398)
+    $txtHwDisk.Location = New-Object System.Drawing.Point(18, 46); $txtHwDisk.Size = New-Object System.Drawing.Size(836, 350)
     $pnlHwDisk.Controls.Add($txtHwDisk)
+
+    # --- BOTAO CRYSTALDISKINFO PORTATIL (LOCAL TOOLS / REPOSITORIO GITHUB) ---
+    $btnCrystalDisk6 = New-Object System.Windows.Forms.Button
+    $btnCrystalDisk6.Text = "Abrir CrystalDiskInfo (S.M.A.R.T. Completo)"
+    $btnCrystalDisk6.Font = $fontSec
+    $btnCrystalDisk6.FlatStyle = "Flat"
+    $btnCrystalDisk6.FlatAppearance.BorderSize = 1
+    $btnCrystalDisk6.FlatAppearance.BorderColor = $borderCol
+    $btnCrystalDisk6.BackColor = $bgInput
+    $btnCrystalDisk6.ForeColor = $fgText
+    $btnCrystalDisk6.Location = New-Object System.Drawing.Point(18, 408)
+    $btnCrystalDisk6.Size = New-Object System.Drawing.Size(330, 32)
+    $pnlHwDisk.Controls.Add($btnCrystalDisk6)
+
+    # Limpa a pasta temporaria automaticamente ao fechar a janela principal
+    $pnlHwDisk.Add_HandleCreated({
+        $mainWin = $pnlHwDisk.FindForm()
+        if ($mainWin -and -not $script:CdiCleanupRegistered6) {
+            $script:CdiCleanupRegistered6 = $true
+            $mainWin.Add_FormClosing({
+                $cdiTemp = Join-Path $env:TEMP "CLI-Master-CrystalDiskInfo"
+                if (Test-Path -LiteralPath $cdiTemp) {
+                    Get-Process -Name "DiskInfo64", "DiskInfo32" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+                    Remove-Item -LiteralPath $cdiTemp -Recurse -Force -ErrorAction SilentlyContinue
+                }
+            })
+        }
+    })
+
+    $btnCrystalDisk6.Add_Click({
+        $exeName    = if ([Environment]::Is64BitOperatingSystem) { "DiskInfo64.exe" } else { "DiskInfo32.exe" }
+        $extractDir = Join-Path $env:TEMP "CLI-Master-CrystalDiskInfo"
+
+        # 1. Se ja foi extraido nesta sessao, abre na hora sem modal
+        $cachedExe = Get-ChildItem -Path $extractDir -Filter $exeName -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($cachedExe) {
+            $lblStatus6.Text = "Abrindo CrystalDiskInfo..."
+            Start-Process -FilePath $cachedExe.FullName
+            return
+        }
+
+        # 2. Cria janela modal de carregamento
+        $btnCrystalDisk6.Enabled = $false
+        $ownerForm = $pnlHwDisk.FindForm()
+
+        $modal = New-Object System.Windows.Forms.Form
+        $modal.Text = "Carregando Ferramenta"
+        $modal.Size = New-Object System.Drawing.Size(400, 135)
+        $modal.FormBorderStyle = "FixedDialog"
+        $modal.ControlBox = $false
+        $modal.StartPosition = if ($ownerForm) { "CenterParent" } else { "CenterScreen" }
+        $modal.BackColor = $bgCard
+        $modal.TopMost = $true
+
+        $lblModal = New-Object System.Windows.Forms.Label
+        $lblModal.Text = "Aguarde, preparando o CrystalDiskInfo..."
+        $lblModal.Font = $fontSec
+        $lblModal.ForeColor = $fgText
+        $lblModal.Location = New-Object System.Drawing.Point(20, 20)
+        $lblModal.Size = New-Object System.Drawing.Size(350, 24)
+        $modal.Controls.Add($lblModal)
+
+        $pbModal = New-Object System.Windows.Forms.ProgressBar
+        $pbModal.Style = "Marquee"
+        $pbModal.MarqueeAnimationSpeed = 25
+        $pbModal.Location = New-Object System.Drawing.Point(20, 54)
+        $pbModal.Size = New-Object System.Drawing.Size(345, 20)
+        $modal.Controls.Add($pbModal)
+
+        if ($ownerForm) { $modal.Show($ownerForm) } else { $modal.Show() }
+        [System.Windows.Forms.Application]::DoEvents()
+
+        try {
+            $baseDir  = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+            $localZip = Join-Path $baseDir "tools\CrystalDiskInfo.zip"
+            $zipToUse = $null
+            $isTemp   = $false
+
+            if (Test-Path -LiteralPath $localZip) {
+                $lblModal.Text = "Aguarde, extraindo pacote local (tools)..."
+                [System.Windows.Forms.Application]::DoEvents()
+                $zipToUse = $localZip
+            } else {
+                $lblModal.Text = "Aguarde, baixando do reposit$([char]0x00F3)rio GitHub..."
+                [System.Windows.Forms.Application]::DoEvents()
+
+                $zipToUse = Join-Path $env:TEMP "CrystalDiskInfo_Repo.zip"
+                $ghHost   = "https://githubusercontent.com"
+                $ghPath   = "marllonferreira/CLI-Master-Win/main/tools/CrystalDiskInfo.zip"
+                $repoUrl  = "https://$ghHost/$ghPath"
+
+                [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+                Invoke-WebRequest -Uri $repoUrl -OutFile $zipToUse -UseBasicParsing -ErrorAction Stop
+                $isTemp = $true
+            }
+
+            $lblModal.Text = "Aguarde, descompactando arquivos..."
+            [System.Windows.Forms.Application]::DoEvents()
+
+            if (-not (Test-Path -LiteralPath $extractDir)) {
+                New-Item -Path $extractDir -ItemType Directory -Force | Out-Null
+            }
+
+            Expand-Archive -Path $zipToUse -DestinationPath $extractDir -Force
+            if ($isTemp -and (Test-Path -LiteralPath $zipToUse)) {
+                Remove-Item -LiteralPath $zipToUse -Force -ErrorAction SilentlyContinue
+            }
+
+            $foundExe = Get-ChildItem -Path $extractDir -Filter $exeName -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            $modal.Close()
+            $modal.Dispose()
+
+            if ($foundExe) {
+                $lblStatus6.Text = "CrystalDiskInfo iniciado com sucesso."
+                Start-Process -FilePath $foundExe.FullName
+            } else {
+                throw "Execut$([char]0x00E1)vel $exeName n$([char]0x00E3)o encontrado dentro de tools\CrystalDiskInfo.zip."
+            }
+        }
+        catch {
+            if ($modal -and -not $modal.IsDisposed) { $modal.Close(); $modal.Dispose() }
+            $lblStatus6.Text = "Falha ao abrir CrystalDiskInfo."
+            [System.Windows.Forms.MessageBox]::Show("N$([char]0x00E3)o foi poss$([char]0x00ED)vel iniciar o CrystalDiskInfo.`n`nDetalhe: $($_.Exception.Message)", "CrystalDiskInfo", "OK", "Warning")
+        }
+        finally {
+            $btnCrystalDisk6.Enabled = $true
+        }
+    })
+
 
     # --- SUB-ABA 6: SENSORES & ESTRESSE DE CPU ---
     $pnlSensCard6 = New-Object System.Windows.Forms.Panel
@@ -5441,14 +5580,22 @@ function Show-DriverBackupGUI {
                 $txtSensors6.Text = $lines -join "`r`n"
 
                 if ($script:StressHandle6 -and $chkThermalLimit6.Checked -and $null -ne $snap.CpuTemp -and $snap.CpuTemp -ge 92) {
-                    Stop-CpuStressWorkers -StressHandle $script:StressHandle6
-                    $script:StressHandle6 = $null
-                    $btnStressStart6.Enabled = $true
-                    & $setStopButtonStyle6 -Running $false
-                    $lblStressTimer6.Text = "PARADO POR TRAVA T$([char]0x00C9)RMICA ($($snap.CpuTemp) $([char]0x00B0)C)"
-                    $lblStressTimer6.ForeColor = [System.Drawing.Color]::FromArgb(235, 75, 75)
-                    $lblStatus6.Text = "Estresse interrompido: CPU atingiu $($snap.CpuTemp) $([char]0x00B0)C!"
+                    if ($null -eq $script:ThermalOverTicks6) { $script:ThermalOverTicks6 = 0 }
+                    $script:ThermalOverTicks6++
+                    if ($script:ThermalOverTicks6 -ge 2) {
+                        $script:ThermalOverTicks6 = 0
+                        Stop-CpuStressWorkers -StressHandle $script:StressHandle6
+                        $script:StressHandle6 = $null
+                        $btnStressStart6.Enabled = $true
+                        & $setStopButtonStyle6 -Running $false
+                        $lblStressTimer6.Text = "PARADO POR TRAVA T$([char]0x00C9)RMICA ($($snap.CpuTemp) $([char]0x00B0)C)"
+                        $lblStressTimer6.ForeColor = [System.Drawing.Color]::FromArgb(235, 75, 75)
+                        $lblStatus6.Text = "Estresse interrompido: CPU manteve >= 92 $([char]0x00B0)C por 3s ($($snap.CpuTemp) $([char]0x00B0)C)!"
+                    }
+                } else {
+                    $script:ThermalOverTicks6 = 0
                 }
+
             }
         }
     }
