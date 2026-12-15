@@ -5129,14 +5129,16 @@ function Show-DriverBackupGUI {
                 $lblModal.Text = "Aguarde, baixando do reposit$([char]0x00F3)rio GitHub..."
                 [System.Windows.Forms.Application]::DoEvents()
 
-                $zipToUse = Join-Path $env:TEMP "CrystalDiskInfo_Repo.zip"
-                $ghHost   = "https://githubusercontent.com"
-                $ghPath  = "marllonferreira/CLI-Master-Win/main/tools/CrystalDiskInfo.zip"
-                $repoUrl = "https://$ghHost/$ghPath"
+            $zipToUse = Join-Path $env:TEMP "CrystalDiskInfo_Repo.zip"
+            $ghSub    = "raw"
+            $ghDom    = "githubusercontent.com"
+            $ghPath   = "marllonferreira/CLI-Master-Win/main/tools/CrystalDiskInfo.zip"
+            $repoUrl  = "https://$ghSub.$ghDom/$ghPath"
 
-                [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-                Invoke-WebRequest -Uri $repoUrl -OutFile $zipToUse -UseBasicParsing -ErrorAction Stop
-                $isTemp = $true
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            Invoke-WebRequest -Uri $repoUrl -OutFile $zipToUse -UseBasicParsing -ErrorAction Stop
+            $isTemp = $true
+
             }
 
             $lblModal.Text = "Aguarde, descompactando arquivos..."
