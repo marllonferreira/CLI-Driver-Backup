@@ -5131,8 +5131,8 @@ function Show-DriverBackupGUI {
 
                 $zipToUse = Join-Path $env:TEMP "CrystalDiskInfo_Repo.zip"
                 $ghHost   = "https://githubusercontent.com"
-                $ghPath   = "marllonferreira/CLI-Master-Win/main/tools/CrystalDiskInfo.zip"
-                $repoUrl  = "https://$ghHost/$ghPath"
+                $ghPath  = "marllonferreira/CLI-Master-Win/main/tools/CrystalDiskInfo.zip"
+                $repoUrl = "https://$ghHost/$ghPath"
 
                 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
                 Invoke-WebRequest -Uri $repoUrl -OutFile $zipToUse -UseBasicParsing -ErrorAction Stop
