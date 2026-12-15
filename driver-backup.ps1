@@ -3044,12 +3044,26 @@ function Get-HardwareSensorsSnapshot {
         [string]$Scope = "All"
     )
 
+    if ($null -eq $script:WinCpuUtilCounter) {
+        try {
+            $script:WinCpuUtilCounter = New-Object System.Diagnostics.PerformanceCounter("Processor Information", "% Processor Utility", "_Total")
+            [void]$script:WinCpuUtilCounter.NextValue()
+        } catch {
+            $script:WinCpuUtilCounter = $false
+        }
+    }
+    $winCpuUtilVal = $null
+    if ($script:WinCpuUtilCounter -and $script:WinCpuUtilCounter -ne $false) {
+        try { $winCpuUtilVal = [math]::Round($script:WinCpuUtilCounter.NextValue(), 1) } catch {}
+    }
+
     $snap = [PSCustomObject]@{
         CpuTemp     = $null
         CpuVoltage  = $null
         CpuPowerW   = $null
         CpuClockMHz = $null
         CpuLoadPct  = $null
+        CpuUtilPct  = $winCpuUtilVal
         MemUsedGB   = $null
         MemAvailGB  = $null
         MemLoadPct  = $null
@@ -3064,6 +3078,7 @@ function Get-HardwareSensorsSnapshot {
         DiskTemps   = @()
         FansRpm     = @()
     }
+
 
     if ($Scope -in @("All", "Disk")) {
         try {
@@ -5054,7 +5069,7 @@ function Show-DriverBackupGUI {
     $btnCrystalDisk6.BackColor = $bgInput
     $btnCrystalDisk6.ForeColor = $fgText
     $btnCrystalDisk6.Location = New-Object System.Drawing.Point(18, 408)
-    $btnCrystalDisk6.Size = New-Object System.Drawing.Size(330, 32)
+    $btnCrystalDisk6.Size = New-Object System.Drawing.Size(365, 32)
     $pnlHwDisk.Controls.Add($btnCrystalDisk6)
 
     # Limpa a pasta temporaria automaticamente ao fechar a janela principal
@@ -5194,22 +5209,22 @@ function Show-DriverBackupGUI {
 
     $lblCpuTempLive6 = New-Object System.Windows.Forms.Label
     $lblCpuTempLive6.Text = "Temp. CPU: -- $([char]0x00B0)C"; $lblCpuTempLive6.Font = $fontTitle; $lblCpuTempLive6.ForeColor = $accentOk
-    $lblCpuTempLive6.Location = New-Object System.Drawing.Point(14, 42); $lblCpuTempLive6.Size = New-Object System.Drawing.Size(260, 30)
+    $lblCpuTempLive6.Location = New-Object System.Drawing.Point(14, 42); $lblCpuTempLive6.Size = New-Object System.Drawing.Size(210, 30)
     $pnlSensCard6.Controls.Add($lblCpuTempLive6)
 
     $lblCpuMaxLive6 = New-Object System.Windows.Forms.Label
     $lblCpuMaxLive6.Text = "Pico M$([char]0x00E1)x.: -- $([char]0x00B0)C"; $lblCpuMaxLive6.Font = $fontSec; $lblCpuMaxLive6.ForeColor = $fgMuted
-    $lblCpuMaxLive6.Location = New-Object System.Drawing.Point(286, 48); $lblCpuMaxLive6.Size = New-Object System.Drawing.Size(180, 22)
+    $lblCpuMaxLive6.Location = New-Object System.Drawing.Point(228, 48); $lblCpuMaxLive6.Size = New-Object System.Drawing.Size(150, 22)
     $pnlSensCard6.Controls.Add($lblCpuMaxLive6)
 
     $lblCpuLoadLive6 = New-Object System.Windows.Forms.Label
     $lblCpuLoadLive6.Text = "Uso CPU: -- %"; $lblCpuLoadLive6.Font = $fontSec; $lblCpuLoadLive6.ForeColor = $fgText
-    $lblCpuLoadLive6.Location = New-Object System.Drawing.Point(480, 48); $lblCpuLoadLive6.Size = New-Object System.Drawing.Size(160, 22)
+    $lblCpuLoadLive6.Location = New-Object System.Drawing.Point(382, 48); $lblCpuLoadLive6.Size = New-Object System.Drawing.Size(262, 22)
     $pnlSensCard6.Controls.Add($lblCpuLoadLive6)
 
     $lblCpuVoltLive6 = New-Object System.Windows.Forms.Label
     $lblCpuVoltLive6.Text = "VCore: -- V  |  -- W"; $lblCpuVoltLive6.Font = $fontSec; $lblCpuVoltLive6.ForeColor = $fgText
-    $lblCpuVoltLive6.Location = New-Object System.Drawing.Point(650, 48); $lblCpuVoltLive6.Size = New-Object System.Drawing.Size(208, 22)
+    $lblCpuVoltLive6.Location = New-Object System.Drawing.Point(648, 48); $lblCpuVoltLive6.Size = New-Object System.Drawing.Size(210, 22)
     $pnlSensCard6.Controls.Add($lblCpuVoltLive6)
 
     $txtSensors6 = New-Object System.Windows.Forms.TextBox
@@ -5543,7 +5558,7 @@ function Show-DriverBackupGUI {
 
         if ($script:SensorEngine6 -and $script:SensorEngine6.Available) {
             $tStr = if ($null -ne $snap.CpuTemp) { "$($snap.CpuTemp) $([char]0x00B0)C" } else { "-- $([char]0x00B0)C" }
-            $uStr = if ($null -ne $snap.CpuLoadPct) { "$($snap.CpuLoadPct) %" } else { "-- %" }
+			$uStr = if ($null -ne $snap.CpuLoadPct) { if ($null -ne $snap.CpuUtilPct) { "$($snap.CpuLoadPct) % (Win: $($snap.CpuUtilPct) %)" } else { "$($snap.CpuLoadPct) %" } } else { "-- %" }
             $cStr = if ($null -ne $snap.CpuClockMHz) { "$($snap.CpuClockMHz) MHz" } else { "-- MHz" }
             $vStr = if ($null -ne $snap.CpuVoltage) { "$($snap.CpuVoltage) V" } else { "-- V" }
             $pStr = if ($null -ne $snap.CpuPowerW) { "$($snap.CpuPowerW) W" } else { "N/D" }
@@ -5567,7 +5582,7 @@ function Show-DriverBackupGUI {
                     if ($null -eq $script:PeakCpuTemp6 -or $snap.CpuTemp -gt $script:PeakCpuTemp6) { $script:PeakCpuTemp6 = $snap.CpuTemp }
                     $lblCpuMaxLive6.Text = "Pico M$([char]0x00E1)x.: $($script:PeakCpuTemp6) $([char]0x00B0)C"
                 }
-                if ($null -ne $snap.CpuLoadPct) { $lblCpuLoadLive6.Text = "Uso CPU: $($snap.CpuLoadPct) %" }
+                if ($null -ne $snap.CpuLoadPct) { $lblCpuLoadLive6.Text = if ($null -ne $snap.CpuUtilPct) { "Uso CPU: $($snap.CpuLoadPct) % (Win: $($snap.CpuUtilPct) %)" } else { "Uso CPU: $($snap.CpuLoadPct) %" } }
                 $lblCpuVoltLive6.Text = "VCore: $vStr  |  $pStr"
 
                 $gT = if ($null -ne $snap.GpuTemp) { "$($snap.GpuTemp) $([char]0x00B0)C" } else { "N/D" }
