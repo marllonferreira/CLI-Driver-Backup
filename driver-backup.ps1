@@ -448,89 +448,123 @@ public class StyledMenuRenderer : ToolStripProfessionalRenderer {
 # CATALOGO DE OTIMIZACOES WINDOWS (WINSCRIPT + DOCS.WINSCRIPT.CC)
 # ==============================================================================
 
-function Get-DebloatAppLists {
-    return @{
-        Profiles   = @('Extremo','PosInstalacao')
-        Microsoft  = @(
-            [PSCustomObject]@{ Pattern = '*Microsoft.3DBuilder*'; Label = "3D Builder (Modelagem 3D)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.Microsoft3DViewer*'; Label = "Visualizador 3D" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.AppConnector*'; Label = "App Connector (Legado)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.BingFoodAndDrink*'; Label = "Bing Receitas / Food & Drink" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.BingHealthAndFitness*'; Label = "Bing Sa$([char]0x00FA)de e Bem-Estar" }
-            [PSCustomObject]@{ Pattern = '*BingSearch*'; Label = "Bing Search (Integra$([char]0x00E7)$([char]0x00E3)o de Busca)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.BingTranslator*'; Label = "Bing Tradutor" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.BingTravel*'; Label = "Bing Viagens" }
-            [PSCustomObject]@{ Pattern = '*Clipchamp.Clipchamp*'; Label = "Clipchamp (Editor de V$([char]0x00ED)deo)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.WindowsAlarms*'; Label = "Rel$([char]0x00F3)gio e Alarmes" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.WindowsFeedbackHub*'; Label = "Hub de Feedback" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.GetHelp*'; Label = "Obter Ajuda (Get Help)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.Getstarted*'; Label = "Dicas / Primeiros Passos" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.ZuneMusic*'; Label = "Reprodutor Multim$([char]0x00ED)dia / Groove M$([char]0x00FA)sica" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.GroupMe10*'; Label = "GroupMe (Mensageiro)" }
-            [PSCustomObject]@{ Pattern = '*microsoft.windowscommunicationsapps*'; Label = "Email e Calend$([char]0x00E1)rio (Cl$([char]0x00E1)ssico)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.MicrosoftOfficeHub*'; Label = "Microsoft 365 / Office Hub" }
-            [PSCustomObject]@{ Pattern = '*MicrosoftCorporationII.MicrosoftFamily*'; Label = "Microsoft Family Safety" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.Office.Lens*'; Label = "Microsoft Lens (Scanner)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.WindowsSoundRecorder*'; Label = "Gravador de Som" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.News*'; Label = "Microsoft Not$([char]0x00ED)cias" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.People*'; Label = "Pessoas / Contatos" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.MicrosoftSolitaireCollection*'; Label = "Paci$([char]0x00EA)ncia (Solitaire Collection)" }
-            [PSCustomObject]@{ Pattern = '*MSTeams*'; Label = "Microsoft Teams (Pessoal)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.Todos*'; Label = "Microsoft To Do (Tarefas)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.Wallet*'; Label = "Carteira Microsoft" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.Whiteboard*'; Label = "Microsoft Whiteboard" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.MinecraftUWP*'; Label = "Minecraft (Vers$([char]0x00E3)o UWP)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.MixedReality.Portal*'; Label = "Portal de Realidade Mista (VR)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.BingFinance*'; Label = "Bing Finan$([char]0x00E7)as / Dinheiro" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.BingNews*'; Label = "Bing Not$([char]0x00ED)cias" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.BingSports*'; Label = "Bing Esportes" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.BingWeather*'; Label = "Clima (MSN Tempo)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.Office.OneNote*'; Label = "OneNote para Windows 10" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.OutlookForWindows*'; Label = "Novo Outlook para Windows" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.OneConnect*'; Label = "Planos de Celular (OneConnect)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.MSPaint*'; Label = "Paint 3D / Paint UWP" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.CommsPhone*'; Label = "Telefone (CommsPhone)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.YourPhone*'; Label = "Vincular ao Celular (Phone Link)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.Print3D*'; Label = "Print 3D" }
-            [PSCustomObject]@{ Pattern = '*QuickAssist*'; Label = "Assist$([char]0x00EA)ncia R$([char]0x00E1)pida (Suporte Remoto)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.SkypeApp*'; Label = "Skype" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.MicrosoftStickyNotes*'; Label = "Notas Autoadesivas (Sticky Notes)" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.Office.Sway*'; Label = "Microsoft Sway" }
-            [PSCustomObject]@{ Pattern = '*UserExperienceImprovementProgram*'; Label = "Programa de Melhoria de Experi$([char]0x00EA)ncia" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.WindowsMaps*'; Label = "Mapas do Windows" }
-            [PSCustomObject]@{ Pattern = '*Microsoft.WindowsPhone*'; Label = "Complemento Microsoft Phone" }
-        )
-        ThirdParty = @(
-            [PSCustomObject]@{ Pattern = '*ACGMediaPlayer*'; Label = "ACG Media Player (Reprodutor)" }
-            [PSCustomObject]@{ Pattern = '*ActiproSoftwareLLC*'; Label = "Actipro Software (Bloat OEM)" }
-            [PSCustomObject]@{ Pattern = '*AdobePhotoshopExpress*'; Label = "Adobe Photoshop Express" }
-            [PSCustomObject]@{ Pattern = '*BubbleWitch3Saga*'; Label = "Bubble Witch 3 Saga (Jogo)" }
-            [PSCustomObject]@{ Pattern = '*CandyCrush*'; Label = "Candy Crush Saga / Soda (Jogo)" }
-            [PSCustomObject]@{ Pattern = '*DropboxOEM*'; Label = "Dropbox (Promo OEM)" }
-            [PSCustomObject]@{ Pattern = '*Duolingo-LearnLanguagesforFree*'; Label = "Duolingo (Idiomas)" }
-            [PSCustomObject]@{ Pattern = '*EclipseManager*'; Label = "Eclipse Manager (Bloat OEM)" }
-            [PSCustomObject]@{ Pattern = '*Facebook*'; Label = "Facebook App" }
-            [PSCustomObject]@{ Pattern = '*Flipboard*'; Label = "Flipboard (Not$([char]0x00ED)cias)" }
-            [PSCustomObject]@{ Pattern = '*HiddenCity*'; Label = "Hidden City (Jogo)" }
-            [PSCustomObject]@{ Pattern = '*Hulu*'; Label = "Hulu (Streaming)" }
-            [PSCustomObject]@{ Pattern = '*ClearChannelRadioDigital.iHeartRadio*'; Label = "iHeartRadio (R$([char]0x00E1)dio)" }
-            [PSCustomObject]@{ Pattern = '*LinkedInForWindows*'; Label = "LinkedIn para Windows" }
-            [PSCustomObject]@{ Pattern = '*McAfee*'; Label = "McAfee Security / Promo OEM" }
-            [PSCustomObject]@{ Pattern = '*Netflix*'; Label = "Netflix App" }
-            [PSCustomObject]@{ Pattern = '*OneCalendar*'; Label = "OneCalendar" }
-            [PSCustomObject]@{ Pattern = '*PandoraMediaInc*'; Label = "Pandora Music" }
-            [PSCustomObject]@{ Pattern = '*RandomSaladGamesLLC*'; Label = "Random Salad Games (Jogos)" }
-            [PSCustomObject]@{ Pattern = '*Royal Revolt*'; Label = "Royal Revolt 2 (Jogo)" }
-            [PSCustomObject]@{ Pattern = '*ShazamEntertainmentLtd.Shazam*'; Label = "Shazam" }
-            [PSCustomObject]@{ Pattern = '*Speed Test*'; Label = "Speed Test (Teste de Velocidade)" }
-            [PSCustomObject]@{ Pattern = '*SpotifyAB.SpotifyMusic*'; Label = "Spotify (App da Store)" }
-            [PSCustomObject]@{ Pattern = '*Sway*'; Label = "Sway (Terceiros/Store)" }
-            [PSCustomObject]@{ Pattern = '*Twitter*'; Label = "X / Twitter App" }
-            [PSCustomObject]@{ Pattern = '*Viber*'; Label = "Viber (Mensageiro)" }
-            [PSCustomObject]@{ Pattern = '*Wunderlist*'; Label = "Wunderlist (Tarefas)" }
-        )
+function ConvertTo-FriendlyAppName {
+    param([string]$Pattern)
+    $raw = ($Pattern -replace '\*', '').Trim()
+    if ([string]::IsNullOrWhiteSpace($raw)) { return $Pattern }
+
+    $clean = $raw
+    $clean = $clean -replace '^(?i)MicrosoftCorporationII\.', ''
+    $clean = $clean -replace '^(?i)MicrosoftWindows\.', ''
+    $clean = $clean -replace '^(?i)Microsoft\.Office\.', ''
+    $clean = $clean -replace '^(?i)Microsoft\.', ''
+
+    if ($clean -match '\.') {
+        $parts = $clean -split '\.'
+        if ($parts.Count -eq 2 -and $parts[0] -ieq $parts[1]) {
+            $clean = $parts[1]
+        } elseif ($parts[-1].Length -ge 3) {
+            $clean = $parts[-1]
+        }
+    }
+
+    $clean = $clean -replace '^(?i)Microsoft(?=[A-Z0-9])', ''
+    $clean = $clean -replace '^(?i)Windows(?=[A-Z0-9])', ''
+    $clean = $clean -replace '[-_]+', ' '
+    $clean = [regex]::Replace($clean, '([a-z])([A-Z])', '$1 $2')
+    $clean = [regex]::Replace($clean, '([A-Z]+)([A-Z][a-z])', '$1 $2')
+    $clean = ($clean -replace '\s+', ' ').Trim()
+
+    if ([string]::IsNullOrWhiteSpace($clean)) { return $raw }
+    return $clean
+}
+function Parse-DebloatAppScript {
+    param(
+        [string]$Content,
+        [string]$DefaultCommand = 'Remove-Packages -Packages $packages -IncludeProvisioned'
+    )
+    $items = @()
+    $seen = @{}
+    $matches = [regex]::Matches($Content, '(["''])([^"'']+?)\1')
+    foreach ($m in $matches) {
+        $val = $m.Groups[2].Value.Trim()
+        if ([string]::IsNullOrWhiteSpace($val)) { continue }
+        if ($val -match '^(?i)(SilentlyContinue|Continue|Stop|Cyan|Yellow|Green|Red|Magenta|White|Gray|Black)$') { continue }
+        if ($val -match '[\\/:=;\s]' -and $val -notmatch '\*') { continue }
+        if ($val -notmatch '\*' -and $val -notmatch '\.' -and $val -notmatch '^(?i)(BingSearch|MSTeams|QuickAssist|UserExperienceImprovementProgram|CandyCrush|Facebook|Flipboard|HiddenCity|Hulu|McAfee|Netflix|OneCalendar|Sway|Twitter|Viber|Wunderlist)$') { continue }
+
+        $key = $val.ToLower()
+        if (-not $seen.ContainsKey($key)) {
+            $seen[$key] = $true
+            $items += [PSCustomObject]@{
+                Pattern = $val
+                Label   = (ConvertTo-FriendlyAppName -Pattern $val)
+            }
+        }
+    }
+
+    $execBody = $DefaultCommand
+    if (-not [string]::IsNullOrWhiteSpace($Content)) {
+        $stripped = [regex]::Replace($Content, '(?is)\$packages\s*=\s*@\([\s\S]*?\)', '')
+        $lines = @($stripped -split "`r?`n" | Where-Object {
+            $t = $_.Trim()
+            $t -ne "" -and -not $t.StartsWith("#")
+        })
+        if ($lines.Count -gt 0) {
+            $execBody = ($lines -join "`r`n")
+        }
+    }
+
+    return [PSCustomObject]@{
+        Apps        = @($items)
+        CommandBody = $execBody
     }
 }
+function Get-DebloatAppLists {
+    $msContent = $null
+    $tpContent = $null
+    $sourceLabel = "Local (apps)"
+
+    if ((Get-ExecutionMode) -eq "Local") {
+        $baseDir = if ($PSScriptRoot) { $PSScriptRoot } elseif ($PSCommandPath) { Split-Path -Parent $PSCommandPath } else { (Get-Location).Path }
+        $appsDir = Join-Path $baseDir "apps"
+        $msFile  = Join-Path $appsDir "microsoft-apps.ps1"
+        $tpFile  = Join-Path $appsDir "terceiros-apps.ps1"
+
+        if (Test-Path -LiteralPath $msFile -PathType Leaf) {
+            try { $msContent = [System.IO.File]::ReadAllText($msFile, [System.Text.Encoding]::UTF8) } catch {}
+        }
+        if (Test-Path -LiteralPath $tpFile -PathType Leaf) {
+            try { $tpContent = [System.IO.File]::ReadAllText($tpFile, [System.Text.Encoding]::UTF8) } catch {}
+        }
+    } else {
+        $sourceLabel = "Remoto (GitHub)"
+        $baseRaw = ("https://" + "raw." + "githubusercontent.com" + "/marllonferreira/CLI-Master-Win/main/apps")
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            $respMs = Invoke-WebRequest -Uri "$baseRaw/microsoft-apps.ps1" -Headers @{ "User-Agent" = "CLI-Master-Win" } -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop
+            $msContent = [System.Text.Encoding]::UTF8.GetString($respMs.RawContentStream.ToArray())
+        } catch {}
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            $respTp = Invoke-WebRequest -Uri "$baseRaw/terceiros-apps.ps1" -Headers @{ "User-Agent" = "CLI-Master-Win" } -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop
+            $tpContent = [System.Text.Encoding]::UTF8.GetString($respTp.RawContentStream.ToArray())
+        } catch {}
+    }
+
+    $msParsed = Parse-DebloatAppScript -Content $msContent
+    $tpParsed = Parse-DebloatAppScript -Content $tpContent
+
+    return @{
+        Source           = $sourceLabel
+        Microsoft        = @($msParsed.Apps)
+        MicrosoftScript  = $msParsed.CommandBody
+        ThirdParty       = @($tpParsed.Apps)
+        ThirdPartyScript = $tpParsed.CommandBody
+    }
+}
+
+
 
 function Get-WinScriptHelpersCode {
     return @'
@@ -757,1657 +791,132 @@ function Set-TaskState {
 '@
 }
 
-function Get-OptimizationCatalog {
-    $items = @()
-    $items += [PSCustomObject]@{
-        Id          = 'restorepoint'
-        Category    = "Ferramentas"
-        Name        = "Criar Ponto de Restaura$([char]0x00E7)$([char]0x00E3)o"
-        Description = "Habilita a Prote$([char]0x00E7)$([char]0x00E3)o do Sistema na unidade do Windows e cria um Ponto de Restaura$([char]0x00E7)$([char]0x00E3)o antes de aplicar qualquer mudan$([char]0x00E7)a. Altamente recomendado para poder reverter altera$([char]0x00E7)$([char]0x00F5)es caso algo n$([char]0x00E3)o saia como esperado."
-        Profiles    = @('PosInstalacao','RepararSistema')
-        Script      = @'
-Enable-ComputerRestore -Drive $env:SystemDrive ; Checkpoint-Computer -Description "RestorePoint1" -RestorePointType "MODIFY_SETTINGS"
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'cleanmgr'
-        Category    = "Ferramentas"
-        Name        = "Limpeza de Disco (cleanmgr)"
-        Description = "Executa o utilit$([char]0x00E1)rio nativo de Limpeza de Disco do Windows (cleanmgr) em modo autom$([char]0x00E1)tico para remover caches antigos, arquivos de log e res$([char]0x00ED)duos de instala$([char]0x00E7)$([char]0x00E3)o."
-        Profiles    = @('Basico','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-$number = '1337'
-$categories = 'Temporary Files', 'Recycle Bin', 'Update Cleanup', 'Thumbnail Cache', 'Windows Error Reporting Files', 'Delivery Optimization Files', 'D3D Shader Cache', 'Temporary Setup Files'
-$path = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches'
+function Get-OptimizationProfiles {
+    $profiles = @()
+    $script:OptimizationProfileLoadError = $null
 
-foreach ($category in $categories) { 
-    Set-RegValue -Path "$path\$category" -Name "StateFlags$number" -Value 2
-}
-
-Start-Process cleanmgr "/sagerun:$number" -Wait
-
-foreach ($category in $categories) { 
-    reg delete "$path\$category" /v "StateFlags$number" /f | Out-Null
-}
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'cleantemp'
-        Category    = "Ferramentas"
-        Name        = "Limpar Arquivos Tempor$([char]0x00E1)rios"
-        Description = "Apaga arquivos tempor$([char]0x00E1)rios acumulados na pasta do usu$([char]0x00E1)rio (%TEMP%) e na pasta do sistema (C:\Windows\Temp), liberando espa$([char]0x00E7)o em disco sem afetar documentos pessoais."
-        Profiles    = @('Basico','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-$tempFolders = @(
-    "$Env:SystemRoot\Temp\*",
-    "$env:LOCALAPPDATA\Temp\*",
-    "$Env:SystemRoot\Prefetch\*"
-)
-
-foreach ($folder in $tempFolders) {
-    Remove-Item -Path $folder -Recurse -Force
-    Write-Host "Cleared: '$folder'."
-}
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'emptyrecycle'
-        Category    = "Ferramentas"
-        Name        = "Esvaziar Lixeira"
-        Description = "Esvazia completamente a Lixeira do Windows de forma silenciosa para liberar espa$([char]0x00E7)o imediato."
-        Profiles    = @('PosInstalacao')
-        Script      = @'
-Clear-RecycleBin -Force -ErrorAction SilentlyContinue
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'consumerfeatures'
-        Category    = "Debloat"
-        Name        = "Desativar Recursos de Consumidor"
-        Description = "Impede que o Windows baixe e instale automaticamente aplicativos promocionais sugeridos (como jogos e apps da Microsoft Store) no Menu Iniciar."
-        Profiles    = @('PosInstalacao')
-        Script      = @'
-reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "DisableWindowsConsumerFeatures" /t "REG_DWORD" /d "1" /f
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'hyperv'
-        Category    = "Debloat"
-        Name        = "Desativar Hyper-V"
-        Description = "Desabilita a plataforma de virtualiza$([char]0x00E7)$([char]0x00E3)o Hyper-V via DISM. Melhora compatibilidade com alguns jogos/anti-cheats e emuladores de terceiros (ex: VirtualBox/Android)."
-        Profiles    = @('PosInstalacao')
-        Script      = @'
-try { Disable-WindowsOptionalFeature -FeatureName "Microsoft-Hyper-V-All" -Online -NoRestart -ErrorAction Stop; Write-Output "Successfully disabled the feature Microsoft-Hyper-V-All." } catch { Write-Output "Feature not found: Microsoft-Hyper-V-All" }
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'faxscan'
-        Category    = "Debloat"
-        Name        = "Desativar Fax e Scanner"
-        Description = "Remove o recurso legado 'FaxServicesClientPackage' do Windows, liberando espa$([char]0x00E7)o e eliminando servi$([char]0x00E7)os de fax n$([char]0x00E3)o utilizados."
-        Profiles    = @('PosInstalacao')
-        Script      = @'
-dism /Online /Disable-Feature /FeatureName:FaxServicesClientPackage | Out-Null; if ($LASTEXITCODE -eq 0) { Write-Host "Successfully removed the feature: FaxServicesClientPackage" } else { Write-Host "Feature not found: FaxServicesClientPackage" }
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'aiappxpackages'
-        Category    = "Debloat"
-        Name        = "Remover Pacotes AppX de IA"
-        Description = "Desinstala pacotes de aplicativos de IA do sistema (Copilot, Windows AI Foundation e Recall) para todos os usu$([char]0x00E1)rios e remove os pacotes provisionados."
-        Profiles    = @('PosInstalacao','RemoverIA')
-        Script      = @'
-$aiPackages = @('Microsoft.Windows.Ai.Copilot.Provider','Microsoft.Copilot','Microsoft.WindowsAiFoundation','Microsoft.Windows.Recall'); foreach ($package in $aiPackages) { try { $removed = $false; $appxPackages = Get-AppxPackage -Name $package -AllUsers; if ($appxPackages) { $appxPackages | Remove-AppxPackage -AllUsers; $removed = $true; } $provisionedPackages = Get-AppxProvisionedPackage -Online | Where-Object DisplayName -like $package; if ($provisionedPackages) { $provisionedPackages | Remove-AppxProvisionedPackage -Online; $removed = $true; } if ($removed) { Write-Host 'Removed: ' $package; } } catch { Write-Host 'Could not remove: ' $package -ForegroundColor Red; } }
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'copilot'
-        Category    = "Debloat"
-        Name        = "Desativar e Remover Copilot"
-        Description = "Remove o aplicativo Microsoft Copilot, oculta o bot$([char]0x00E3)o da barra de tarefas e bloqueia a execu$([char]0x00E7)$([char]0x00E3)o do Copilot via pol$([char]0x00ED)ticas do Registro (HKLM e HKCU)."
-        Profiles    = @('Extremo','PosInstalacao','RemoverIA','Rigido')
-        Script      = @'
-Remove-Packages -Packages @("*Microsoft.CoPilot*", "*MicrosoftOfficeHub*") -IncludeProvisioned
-
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI' -Name 'RemoveMicrosoftCopilotApp' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot' -Name 'TurnOffWindowsCopilot' -Value 1
-Set-RegValue -Path 'HKCU\Software\Policies\Microsoft\Windows\WindowsCopilot' -Name 'TurnOffWindowsCopilot' -Value 1
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' -Name 'AutoOpenCopilotLargeScreens' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'ShowCopilotButton' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\Shell\Copilot' -Name 'CopilotDisabledReason' -Value 'IsEnabledForGeographicRegionFailed' -Type REG_SZ
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\WindowsCopilot' -Name 'AllowCopilotRuntime' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked' -Name '{CB3B0003-8088-4EDE-8769-8B354AB2FF8C}' -Value '' -Type REG_SZ
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\Shell\Copilot' -Name 'IsCopilotAvailable' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\Shell\Copilot\BingChat' -Name 'IsUserEligible' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\M365Copilot' -Name 'AutoStartDelayEnabled' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\M365Copilot' -Name 'IsCompanionWindowAvailable' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'TaskbarCompanion' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband\AuxilliaryPins' -Name 'CopilotPWAPin' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\Shell\BrandedKey' -Name 'BrandedKeyChoiceType' -Value "Search" -Type REG_SZ
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\Shell\BrandedKey' -Name 'AppAumid' -Value "" -Type REG_SZ
-Set-RegValue -Path 'HKCU\Software\Policies\Microsoft\Windows\CopilotKey' -Name 'SetCopilotHardwareKey' -Value "" -Type REG_SZ
-Set-ServiceStartup "MicrosoftCopilotElevationService" -Type Manual -Stop
-
-$edgePath = 'HKLM\SOFTWARE\Policies\Microsoft\Edge'
-$edgeCopilot = @(
-    "HubsSidebarEnabled",
-    "CopilotPageAction",
-    "CopilotPageContext",
-    "Microsoft365CopilotChatIconEnabled",
-    "EdgeEntraCopilotPageContext",
-    "ComposeInlineEnabled",
-    "NewTabPageBingChatEnabled",
-    "TabServicesEnabled",
-    "M365LinksAutoOpenCopilotEnabled",
-    "CopilotNewTabPageEnabled",
-    "CopilotAddressBarSuggestionsEnabled",
-    "ShareBrowsingHistoryWithCopilotSearchAllowed",
-    "CopilotCoworkToolActionsEnabled"
-)
-
-foreach ($key in $edgeCopilot) {
-    Set-RegValue -Path $edgePath -Name $key -Value 0
-}
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'recall'
-        Category    = "Debloat"
-        Name        = "Desativar Windows Recall"
-        Description = "Desabilita o recurso Windows Recall (captura cont$([char]0x00ED)nua de tela por IA), remove tarefas agendadas de IA e bloqueia o salvamento de snapshots."
-        Profiles    = @('Basico','Extremo','PosInstalacao','RemoverIA','Rigido')
-        Script      = @'
-try {
-    Disable-WindowsOptionalFeature -FeatureName "Recall" -Remove -Online -NoRestart -ErrorAction Stop | Out-Null
-    Write-Host "Disabled the feature: 'Recall'."
-} catch {
-    Write-Host "Feature not found: Recall."
-}
-
-Set-TaskState -Name "\Microsoft\Windows\Recall\" -Action Remove
-
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI' -Name 'AllowRecallEnablement' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI' -Name 'TurnOffSavingSnapshots' -Value 1
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband\AuxilliaryPins' -Name 'RecallPin' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'clicktodo'
-        Category    = "Debloat"
-        Name        = "Desativar Click To Do"
-        Description = "Desativa o recurso de IA 'Click To Do' do Windows 11 que analisa textos e imagens na tela para sugerir a$([char]0x00E7)$([char]0x00F5)es."
-        Profiles    = @('Extremo','PosInstalacao','RemoverIA','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI' -Name 'DisableClickToDo' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'notepadrewrite'
-        Category    = "Debloat"
-        Name        = "Remover IA do Bloco de Notas"
-        Description = "Desabilita recursos de Intelig$([char]0x00EA)ncia Artificial e oculta o bot$([char]0x00E3)o 'Rewrite' (Reescrever com IA) dentro do Bloco de Notas."
-        Profiles    = @('Extremo','PosInstalacao','RemoverIA','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\WindowsNotepad' -Name 'DisableAIFeatures' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'paintai'
-        Category    = "Debloat"
-        Name        = "Remover IA do Paint"
-        Description = "Desativa Cocreator, Preenchimento Generativo, Criador de Imagens e Remo$([char]0x00E7)$([char]0x00E3)o de Fundo por IA no aplicativo Paint."
-        Profiles    = @('Extremo','PosInstalacao','RemoverIA','Rigido')
-        Script      = @'
-$paintAI = @("DisableCocreator", "DisableGenerativeFill", "DisableImageCreator", "DisableGenerativeErase", "DisableRemoveBackground")
-foreach ($key in $paintAI) {
-    Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint' -Name $key -Value 1
-}
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'aifiles'
-        Category    = "Debloat"
-        Name        = "Remover Pastas/Arquivos de IA"
-        Description = "Apaga pastas residuais do Copilot e Windows.Ai localizadas em WindowsApps, SystemApps e LocalAppData."
-        Profiles    = @('Extremo','PosInstalacao','RemoverIA','Rigido')
-        Script      = @'
-$aiPaths = @(
-    "$env:ProgramFiles\WindowsApps\Microsoft.Copilot*",
-    "$env:ProgramFiles\WindowsApps\Microsoft.Windows.Ai*",
-    "$env:LocalAppData\Packages\Microsoft.Copilot*",
-    "$env:LocalAppData\Packages\Microsoft.Windows.Ai*",
-    "$env:SystemRoot\SystemApps\Microsoft.Windows.Copilot*",
-    "$env:windir\InboxApps\*Copilot*",
-    "$env:ProgramFiles\Microsoft Office\root\vfs\ProgramFilesCommonX64\Microsoft Shared\Office16\AI",
-    "$env:ProgramFiles\Microsoft Office\root\vfs\ProgramFilesCommonX86\Microsoft Shared\Office16\AI",
-    "$env:ProgramFiles\Microsoft Office\root\Office16\AI",
-    "$env:ProgramFiles\Microsoft Office\root\vfs\ProgramFilesCommonX64\Microsoft Shared\Office16\ActionsServer",
-    "$env:ProgramFiles\Microsoft Office\root\Integration\Addons\aimgr.msix",
-    "$env:ProgramFiles\Microsoft Office\root\Integration\Addons\WritingAssistant.msix",
-    "$env:ProgramFiles\Microsoft Office\root\Integration\Addons\ActionsServer.msix",
-    "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\*.*.*.*\copilot_provider_msix",
-    "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*.*.*.*\copilot_provider_msix",
-    "${env:ProgramFiles(x86)}\Microsoft\EdgeCore\*.*.*.*\copilot_provider_msix",
-
-    "$env:SystemRoot\System32\Windows.AI.MachineLearning.dll",
-    "$env:SystemRoot\SysWOW64\Windows.AI.MachineLearning.dll",
-    "$env:SystemRoot\System32\Windows.AI.MachineLearning.Preview.dll",
-    "$env:SystemRoot\SysWOW64\Windows.AI.MachineLearning.Preview.dll",
-    "$env:SystemRoot\System32\SettingsHandlers_Copilot.dll",
-    "$env:SystemRoot\System32\SettingsHandlers_A9.dll",
-    "$env:SystemRoot\System32\Windows.AI.Agents.dll",
-    "$env:SystemRoot\SysWOW64\Windows.AI.Agents.dll",
-    "$env:SystemRoot\System32\Windows.Internal.AI.PlatformCapability.dll",
-    "$env:SystemRoot\SysWOW64\Windows.Internal.AI.PlatformCapability.dll",
-
-    "${env:ProgramFiles(x86)}\EdgeUpdate\CopilotUpdate.exe",
-    "${env:ProgramFiles(x86)}\EdgeUpdate\*\CopilotUpdate.exe",
-    "${env:ProgramFiles(x86)}\*\Application\*\Installer\copilot_setup.exe",
-    "${env:ProgramFiles(x86)}\*\*\Installer\copilot_setup.exe"
-)
-
-foreach ($path in $aiPaths) {
-    if (-not (Test-Path $path)) { continue }
-    try {
-        takeown /f $path | Out-Null
-        icacls $path /grant *S-1-5-32-544:F | Out-Null
-        Remove-Item -Path $path -Recurse -Force -ErrorAction Stop
-        Write-Host "Removed: '$path'."
-    } catch {
-        Write-Host "Could not remove: '$path'."
-    }
-}
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'xbox'
-        Category    = "Debloat"
-        Name        = "Remover Apps e Recursos Xbox"
-        Description = "Desinstala aplicativos Xbox (Xbox App, Game Bar/Overlay, Identity Provider). N$([char]0x00E3)o marque se voc$([char]0x00EA) joga t$([char]0x00ED)tulos do Xbox Game Pass no PC."
-        Profiles    = @('Extremo','PosInstalacao')
-        Script      = @'
-$xboxPackages = @(
-    "Microsoft.XboxApp",
-    "Microsoft.Xbox.TCUI",
-    "Microsoft.XboxGamingOverlay",
-    "Microsoft.XboxGameOverlay",
-    "Microsoft.XboxIdentityProvider",
-    "Microsoft.XboxSpeechToTextOverlay",
-    "Microsoft.GamingApp"
-)
-Remove-Packages -Packages $xboxPackages
-
-$xboxServices = @("XblAuthManager", "XblGameSave", "XboxGipSvc", "XboxNetApiSvc")
-Set-ServiceStartup -Name $xboxServices -Type Manual
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'onedrive'
-        Category    = "Debloat"
-        Name        = "Remover OneDrive Completamente"
-        Description = "Encerra o OneDrive, executa o desinstalador oficial, remove pastas residuais, atalhos do Menu Iniciar, tarefas agendadas e chaves do Registro."
-        Profiles    = @('Extremo','PosInstalacao','RemoverOneDrive')
-        Script      = @'
-Stop-Process -Name OneDrive, FileCoAuth -Force
-$onedriveUninstaller = "$env:SystemRoot\System32\OneDriveSetup.exe"
-if (Test-Path $onedriveUninstaller) {
-    Start-Process -FilePath $onedriveUninstaller -ArgumentList "/uninstall" -Wait
-    Write-Host "Uninstalled OneDrive using the official installer."
-}
-
-$onedrivePaths = @(
-    "$env:LOCALAPPDATA\OneDrive",
-    "$env:LOCALAPPDATA\Microsoft\OneDrive",
-    "$env:ProgramData\Microsoft OneDrive",
-    "$env:SystemDrive\OneDriveTemp",
-    "HKCU:\Software\Microsoft\OneDrive",
-    "Registry::HKEY_CLASSES_ROOT\WOW6432Node\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}",
-    "Registry::HKEY_CLASSES_ROOT\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}",
-    "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\OneDrive*.lnk",
-    "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\OneDrive*.lnk"
-)
-
-foreach ($path in $onedrivePaths) {
-    if (-not (Test-Path $path)) { continue }
-    Remove-Item -Path $path -Recurse -Force
-    Write-Host "Removed: '$path'."
-}
-
-Set-TaskState "OneDrive*" -Action Remove
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'debloatedge'
-        Category    = "Debloat"
-        Name        = "Otimizar/Debloat Microsoft Edge"
-        Description = "Mant$([char]0x00E9)m o Edge instalado, mas desativa telemetria, barra lateral, assistente de compras, recomenda$([char]0x00E7)$([char]0x00F5)es na nova guia e pr$([char]0x00E9)-carregamento em segundo plano."
-        Profiles    = @('Basico','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-$edgePath = 'HKLM\SOFTWARE\Policies\Microsoft\Edge'
-$edgePolicies = @(
-    "PersonalizationReportingEnabled",
-    "ShowRecommendationsEnabled",
-    "UserFeedbackAllowed",
-    "AlternateErrorPagesEnabled",
-    "EdgeShoppingAssistantEnabled",
-    "MicrosoftEdgeInsiderPromotionEnabled",
-    "RelatedMatchesCloudServiceEnabled",
-    "ShowMicrosoftRewards",
-    "MetricsReportingEnabled",
-    "StartupBoostEnabled",
-    "SpotlightExperiencesAndRecommendationsEnabled",
-    "DiagnosticData",
-    "EdgeAssetDeliveryServiceEnabled",
-    "CryptoWalletEnabled",
-    "EdgeHistoryAISearchEnabled",
-    "NewTabPageContentEnabled",
-    "DefaultBrowserSettingEnabled",
-    "ShowAcrobatSubscriptionButton",
-    "DefaultBrowserSettingsCampaignEnabled",
-    "BuiltInAIAPIsEnabled",
-    "AIGenThemesEnabled",
-    "RemixAvailability",
-    "BlueprintGWAAvailability",
-    "HubsSidebarEnabled",
-    "CopilotPageAction",
-    "CopilotPageContext",
-    "Microsoft365CopilotChatIconEnabled",
-    "EdgeEntraCopilotPageContext",
-    "ComposeInlineEnabled",
-    "NewTabPageBingChatEnabled",
-    "TabServicesEnabled",
-    "M365LinksAutoOpenCopilotEnabled",
-    "CopilotNewTabPageEnabled",
-    "CopilotAddressBarSuggestionsEnabled",
-    "ShareBrowsingHistoryWithCopilotSearchAllowed",
-    "CopilotCoworkToolActionsEnabled"
-)
-
-foreach ($policy in $edgePolicies) {
-    Set-RegValue -Path $edgePath -Name $policy -Value 0
-}
-
-Set-RegValue -Path $edgePath -Name 'HideFirstRunExperience' -Value 1
-Set-RegValue -Path $edgePath -Name 'ConfigureDoNotTrack' -Value 1
-Set-RegValue -Path $edgePath -Name 'NewTabPageHideDefaultTopSites' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'debloatbrave'
-        Category    = "Debloat"
-        Name        = "Otimizar/Debloat Navegador Brave"
-        Description = "Desativa Brave Rewards (cripto), Brave Wallet, Brave VPN e assistente de IA Leo via pol$([char]0x00ED)ticas do Registro."
-        Profiles    = @('Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'BraveRewardsDisabled' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'BraveWalletDisabled' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'BraveAIChatEnabled' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'BraveStatsPingEnabled' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'BraveNewsDisabled' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'BraveTalkDisabled' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'BravePlaylistEnabled' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'BraveSpeedreaderEnabled' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'BraveWaybackMachineEnabled' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'TorDisabled' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'IPFSEnabled' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'BraveP3AEnabled' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'BraveWebDiscoveryEnabled' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'GenAILocalFoundationalModelSettings' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave' -Name 'DevToolsGenAiSettings' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'taskbarwidgets'
-        Category    = "Debloat"
-        Name        = "Desativar Widgets na Barra de Tarefas"
-        Description = "Oculta o $([char]0x00ED)cone de Widgets/Not$([char]0x00ED)cias da barra de tarefas e impede que o painel de Widgets consuma RAM em segundo plano."
-        Profiles    = @('Basico','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'ShowTaskViewButton' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Dsh' -Name 'AllowNewsAndInterests' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds' -Name 'EnableFeeds' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent' -Name 'DisableCloudOptimizedContent' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'backgroundapps'
-        Category    = "Desempenho"
-        Name        = "Desativar Apps em Segundo Plano"
-        Description = "Impede que aplicativos da Microsoft Store fiquem rodando em segundo plano consumindo CPU, RAM e bateria quando n$([char]0x00E3)o est$([char]0x00E3)o abertos."
-        Profiles    = @('Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications' -Name 'GlobalUserDisabled' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'bitlocker'
-        Category    = "Desempenho"
-        Name        = "Desativar BitLocker"
-        Description = "Desabilita a criptografia autom$([char]0x00E1)tica de dispositivo (PreventDeviceEncryption = 1) e inicia a descriptografia do BitLocker na unidade do sistema (C:)."
-        Profiles    = @('DesativarBitLocker','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SYSTEM\CurrentControlSet\Control\BitLocker' -Name 'PreventDeviceEncryption' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'cloudsync'
-        Category    = "Privacidade"
-        Name        = "Desativar Sincroniza$([char]0x00E7)$([char]0x00E3)o na Nuvem"
-        Description = "Desativa a sincroniza$([char]0x00E7)$([char]0x00E3)o de temas, senhas, prefer$([char]0x00EA)ncias e hist$([char]0x00F3)rico da conta Microsoft com os servidores da nuvem."
-        Profiles    = @('Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\SettingSync' -Name 'DisableSettingSync' -Value 2
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\SettingSync' -Name 'DisableSettingSyncUserOverride' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'activityfeed'
-        Category    = "Privacidade"
-        Name        = "Desativar Hist$([char]0x00F3)rico de Atividades"
-        Description = "Impede o Windows de registrar e enviar seu hist$([char]0x00F3)rico de atividades (programas abertos, sites e arquivos recentes) para a Microsoft."
-        Profiles    = @('Basico','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System' -Name 'EnableActivityFeed' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'automap'
-        Category    = "Privacidade"
-        Name        = "Desativar Download Autom$([char]0x00E1)tico de Mapas"
-        Description = "Impede que o Windows baixe e atualize pacotes de mapas offline automaticamente em segundo plano."
-        Profiles    = @('Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Maps' -Name 'AllowUntriggeredNetworkTrafficOnSettingsPage' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Maps' -Name 'AutoDownloadAndUpdateMapData' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'biometrics'
-        Category    = "Privacidade"
-        Name        = "Desativar Biometria (Windows Hello)"
-        Description = "Desabilita o servi$([char]0x00E7)o de biometria do Windows. ATEN$([char]0x00C7)$([char]0x00C3)O: quebra o login por impress$([char]0x00E3)o digital e reconhecimento facial (Windows Hello)."
-        Profiles    = @('Extremo','PosInstalacao')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Biometrics' -Name 'Enabled' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Biometrics\Credential Provider' -Name 'Enabled' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'wtelemetry'
-        Category    = "Telemetria"
-        Name        = "Desativar Telemetria do Windows"
-        Description = "Desativa os servi$([char]0x00E7)os e pol$([char]0x00ED)ticas de coleta de dados de diagn$([char]0x00F3)stico (DiagTrack/AllowTelemetry), impedindo o envio de relat$([char]0x00F3)rios de uso para a Microsoft."
-        Profiles    = @('Basico','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-$telemetryTasks = @(
-    "\Microsoft\Windows\Customer Experience Improvement Program\Consolidator",
-    "\Microsoft\Windows\Customer Experience Improvement Program\KernelCeipTask",
-    "\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip",
-    "\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser",
-    "\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser Exp",
-    "\Microsoft\Windows\Application Experience\ProgramDataUpdater",
-    "\Microsoft\Windows\Application Experience\StartupAppTask",
-    "\Microsoft\Windows\Application Experience\PcaPatchDbTask",
-    "\Microsoft\Windows\Application Experience\MareBackup"
-    "\Microsoft\Windows\Autochk\Proxy",
-    "\Microsoft\Windows\DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector",
-    "\Microsoft\Windows\Feedback\Siuf\DmClient",
-    "\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload",
-    "\Microsoft\Windows\Windows Error Reporting\QueueReporting",
-    "\Microsoft\Windows\Maps\MapsUpdateTask"
-)
-Set-TaskState $telemetryTasks -Action Disable
-
-$telemetryServices = @("DiagTrack", "diagsvc", "WerSvc", "wercplsupport", "dmwappushservice")
-Set-ServiceStartup -Name $telemetryServices -Type Disabled -Stop
-
-Set-MpPreference -SubmitSamplesConsent NeverSend
-
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection' -Name 'AllowTelemetry' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection' -Name 'DisableOneSettingsDownloads' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent' -Name 'DisableSoftLanding' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent' -Name 'DisableWindowsSpotlightFeatures' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent' -Name 'DisableWindowsConsumerFeatures' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent' -Name 'DisableTailoredExperiencesWithDiagnosticData' -Value 1
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Privacy' -Name 'TailoredExperiencesWithDiagnosticDataEnabled' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting' -Name 'Disabled' -Value 1
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\SystemSettings\AccountNotifications' -Name 'EnableAccountNotifications' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System' -Name 'PublishUserActivities' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System' -Name 'UploadUserActivities' -Value 0
-Set-RegValue -Path 'HKCU\Control Panel\International\User Profile' -Name 'HttpAcceptLanguageOptOut' -Value 1
-Set-RegValue -Path 'HKCU\Software\Microsoft\Personalization\Settings' -Name 'AcceptedPrivacyPolicy' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'ShowSyncProviderNotifications' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' -Name 'Enabled' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo' -Name 'DisabledByGroupPolicy' -Value 1
-Set-RegValue -Path 'HKCU\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy' -Name 'HasAccepted' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat' -Name 'AITEnable' -Value 0
-
-$contentDeliveryManager = @(
-    'ContentDeliveryAllowed',
-    'SubscribedContentEnabled',
-    'OemPreInstalledAppsEnabled',
-    'PreInstalledAppsEnabled',
-    'PreInstalledAppsEverEnabled',
-    'SilentInstalledAppsEnabled',
-    'SystemPaneSuggestionsEnabled',
-    'FeatureManagementEnabled',
-    'RotatingLockScreenEnabled',
-    'RotatingLockScreenOverlayEnabled',
-    'SoftLandingEnabled',
-    "SubscribedContent-338393Enabled",
-    "SubscribedContent-353694Enabled",
-    "SubscribedContent-353696Enabled",
-    "SubscribedContent-338387Enabled",
-    "SubscribedContent-338388Enabled",
-    "SubscribedContent-338389Enabled",
-    "SubscribedContent-353698Enabled",
-    "SubscribedContent-310093Enabled",
-    "SubscribedContent-314563Enabled"
-    "SubscribedContent-338381Enabled"
-    "SubscribedContent-88000326Enabled"
-)
-
-foreach ($key in $contentDeliveryManager) {
-    Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' -Name $key -Value 0
-}
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'wsearchtelemetry'
-        Category    = "Telemetria"
-        Name        = "Desativar Telemetria do Windows Search"
-        Description = "Impede que a barra de pesquisa do Windows envie o que voc$([char]0x00EA) digita para a Microsoft e desativa sugest$([char]0x00F5)es/resultados web do Bing no Menu Iniciar."
-        Profiles    = @('Basico','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer' -Name 'DisableSearchBoxSuggestions' -Value 1
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings' -Name 'IsStoreSuggestionsEnabled' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings' -Name 'IsDynamicSearchBoxEnabled' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings' -Name 'IsMSACloudSearchEnabled' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings' -Name 'IsAADCloudSearchEnabled' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings' -Name 'IsDeviceSearchHistoryEnabled' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'Start_IrisRecommendations' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search' -Name 'AllowSearchToUseLocation' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'officetelemetry'
-        Category    = "Telemetria"
-        Name        = "Desativar Telemetria do Office"
-        Description = "Bloqueia a coleta de dados de uso, logs de erro e diagn$([char]0x00F3)sticos do pacote Microsoft Office (Word, Excel, PowerPoint, etc.)."
-        Profiles    = @('Basico','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\15.0\Outlook\Options\Mail' -Name 'EnableLogging' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\16.0\Outlook\Options\Mail' -Name 'EnableLogging' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\15.0\Outlook\Options\Calendar' -Name 'EnableCalendarLogging' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\16.0\Outlook\Options\Calendar' -Name 'EnableCalendarLogging' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\15.0\Word\Options' -Name 'EnableLogging' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\16.0\Word\Options' -Name 'EnableLogging' -Value 0
-Set-RegValue -Path 'HKCU\Software\Policies\Microsoft\Office\15.0\OSM' -Name 'EnableLogging' -Value 0
-Set-RegValue -Path 'HKCU\Software\Policies\Microsoft\Office\16.0\OSM' -Name 'EnableLogging' -Value 0
-Set-RegValue -Path 'HKCU\Software\Policies\Microsoft\Office\15.0\OSM' -Name 'EnableUpload' -Value 0
-Set-RegValue -Path 'HKCU\Software\Policies\Microsoft\Office\16.0\OSM' -Name 'EnableUpload' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\Common\ClientTelemetry' -Name 'DisableTelemetry' -Value 1
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\16.0\Common\ClientTelemetry' -Name 'DisableTelemetry' -Value 1
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\Common\ClientTelemetry' -Name 'VerboseLogging' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\16.0\Common\ClientTelemetry' -Name 'VerboseLogging' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\15.0\Common' -Name 'QMEnable' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\16.0\Common' -Name 'QMEnable' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\15.0\Common\Feedback' -Name 'Enabled' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Office\16.0\Common\Feedback' -Name 'Enabled' -Value 0
-
-$officeTasks = @(
-    "\Microsoft\Office\OfficeTelemetryAgentFallBack",
-    "\Microsoft\Office\OfficeTelemetryAgentLogOn",
-    "\Microsoft\Office\OfficeTelemetryAgentFallBack2016",
-    "\Microsoft\Office\OfficeTelemetryAgentLogOn2016",
-    "\Microsoft\Office\Office 15 Subscription Heartbeat",
-    "\Microsoft\Office\Office 16 Subscription Heartbeat"
-)
-Set-TaskState $officeTasks -Action Disable
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'appexperience'
-        Category    = "Telemetria"
-        Name        = "Desativar Telemetria de Apps (AppExperience)"
-        Description = "Desabilita tarefas agendadas do 'Application Experience' que coletam e enviam estat$([char]0x00ED)sticas de compatibilidade dos programas instalados."
-        Profiles    = @('PosInstalacao')
-        Script      = @'
-Disable-ScheduledTask -TaskName "\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser" -ErrorAction SilentlyContinue
-Disable-ScheduledTask -TaskName "\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser Exp" -ErrorAction SilentlyContinue
-Disable-ScheduledTask -TaskName "\Microsoft\Windows\Application Experience\StartupAppTask" -ErrorAction SilentlyContinue
-Disable-ScheduledTask -TaskName "\Microsoft\Windows\Application Experience\PcaPatchDbTask" -ErrorAction SilentlyContinue
-Disable-ScheduledTask -TaskName "\Microsoft\Windows\Application Experience\MareBackup" -ErrorAction SilentlyContinue
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'wfeedback'
-        Category    = "Telemetria"
-        Name        = "Desativar Feedback do Windows"
-        Description = "Define a frequ$([char]0x00EA)ncia de solicita$([char]0x00E7)$([char]0x00F5)es de avalia$([char]0x00E7)$([char]0x00E3)o/feedback do Windows como 'Nunca', evitando pop-ups perguntando sua opini$([char]0x00E3)o."
-        Profiles    = @('Basico','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Microsoft\Siuf\Rules' -Name 'NumberOfSIUFInPeriod' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection' -Name 'DoNotShowFeedbackNotifications' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection' -Name 'DoNotShowFeedbackNotifications' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'handwriting'
-        Category    = "Telemetria"
-        Name        = "Desativar Telemetria de Escrita $([char]0x00E0) M$([char]0x00E3)o"
-        Description = "Impede o compartilhamento de dados de escrita manual/caneta e personaliza$([char]0x00E7)$([char]0x00E3)o de digita$([char]0x00E7)$([char]0x00E3)o com a Microsoft."
-        Profiles    = @('Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\InputPersonalization' -Name 'RestrictImplicitInkCollection' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\InputPersonalization' -Name 'RestrictImplicitTextCollection' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\HandwritingErrorReports' -Name 'PreventHandwritingErrorReports' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\TabletPC' -Name 'PreventHandwritingDataSharing' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\InputPersonalization' -Name 'AllowInputPersonalization' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\InputPersonalization\TrainedDataStore' -Name 'HarvestContacts' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Input\TIPC' -Name 'Enabled' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'windowsdrm'
-        Category    = "Telemetria"
-        Name        = "Bloquear Acesso Internet do DRM"
-        Description = "Impede que o Windows Media Digital Rights Management (DRM) acesse a internet para validar licen$([char]0x00E7)as automaticamente."
-        Profiles    = @('Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\WMDRM' -Name 'DisableOnline' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'cloudbasedspeech'
-        Category    = "Telemetria"
-        Name        = "Desativar Reconhecimento de Voz na Nuvem"
-        Description = "Impede o envio de grava$([char]0x00E7)$([char]0x00F5)es de voz para os servidores de reconhecimento de fala online da Microsoft."
-        Profiles    = @('PosInstalacao')
-        Script      = @'
-reg add "HKCU\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy" /v "HasAccepted" /t REG_DWORD /d 0 /f
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'targetads'
-        Category    = "Privacidade"
-        Name        = "Desativar An$([char]0x00FA)ncios Direcionados"
-        Description = "Desativa o ID de Publicidade (Advertising ID) e bloqueia a personaliza$([char]0x00E7)$([char]0x00E3)o de an$([char]0x00FA)ncios e sugest$([char]0x00F5)es baseadas no seu uso."
-        Profiles    = @('PosInstalacao')
-        Script      = @'
-reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "DisableSoftLanding" /t REG_DWORD /d "1" /f
-reg add "HKLM\Software\Policies\Microsoft\Windows\CloudContent" /v "DisableWindowsSpotlightFeatures" /t "REG_DWORD" /d "1" /f
-reg add "HKLM\Software\Policies\Microsoft\Windows\CloudContent" /v "DisableWindowsConsumerFeatures" /t "REG_DWORD" /d "1" /f
-reg add "HKLM\Software\Policies\Microsoft\Windows\CloudContent" /v "DisableTailoredExperiencesWithDiagnosticData" /t "REG_DWORD" /d "1" /f
-reg add "HKCU\Software\Policies\Microsoft\Windows\CloudContent" /v "DisableTailoredExperiencesWithDiagnosticData" /t "REG_DWORD" /d "1" /f
-reg add "HKCU\Software\Policies\Microsoft\Windows\CloudContent" /v "TailoredExperiencesWithDiagnosticDataEnabled" /t "REG_DWORD" /d "0" /f
-reg add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v "ShowSyncProviderNotifications" /t REG_DWORD /d "0" /f
-reg add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo" /v "Enabled" /t REG_DWORD /d "0" /f
-reg add "HKCU\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo" /v "DisabledByGroupPolicy" /t REG_DWORD /d "1" /f
-reg add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "RotatingLockScreenEnabled" /t REG_DWORD /d "0" /f
-reg add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "RotatingLockScreenOverlayEnabled" /t REG_DWORD /d "0" /f
-reg add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SoftLandingEnabled" /t REG_DWORD /d "0" /f
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-338393Enabled" /d "0" /t REG_DWORD /f
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-353694Enabled" /d "0" /t REG_DWORD /f
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-353696Enabled" /d "0" /t REG_DWORD /f
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-338387Enabled" /d "0" /t REG_DWORD /f
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-338388Enabled" /d "0" /t REG_DWORD /f
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-338389Enabled" /d "0" /t REG_DWORD /f
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-353698Enabled" /d "0" /t REG_DWORD /f
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'adobetelemetry'
-        Category    = "Telemetria"
-        Name        = "Bloquear Telemetria Adobe (hosts)"
-        Description = "Adiciona os dom$([char]0x00ED)nios de telemetria e verifica$([char]0x00E7)$([char]0x00E3)o da Adobe ao arquivo 'hosts' do Windows para bloquear conex$([char]0x00F5)es de rastreamento."
-        Profiles    = @('Extremo','PosInstalacao','Rigido')
-        Script      = @'
-try {
-    Invoke-WebRequest -Uri "https://a.dove.isdumb.one/list.txt" -OutFile "$env:TEMP\list.txt" -ErrorAction Stop
-    Write-Host "Added Adobe block entries to the hosts file."
-    Get-Content "$env:TEMP\list.txt" | Add-Content -Path "$env:windir\System32\drivers\etc\hosts"
-    Remove-Item "$env:TEMP\list.txt" -Force
-} catch {
-    Write-Host "Failed to download the list from the specified URL."
-}
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'nvidiatelemetry'
-        Category    = "Telemetria"
-        Name        = "Desativar Telemetria NVIDIA"
-        Description = "Desabilita tarefas agendadas e servi$([char]0x00E7)os de telemetria instalados pelo driver da placa de v$([char]0x00ED)deo NVIDIA (NvTmRep)."
-        Profiles    = @('Basico','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\NVIDIA Corporation\NvControlPanel2\Client' -Name 'OptInOrOutPreference' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\NVIDIA Corporation\Global\FTS' -Name 'EnableRID44231' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\NVIDIA Corporation\Global\FTS' -Name 'EnableRID64640' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\NVIDIA Corporation\Global\FTS' -Name 'EnableRID66610' -Value 0
-Set-RegValue -Path 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\Startup' -Name 'SendTelemetryData' -Value 0
-Set-RegValue -Path 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters\Global\Startup\SendTelemetryData' -Name '' -Value 0
-
-Set-ServiceStartup -Name 'NvTelemetryContainer' -Type Disabled
-
-$nvidiaTasks = @(
-    "NvTmMon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}",
-    "NvTmRep_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}",
-    "NvTmRepOnLogon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}"
-)
-Set-TaskState $nvidiaTasks -Action Disable
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'vscodetelemetry'
-        Category    = "Telemetria"
-        Name        = "Desativar Telemetria Visual Studio / VSCode"
-        Description = "Desativa o envio de diagn$([char]0x00F3)sticos e telemetria de uso do Visual Studio e VS Code."
-        Profiles    = @('Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Wow6432Node\Microsoft\VSCommon\14.0\SQM' -Name 'OptIn' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Wow6432Node\Microsoft\VSCommon\15.0\SQM' -Name 'OptIn' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Wow6432Node\Microsoft\VSCommon\16.0\SQM' -Name 'OptIn' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Wow6432Node\Microsoft\VSCommon\17.0\SQM' -Name 'OptIn' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\VisualStudio\SQM' -Name 'OptIn' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\VisualStudio\Telemetry' -Name 'TurnOffSwitch' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\VisualStudio\Feedback' -Name 'DisableFeedbackDialog' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\VisualStudio\Feedback' -Name 'DisableEmailInput' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\VisualStudio\Feedback' -Name 'DisableScreenshotCapture' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\VisualStudio\IntelliCode' -Name 'DisableRemoteAnalysis' -Value 1
-Set-RegValue -Path 'HKCU\Software\Microsoft\VSCommon\16.0\IntelliCode' -Name 'DisableRemoteAnalysis' -Value 1
-Set-RegValue -Path 'HKCU\Software\Microsoft\VSCommon\17.0\IntelliCode' -Name 'DisableRemoteAnalysis' -Value 1
-
-Remove-ItemProperty -Path "HKLM:\Software\Microsoft\VisualStudio\DiagnosticsHub" -Name "LogLevel" -Force
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'mediatelemetry'
-        Category    = "Telemetria"
-        Name        = "Desativar Telemetria do Media Player"
-        Description = "Impede o Windows Media Player de enviar informa$([char]0x00E7)$([char]0x00F5)es sobre m$([char]0x00ED)dias reproduzidas."
-        Profiles    = @('Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Microsoft\MediaPlayer\Preferences' -Name 'UsageTracking' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'powershelltelemetry'
-        Category    = "Telemetria"
-        Name        = "Desativar Telemetria do PowerShell"
-        Description = "Define a vari$([char]0x00E1)vel de ambiente do sistema 'POWERSHELL_TELEMETRY_OPTOUT = 1' para desativar telemetria do PowerShell 7+."
-        Profiles    = @('Extremo','PosInstalacao','Rigido')
-        Script      = @'
-[Environment]::SetEnvironmentVariable("POWERSHELL_TELEMETRY_OPTOUT", "1", "Machine")
-Write-Host "Set 'POWERSHELL_TELEMETRY_OPTOUT' to 1."
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'ccleanertelemetry'
-        Category    = "Telemetria"
-        Name        = "Desativar Telemetria do CCleaner"
-        Description = "Desativa tarefas agendadas de telemetria e monitoramento do CCleaner."
-        Profiles    = @('Extremo','PosInstalacao','Rigido')
-        Script      = @'
-$ccleanerTelemetry = @(
-    "Monitoring",
-    "HelpImproveCCleaner",
-    "SystemMonitoring",
-    "UpdateAuto",
-    "UpdateCheck",
-    "CheckTrialOffer",
-    "(Cfg)HealthCheck",
-    "(Cfg)QuickClean",
-    "(Cfg)QuickCleanIpm",
-    "(Cfg)GetIpmForTrial",
-    "(Cfg)SoftwareUpdater",
-    "(Cfg)SoftwareUpdaterIpm"
-)
-
-foreach ($path in $ccleanerTelemetry) {
-    Set-RegValue -Path 'HKLM\SOFTWARE\Piriform\CCleaner' -Name "$path" -Value 0
-}
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'googleupdates'
-        Category    = "Telemetria"
-        Name        = "Desativar Atualiza$([char]0x00E7)$([char]0x00F5)es em 2$([char]0x00BA) Plano do Google"
-        Description = "Desabilita servi$([char]0x00E7)os e tarefas do Google Update que rodam continuamente em segundo plano (voc$([char]0x00EA) ainda pode atualizar o Chrome manualmente em 'Sobre')."
-        Profiles    = @('Extremo','PosInstalacao')
-        Script      = @'
-Set-ServiceStartup -Name 'gupdate', 'gupdatem' -Type Disabled
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'adobeupdates'
-        Category    = "Telemetria"
-        Name        = "Desativar Atualiza$([char]0x00E7)$([char]0x00F5)es em 2$([char]0x00BA) Plano da Adobe"
-        Description = "Desabilita servi$([char]0x00E7)os e tarefas de atualiza$([char]0x00E7)$([char]0x00E3)o autom$([char]0x00E1)tica em segundo plano da Adobe."
-        Profiles    = @('Extremo','PosInstalacao')
-        Script      = @'
-Set-TaskState "Adobe Acrobat Update Task" -Action Disable
-Set-ServiceStartup -Name 'AdobeARMservice', 'adobeupdateservice' -Type Disabled
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'deliveryoptimization'
-        Category    = "Telemetria"
-        Name        = "Desativar Otimiza$([char]0x00E7)$([char]0x00E3)o de Entrega (P2P)"
-        Description = "Impede que o Windows use sua internet para enviar atualiza$([char]0x00E7)$([char]0x00F5)es a outros PCs via P2P (reduz consumo de banda em segundo plano)."
-        Profiles    = @('Basico','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization' -Name 'DODownloadMode' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'meteredconnection'
-        Category    = "Telemetria"
-        Name        = "Desativar Updates em Conex$([char]0x00E3)o Limitada"
-        Description = "Impede o download autom$([char]0x00E1)tico de atualiza$([char]0x00E7)$([char]0x00F5)es do Windows quando conectado em redes marcadas como limitadas (ex: 4G/roteador celular)."
-        Profiles    = @('Extremo','PosInstalacao','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name 'AllowAutoWindowsUpdateDownloadOverMeteredNetwork' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'manualservices'
-        Category    = "Desempenho"
-        Name        = "Definir Servi$([char]0x00E7)os N$([char]0x00E3)o Essenciais como Manuais"
-        Description = "Altera dezenas de servi$([char]0x00E7)os secund$([char]0x00E1)rios do Windows de Autom$([char]0x00E1)tico para Manual para economizar RAM e CPU."
-        Profiles    = @('Basico','Extremo','PosInstalacao','Rigido')
-        Script      = @'
-$manualServices = @(
-    "CDPSvc",
-    "InventorySvc",
-    "MicrosoftEdgeElevationService",
-    "MsKeyboardFilter",
-    "PcaSvc",
-    "StorSvc",
-    "TextInputManagementService",
-    "UsoSvc",
-    "WpnService",
-    "camsvc",
-    "cbdhsvc",
-    "edgeupdate",
-    "vmvss",
-    "BITS",
-    "BthAvctpSvc",
-    "DoSvc",
-    "DusmSvc",
-    "icssvc",
-    "lfsvc",
-    "MapsBroker",
-    "PhoneSvc",
-    "SharedAccess",
-    "TrkWks",
-    "WdiServiceHost",
-    "WdiSystemHost",
-    "WerSvc",
-    "wisvc"
-)
-$disabledServices = @(
-    "AppVClient",
-    "AssignedAccessManagerSvc",
-    "DiagTrack",
-    "dmwappushservice",
-    "RetailDemo",
-    "RemoteRegistry",
-    "SEMgrSvc",
-    "WMPNetworkSvc",
-    "WpcMonSvc",
-    "WalletService",
-    "SmsRouter",
-    "NaturalAuthentication",
-    "HvHost",
-    "vmicguestinterface",
-    "vmicheartbeat",
-    "vmickvpexchange",
-    "vmicrdv",
-    "vmicshutdown",
-    "vmictimesync",
-    "vmicvmsession"
-)
-
-Set-ServiceStartup -Name $manualServices -Type Manual
-Set-ServiceStartup -Name $disabledServices -Type Disabled
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'wsearch'
-        Category    = "Desempenho"
-        Name        = "Desativar Indexa$([char]0x00E7)$([char]0x00E3)o (Windows Search)"
-        Description = "Para e desabilita o servi$([char]0x00E7)o de indexa$([char]0x00E7)$([char]0x00E3)o 'WSearch', reduzindo uso constante de disco/SSD. A busca continua funcionando, por$([char]0x00E9)m sem $([char]0x00ED)ndice pr$([char]0x00E9)vio."
-        Profiles    = @('Extremo','PosInstalacao')
-        Script      = @'
-Set-ServiceStartup -Name 'wsearch' -Type Disabled -Stop
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'darkmode'
-        Category    = "V$([char]0x00E1)rios"
-        Name        = "Ativar Modo Escuro no Windows"
-        Description = "Ativa o tema escuro nativo tanto para os aplicativos quanto para a barra de tarefas e menus do Windows."
-        Profiles    = @('PosInstalacao')
-        Script      = @'
-reg add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v "AppsUseLightTheme" /t REG_DWORD /d 0 /f
-reg add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v "SystemUsesLightTheme" /t REG_DWORD /d 0 /f
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'recentapps'
-        Category    = "V$([char]0x00E1)rios"
-        Name        = "Ocultar Apps Recentes no Menu Iniciar"
-        Description = "Remove a se$([char]0x00E7)$([char]0x00E3)o 'Adicionados recentemente' do topo do Menu Iniciar."
-        Profiles    = @('PosInstalacao')
-        Script      = @'
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Start" /v "ShowRecentList" /t REG_DWORD /d "0" /f
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'settingshome'
-        Category    = "V$([char]0x00E1)rios"
-        Name        = "Ocultar P$([char]0x00E1)gina Inicial das Configura$([char]0x00E7)$([char]0x00F5)es"
-        Description = "Remove a aba inicial 'Home' (com recomenda$([char]0x00E7)$([char]0x00F5)es e propaganda da conta Microsoft) do aplicativo Configura$([char]0x00E7)$([char]0x00F5)es do Windows 11."
-        Profiles    = @('PosInstalacao')
-        Script      = @'
-reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" /v SettingsPageVisibility /t REG_SZ /d "hide:home" /f
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'gamemode'
-        Category    = "Jogos"
-        Name        = "Desativar Modo de Jogo (Game Mode)"
-        Description = "Desativa o recurso Modo de Jogo do Windows ($([char]0x00FA)til caso cause queda de FPS ou instabilidade em alguns t$([char]0x00ED)tulos)."
-        Profiles    = @('PosInstalacao')
-        Script      = @'
-reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR" /v "AutoGameModeEnabled" /t REG_DWORD /d 0 /f
-reg add "HKCU\SOFTWARE\Microsoft\GameBar" /v "AutoGameModeEnabled" /t REG_DWORD /d 0 /f
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'gamebar'
-        Category    = "Jogos"
-        Name        = "Desativar Xbox Game Bar / DVR"
-        Description = "Desativa a Game Bar e a grava$([char]0x00E7)$([char]0x00E3)o em segundo plano (GameDVR), reduzindo sobrecarga de GPU/CPU em jogos."
-        Profiles    = @('Extremo','PosInstalacao')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\GameDVR' -Name 'AllowGameDVR' -Value 0
-Set-RegValue -Path 'HKCU\System\GameConfigStore' -Name 'GameDVR_Enabled' -Value 0
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR' -Name 'AppCaptureEnabled' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\GameBar' -Name 'UseNexusForGameBarEnabled' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\GameBar' -Name 'ShowStartupPanel' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'sfc'
-        Category    = "Ferramentas"
-        Name        = "Verificar Arquivos do Sistema (SFC)"
-        Description = "Executa 'sfc /scannow' para escanear todos os arquivos protegidos do sistema operacional e substituir vers$([char]0x00F5)es corrompidas ou modificadas."
-        Profiles    = @('Basico','Extremo','RepararSistema','Rigido')
-        Script      = @'
-sfc /scannow
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'aicore'
-        Category    = "Debloat"
-        Name        = "Remover N$([char]0x00FA)cleo de IA do Windows"
-        Description = "Remove componentes centrais de Intelig$([char]0x00EA)ncia Artificial integrados ao Windows 11, bloqueando pacotes e processos de IA em segundo plano."
-        Profiles    = @('Basico','Extremo','RemoverIA','Rigido')
-        Script      = @'
-$aiPolicies = @(
-    "DisableAIDataAnalysis",
-    "DisableSettingsAgent",
-    "DisableAgentConnectors",
-    "DisableAgentWorkspaces",
-    "DisableRemoteAgentConnectors"
-)
-
-foreach ($key in $aiPolicies) {
-    Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI' -Name $key -Value 1
-}
-
-Set-TaskState -Name "\Microsoft\Windows\WindowsAI\" -Action Remove
-
-$aiServices = @(
-    "IsoEnvBroker",
-    "IsolationSession",
-    "IsoSessionCore",
-    "WSAIFabricSvc"
-)
-Set-ServiceStartup $aiServices -Type Disabled -Stop
-
-$aiPackages = @(
-    'Microsoft.Windows.Ai.Copilot.Provider',
-    'MicrosoftWindows.Client.CoPilot',
-    'Microsoft.WindowsAiFoundation',
-    'Microsoft.Windows.Recall',
-    'MicrosoftWindows.Client.AIX',
-    'Microsoft.WritingAssistant',
-    'Microsoft.Office.ActionsServer',
-    'aimgr',
-    'WindowsWorkload.*',
-    'MicrosoftCorporationII.WinML.Qualcomm*',
-    'Microsoft.Edge.GameAssist'
-)
-
-$storeRoot = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore'
-
-foreach ($package in $aiPackages) {
-    $nonRemovable = @(Get-AppxPackage -Name $package -AllUsers -ErrorAction SilentlyContinue | Where-Object NonRemovable)
-    foreach ($appx in $nonRemovable) {
-        $sids = @($appx.PackageUserInformation.UserSecurityId | ForEach-Object { @($_.Sid, "$_") -ne '' | Select-Object -First 1 })
-        foreach ($sid in ($sids + 'S-1-5-18' | Select-Object -Unique)) {
-            New-Item -Path "$storeRoot\EndOfLife\$sid\$($appx.PackageFullName)" -Force | Out-Null
+    if ((Get-ExecutionMode) -eq "Local") {
+        $baseDir = if ($PSScriptRoot) { $PSScriptRoot } elseif ($PSCommandPath) { Split-Path -Parent $PSCommandPath } else { (Get-Location).Path }
+        $scriptsDir = Join-Path $baseDir "scripts"
+        if (-not (Test-Path -LiteralPath $scriptsDir -PathType Container)) {
+            $script:OptimizationProfileLoadError = "A pasta 'scripts' n$([char]0x00E3)o foi encontrada em: $scriptsDir"
+            return @()
         }
-        if ($appx.PackageFamilyName) {
-            New-Item -Path "$storeRoot\Deprovisioned\$($appx.PackageFamilyName)" -Force | Out-Null
+
+        $files = @(Get-ChildItem -LiteralPath $scriptsDir -Filter "*.ps1" -File -ErrorAction SilentlyContinue | Sort-Object Name)
+        foreach ($file in $files) {
+            try {
+                $content = [System.IO.File]::ReadAllText($file.FullName, [System.Text.Encoding]::UTF8)
+                $head = @($content -split "`r?`n" | Select-Object -First 15)
+                $titleLine = $head | Where-Object { $_ -match '^\s*#\s*T[ií]tulo\s*:' } | Select-Object -First 1
+                $descLine  = $head | Where-Object { $_ -match '^\s*#\s*Desc(?:ri[cç][aã]o)?\s*:' } | Select-Object -First 1
+                $title = if ($titleLine) { ($titleLine -replace '^\s*#\s*T[ií]tulo\s*:\s*', '').Trim() } else { [System.IO.Path]::GetFileNameWithoutExtension($file.Name) }
+                $desc  = if ($descLine) { ($descLine -replace '^\s*#\s*Desc(?:ri[cç][aã]o)?\s*:\s*', '').Trim() } else { "Nenhuma descri$([char]0x00E7)$([char]0x00E3)o fornecida pelo script." }
+
+                $profiles += [PSCustomObject]@{
+                    Name        = $file.Name
+                    Title       = $title
+                    Description = $desc
+                    Content     = $content
+                    Path        = $file.FullName
+                    DownloadUrl = $null
+                    Source      = "Local (scripts)"
+                }
+            } catch {
+                Write-Warning "Falha ao ler '$($file.Name)': $($_.Exception.Message)"
+            }
         }
-    }
-}
-
-Remove-Packages -Packages $aiPackages -IncludeProvisioned
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'wpbt'
-        Category    = "Privacidade"
-        Name        = "Desativar WPBT (Binary Table)"
-        Description = "Bloqueia a execu$([char]0x00E7)$([char]0x00E3)o de programas injetados pelo fabricante da placa-m$([char]0x00E3)e/notebook via firmware ACPI na inicializa$([char]0x00E7)$([char]0x00E3)o do Windows."
-        Profiles    = @('Basico','Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager' -Name 'DisableWpbtExecution' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'diagaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso a Diagn$([char]0x00F3)sticos"
-        Description = "Impede que aplicativos coletem informa$([char]0x00E7)$([char]0x00F5)es de diagn$([char]0x00F3)stico sobre outros apps em execu$([char]0x00E7)$([char]0x00E3)o."
-        Profiles    = @('Basico','Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appDiagnostics' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'aigenerationaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso $([char]0x00E0) Gera$([char]0x00E7)$([char]0x00E3)o de IA"
-        Description = "Bloqueia a permiss$([char]0x00E3)o para que aplicativos usem modelos locais de gera$([char]0x00E7)$([char]0x00E3)o de IA do Windows."
-        Profiles    = @('Basico','Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\systemAIModels' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'mousedelay'
-        Category    = "Jogos"
-        Name        = "Remover Atrasos de Menu e Mouse Hover"
-        Description = "Zera os valores de 'MenuShowDelay' e 'MouseHoverTime' para deixar a abertura de menus instant$([char]0x00E2)nea e responsiva."
-        Profiles    = @('Basico','Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Control Panel\Desktop' -Name 'MenuShowDelay' -Value 0 -Type REG_SZ
-Set-RegValue -Path 'HKCU\Control Panel\Mouse' -Name 'MouseHoverTime' -Value 0 -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'endtask'
-        Category    = "V$([char]0x00E1)rios"
-        Name        = "Adicionar 'Finalizar Tarefa' na Barra"
-        Description = "Adiciona a op$([char]0x00E7)$([char]0x00E3)o 'Finalizar Tarefa' diretamente ao clicar com o bot$([char]0x00E3)o direito em qualquer $([char]0x00ED)cone da barra de tarefas (Windows 11)."
-        Profiles    = @('Basico','Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'msstoreupdates'
-        Category    = "Debloat"
-        Name        = "Desativar Atualiza$([char]0x00E7)$([char]0x00F5)es da Store"
-        Description = "Desabilita o download e atualiza$([char]0x00E7)$([char]0x00E3)o autom$([char]0x00E1)tica de aplicativos em segundo plano pela Microsoft Store."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\WindowsStore' -Name 'AutoDownload' -Value 2
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'locationaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso $([char]0x00E0) Localiza$([char]0x00E7)$([char]0x00E3)o"
-        Description = "Impede que aplicativos acessem a localiza$([char]0x00E7)$([char]0x00E3)o geogr$([char]0x00E1)fica do dispositivo."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'accinfoaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso a Info da Conta"
-        Description = "Impede que aplicativos leiam seu nome, foto e informa$([char]0x00E7)$([char]0x00F5)es da conta Microsoft."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userAccountInformation' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'contactsaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso a Contatos"
-        Description = "Bloqueia o acesso de aplicativos $([char]0x00E0) sua lista de contatos."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\contacts' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'callhistoryaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Hist$([char]0x00F3)rico de Chamadas"
-        Description = "Impede que aplicativos acessem o hist$([char]0x00F3)rico de chamadas telef$([char]0x00F4)nicas."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\phoneCallHistory' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'messagingaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso a Mensagens"
-        Description = "Impede que aplicativos leiam ou enviem SMS/mensagens."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\chat' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'notificationaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso a Notifica$([char]0x00E7)$([char]0x00F5)es"
-        Description = "Impede que aplicativos de terceiros leiam suas notifica$([char]0x00E7)$([char]0x00F5)es do sistema."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userNotificationListener' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'emailaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso a E-mail"
-        Description = "Bloqueia o acesso de aplicativos $([char]0x00E0)s contas de e-mail configuradas no Windows."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\email' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'tasksaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso a Tarefas"
-        Description = "Impede que aplicativos acessem suas listas de tarefas (To Do)."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userDataTasks' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'voiceactivationaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Ativa$([char]0x00E7)$([char]0x00E3)o por Voz"
-        Description = "Desativa a escuta cont$([char]0x00ED)nua em segundo plano para palavras de ativa$([char]0x00E7)$([char]0x00E3)o por voz."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Microsoft\Speech_OneCore\Settings\VoiceActivation\UserPreferenceForAllApps' -Name 'AgentActivationEnabled' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'phoneaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso a Chamadas Telef$([char]0x00F4)nicas"
-        Description = "Impede que aplicativos fa$([char]0x00E7)am liga$([char]0x00E7)$([char]0x00F5)es telef$([char]0x00F4)nicas pelo dispositivo."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' -Name 'LetAppsAccessPhone' -Value 2
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' -Name 'LetAppsAccessPhone_UserInControlOfTheseApps' -Type REG_MULTI_SZ
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' -Name 'LetAppsAccessPhone_ForceAllowTheseApps' -Type REG_MULTI_SZ
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' -Name 'LetAppsAccessPhone_ForceDenyTheseApps' -Type REG_MULTI_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'trustedaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso a Dispositivos Confi$([char]0x00E1)veis"
-        Description = "Impede aplicativos de usarem dispositivos confi$([char]0x00E1)veis pareados sem autoriza$([char]0x00E7)$([char]0x00E3)o."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{C1D23ACC-752B-43E5-8448-8D0E519CD6D6}' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'calendaraccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso ao Calend$([char]0x00E1)rio"
-        Description = "Bloqueia o acesso de aplicativos aos seus eventos e compromissos do Calend$([char]0x00E1)rio."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appointments' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'motionaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso a Movimento"
-        Description = "Impede que aplicativos leiam sensores de movimento/aceler$([char]0x00F4)metro."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\activity' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'radioaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Controle de R$([char]0x00E1)dios"
-        Description = "Impede aplicativos de ligarem ou desligarem r$([char]0x00E1)dios sem fio (Bluetooth/Wi-Fi)."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\radios' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'recordingsaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso a Grava$([char]0x00E7)$([char]0x00F5)es"
-        Description = "Restringe permiss$([char]0x00F5)es de grava$([char]0x00E7)$([char]0x00E3)o de $([char]0x00E1)udio/tela por aplicativos."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\graphicsCaptureProgrammatic' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'screenshotborderaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso a Bordas de Captura"
-        Description = "Impede aplicativos de desabilitarem a borda indicativa ao capturar a tela."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\graphicsCaptureWithoutBorder' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'lockscreencamera'
-        Category    = "Privacidade"
-        Name        = "Desativar C$([char]0x00E2)mera na Tela de Bloqueio"
-        Description = "Bloqueia a abertura da c$([char]0x00E2)mera diretamente a partir da tela de bloqueio do Windows."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Personalization' -Name 'NoLockScreenCamera' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'default0user'
-        Category    = "Privacidade"
-        Name        = "Remover Conta defaultuser0"
-        Description = "Remove a conta tempor$([char]0x00E1)ria residual 'defaultuser0' que $([char]0x00E0)s vezes sobra ap$([char]0x00F3)s a instala$([char]0x00E7)$([char]0x00E3)o inicial (OOBE) do Windows."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-if (Get-LocalUser -Name 'defaultuser0') {
-    try {
-        Remove-LocalUser -Name 'defaultuser0' -ErrorAction Stop
-        Write-Host 'Deleted defaultuser0.'
-    } catch {
-        Write-Host "Failed to delete defaultuser0: $($_.Exception.Message)" -ForegroundColor Red
-    }
-} else {
-    Write-Host "Account defaultuser0 already removed."
-}
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'filextensions'
-        Category    = "V$([char]0x00E1)rios"
-        Name        = "Mostrar Extens$([char]0x00F5)es de Arquivos"
-        Description = "Exibe extens$([char]0x00F5)es de arquivos conhecidas (.exe, .pdf, .jpg, .txt) no Explorador de Arquivos para maior seguran$([char]0x00E7)a e controle."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'HideFileExt' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'hiddenfiles'
-        Category    = "V$([char]0x00E1)rios"
-        Name        = "Mostrar Arquivos Ocultos"
-        Description = "Exibe pastas e arquivos ocultos (como AppData e ProgramData) no Explorador de Arquivos."
-        Profiles    = @('Extremo','Rigido')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'Hidden' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'dism'
-        Category    = "Ferramentas"
-        Name        = "Reparar Imagem do Windows (DISM)"
-        Description = "Executa 'DISM /Online /Cleanup-Image /RestoreHealth' para verificar e reparar arquivos corrompidos na imagem base do Windows usando o Windows Update."
-        Profiles    = @('Extremo','RepararSistema')
-        Script      = @'
-DISM /Online /Cleanup-Image /RestoreHealth
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'resetnetwork'
-        Category    = "Ferramentas"
-        Name        = "Redefinir Rede (Winsock / IP / DNS)"
-        Description = "Limpa o cache DNS, redefine o cat$([char]0x00E1)logo Winsock e reseta a pilha TCP/IP. $([char]0x00DA)til para resolver problemas de conex$([char]0x00E3)o ou internet lenta."
-        Profiles    = @('Extremo')
-        Script      = @'
-ipconfig /flushdns | Out-Null
-Write-Host "Flushed the DNS Resolver Cache."
-
-ipconfig /release | Out-Null
-Write-Host "Released the current IP address."
-
-ipconfig /renew | Out-Null
-Write-Host "Renewed the IP address from the DHCP server."
-
-netsh winsock reset | Out-Null
-Write-Host "Reset the Winsock Catalog."
-
-netsh int ip reset | Out-Null
-Write-Host "Reset the TCP/IP stack."
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'microsoftstore'
-        Category    = "Debloat"
-        Name        = "Remover Microsoft Store"
-        Description = "Remove completamente a loja Microsoft Store. ATEN$([char]0x00C7)$([char]0x00C3)O: uso avan$([char]0x00E7)ado; ap$([char]0x00F3)s remover, n$([char]0x00E3)o ser$([char]0x00E1) poss$([char]0x00ED)vel baixar apps da Store facilmente."
-        Profiles    = @('Extremo')
-        Script      = @'
-Remove-Packages -Packages "*Microsoft.WindowsStore*"
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'widgets'
-        Category    = "Debloat"
-        Name        = "Desinstalar Pacote de Widgets"
-        Description = "Desinstala completamente o pacote Windows Web Experience (Widgets) do sistema."
-        Profiles    = @('Extremo')
-        Script      = @'
-Remove-Packages -Packages "*WebExperience*"
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftWindows.Client.WebExperience_cw5n1h2txyewy' -Name '' -Value '' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'edge'
-        Category    = "Debloat"
-        Name        = "Desinstalar Microsoft Edge"
-        Description = "Remove o navegador Microsoft Edge do sistema. Recomendado apenas se voc$([char]0x00EA) j$([char]0x00E1) utiliza outro navegador (Chrome, Firefox, Brave, etc.)."
-        Profiles    = @('Extremo')
-        Script      = @'
-$edgePath = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application"
-$edgeSetup = Get-ChildItem "$edgePath\*\Installer\setup.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-
-if ($edgeSetup) {
-    Stop-Process "msedge", "MicrosoftEdgeUpdate" -Force
-    New-Item "$env:SystemRoot\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\MicrosoftEdge.exe" -Force | Out-Null
-    $p = Start-Process $edgeSetup.FullName -ArgumentList '--uninstall --system-level --force-uninstall --delete-profile' -Wait -PassThru
-
-    if (Test-Path "$edgePath\msedge.exe") {
-        Write-Host "Failed to remove Edge (code $($p.ExitCode))."
     } else {
-        Write-Host 'Removed Microsoft Edge.'
+        $apiUrl = ("https://" + "api." + "github.com" + "/repos/marllonferreira/CLI-Master-Win/contents/scripts")
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            $headers = @{ "User-Agent" = "CLI-Master-Win"; "Accept" = "application/vnd.github+json" }
+            $remoteFiles = @(Invoke-RestMethod -Uri $apiUrl -Headers $headers -TimeoutSec 15 -ErrorAction Stop)
+
+            foreach ($rf in ($remoteFiles | Where-Object { $_.type -eq "file" -and $_.name -match '\.ps1$' } | Sort-Object name)) {
+                try {
+                    $resp = Invoke-WebRequest -Uri $rf.download_url -Headers @{ "User-Agent" = "CLI-Master-Win" } -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop
+                    $content = [System.Text.Encoding]::UTF8.GetString($resp.RawContentStream.ToArray())
+                    $head = @($content -split "`r?`n" | Select-Object -First 15)
+                    $titleLine = $head | Where-Object { $_ -match '^\s*#\s*T[ií]tulo\s*:' } | Select-Object -First 1
+                    $descLine  = $head | Where-Object { $_ -match '^\s*#\s*Desc(?:ri[cç][aã]o)?\s*:' } | Select-Object -First 1
+                    $title = if ($titleLine) { ($titleLine -replace '^\s*#\s*T[ií]tulo\s*:\s*', '').Trim() } else { [System.IO.Path]::GetFileNameWithoutExtension($rf.name) }
+                    $desc  = if ($descLine) { ($descLine -replace '^\s*#\s*Desc(?:ri[cç][aã]o)?\s*:\s*', '').Trim() } else { "Nenhuma descri$([char]0x00E7)$([char]0x00E3)o fornecida pelo script." }
+
+                    $profiles += [PSCustomObject]@{
+                        Name        = $rf.name
+                        Title       = $title
+                        Description = $desc
+                        Content     = $content
+                        Path        = $null
+                        DownloadUrl = $rf.download_url
+                        Source      = "Remoto (GitHub)"
+                    }
+                } catch {
+                    Write-Warning "Falha ao baixar '$($rf.name)': $($_.Exception.Message)"
+                }
+            }
+        } catch {
+            $script:OptimizationProfileLoadError = "Falha ao consultar perfis no GitHub: $($_.Exception.Message)"
+        }
     }
-} else {
-    Write-Host 'Edge is not installed.'
-}
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'cameraccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso $([char]0x00E0) C$([char]0x00E2)mera"
-        Description = "Bloqueia globalmente o acesso $([char]0x00E0) webcam para aplicativos. ATEN$([char]0x00C7)$([char]0x00C3)O: desative se usar reuni$([char]0x00F5)es/chamadas de v$([char]0x00ED)deo no PC."
-        Profiles    = @('Extremo')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'microphoneaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso ao Microfone"
-        Description = "Bloqueia globalmente o acesso ao microfone para aplicativos. ATEN$([char]0x00C7)$([char]0x00C3)O: desative se usar chamadas de voz, Discord ou reuni$([char]0x00F5)es."
-        Profiles    = @('Extremo')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'systemaccess'
-        Category    = "Privacidade"
-        Name        = "Bloquear Acesso ao Sistema de Arquivos"
-        Description = "Restringe o acesso amplo de aplicativos da Store aos arquivos e pastas do seu disco."
-        Profiles    = @('Extremo')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\documentsLibrary' -Name 'Value' -Value 'Deny' -Type REG_SZ
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\picturesLibrary' -Name 'Value' -Value 'Deny' -Type REG_SZ
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\videosLibrary' -Name 'Value' -Value 'Deny' -Type REG_SZ
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\broadFileSystemAccess' -Name 'Value' -Value 'Deny' -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'notificationtray'
-        Category    = "Privacidade"
-        Name        = "Desativar Bandeja de Notifica$([char]0x00E7)$([char]0x00F5)es"
-        Description = "Oculta e desabilita a Central de Notifica$([char]0x00E7)$([char]0x00F5)es e avisos pop-up no canto inferior direito da tela."
-        Profiles    = @('Extremo')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Policies\Microsoft\Windows\Explorer' -Name 'DisableNotificationCenter' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'driverupdates'
-        Category    = "Telemetria"
-        Name        = "Desativar Updates Autom$([char]0x00E1)ticos de Drivers"
-        Description = "Impede que o Windows Update baixe e sobrescreva seus drivers de hardware automaticamente."
-        Profiles    = @('Extremo')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name 'ExcludeWUDriversInQualityUpdate' -Value 1
-Set-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching' -Name 'SearchOrderConfig' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'hags'
-        Category    = "Desempenho"
-        Name        = "Desativar Agendamento de GPU (HAGS)"
-        Description = "Desativa o Hardware-Accelerated GPU Scheduling. Pode resolver engasgos/stuttering em placas de v$([char]0x00ED)deo espec$([char]0x00ED)ficas ou grava$([char]0x00E7)$([char]0x00E3)o de tela."
-        Profiles    = @('Extremo')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' -Name 'HwSchMode' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'ipv6'
-        Category    = "Desempenho"
-        Name        = "Priorizar IPv4 sobre IPv6"
-        Description = "Configura o Windows para preferir conex$([char]0x00F5)es IPv4 antes de IPv6, evitando lentid$([char]0x00E3)o em redes onde o IPv6 do provedor $([char]0x00E9) inst$([char]0x00E1)vel."
-        Profiles    = @('Extremo')
-        Script      = @'
-Set-RegValue -Path 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters' -Name 'DisabledComponents' -Value 32
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'coreisolation'
-        Category    = "Desempenho"
-        Name        = "Desativar Isolamento de N$([char]0x00FA)cleo (HVCI)"
-        Description = "Desativa o Memory Integrity (HVCI) para ganhar desempenho em jogos e CPUs antigas. ATEN$([char]0x00C7)$([char]0x00C3)O: reduz uma camada de prote$([char]0x00E7)$([char]0x00E3)o de seguran$([char]0x00E7)a do kernel."
-        Profiles    = @('Extremo')
-        Script      = @'
-Set-RegValue -Path 'HKLM\System\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' -Name 'Enabled' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'disableprefetch'
-        Category    = "Desempenho"
-        Name        = "Desativar Prefetch / Superfetch"
-        Description = "Desativa o servi$([char]0x00E7)o SysMain e o Prefetch de mem$([char]0x00F3)ria. Recomendado para SSDs onde o pr$([char]0x00E9)-carregamento n$([char]0x00E3)o traz ganho real e gera escrita extra."
-        Profiles    = @('Extremo')
-        Script      = @'
-Set-ServiceStartup -Name 'sysmain' -Type Disabled -Stop
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'storagesense'
-        Category    = "Desempenho"
-        Name        = "Desativar Sensor de Armazenamento"
-        Description = "Desativa o Sensor de Armazenamento autom$([char]0x00E1)tico para evitar que o Windows apague arquivos da pasta Downloads ou Lixeira sozinho."
-        Profiles    = @('Extremo')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy' -Name '01' -Value 0
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'homegallery'
-        Category    = "V$([char]0x00E1)rios"
-        Name        = "Remover In$([char]0x00ED)cio e Galeria do Explorer"
-        Description = "Remove as se$([char]0x00E7)$([char]0x00F5)es 'In$([char]0x00ED)cio' e 'Galeria' do painel esquerdo do Explorador de Arquivos do Windows 11."
-        Profiles    = @('Extremo')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}' -Name 'System.IsPinnedToNameSpaceTree' -Value 0
-Set-RegValue -Path 'HKCU\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}' -Name 'System.IsPinnedToNameSpaceTree' -Value 0
-Set-RegValue -Path 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'LaunchTo' -Value 1
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'stickykeys'
-        Category    = "V$([char]0x00E1)rios"
-        Name        = "Desativar Teclas de Ader$([char]0x00EA)ncia"
-        Description = "Impede que a janela irritante de 'Teclas de Ader$([char]0x00EA)ncia' apare$([char]0x00E7)a quando voc$([char]0x00EA) pressiona Shift 5 vezes seguidas."
-        Profiles    = @('Extremo')
-        Script      = @'
-Set-RegValue -Path 'HKCU\Control Panel\Accessibility\StickyKeys' -Name 'Flags' -Value 506 -Type REG_SZ
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'cloudflaredns'
-        Category    = "Desempenho"
-        Name        = "Definir DNS Cloudflare (1.1.1.1 / 1.0.0.1)"
-        Description = "Configura o adaptador de rede ativo para usar os servidores DNS da Cloudflare (1.1.1.1 e 1.0.0.1), priorizando velocidade e privacidade."
-        Profiles    = @()
-        Script      = @'
-Set-AdapterDns -Name 'Cloudflare' -Primary '1.1.1.1' -Secondary '1.0.0.1'
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'googledns'
-        Category    = "Desempenho"
-        Name        = "Definir DNS Google (8.8.8.8 / 8.8.4.4)"
-        Description = "Configura o adaptador de rede ativo para usar o Google Public DNS (8.8.8.8 e 8.8.4.4) para resolu$([char]0x00E7)$([char]0x00E3)o r$([char]0x00E1)pida e est$([char]0x00E1)vel."
-        Profiles    = @()
-        Script      = @'
-Set-AdapterDns -Name 'Google' -Primary '8.8.8.8' -Secondary '8.8.4.4'
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'quad9dns'
-        Category    = "Desempenho"
-        Name        = "Definir DNS Quad9 (9.9.9.9 / 149.112.112.112)"
-        Description = "Configura o DNS seguro Quad9 (9.9.9.9), que bloqueia dom$([char]0x00ED)nios maliciosos e phishing em n$([char]0x00ED)vel de rede."
-        Profiles    = @()
-        Script      = @'
-Set-AdapterDns -Name 'Quad9' -Primary '9.9.9.9' -Secondary '149.112.112.112'
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'opendns'
-        Category    = "Desempenho"
-        Name        = "Definir DNS OpenDNS (208.67.222.222 / 208.67.220.220)"
-        Description = "Configura o adaptador de rede ativo para usar os servidores OpenDNS da Cisco (208.67.222.222)."
-        Profiles    = @()
-        Script      = @'
-Set-AdapterDns -Name 'OpenDNS' -Primary '208.67.222.222' -Secondary '208.67.220.220'
-'@
-    }
-    $items += [PSCustomObject]@{
-        Id          = 'adguardns'
-        Category    = "Desempenho"
-        Name        = "Definir DNS AdGuard (94.140.14.14 / 94.140.15.15)"
-        Description = "Configura o AdGuard DNS (94.140.14.14), que bloqueia an$([char]0x00FA)ncios e rastreadores diretamente na resolu$([char]0x00E7)$([char]0x00E3)o de DNS."
-        Profiles    = @()
-        Script      = @'
-Set-AdapterDns -Name 'AdGuard' -Primary '94.140.14.14' -Secondary '94.140.15.15'
-'@
-    }
-    return $items
+
+    return @($profiles)
 }
 
 function New-OptimizationScriptFile {
     param(
-        [Parameter(Mandatory)]$SelectedItems,
+        [string]$ProfileContent = "",
+        [string]$ProfileTitle = "Acoes selecionadas",
         [string[]]$SelectedMsApps = @(),
+        [string]$MsCommandBody = 'Remove-Packages -Packages $packages -IncludeProvisioned',
         [string[]]$Selected3pApps = @(),
+        [string]$TpCommandBody = 'Remove-Packages -Packages $packages -IncludeProvisioned',
         [bool]$RunMas = $false,
         [bool]$RestartExplorer = $true
     )
 
-    $tempPath = Join-Path $env:TEMP "CLI-DriverBackup-Otimizacao.ps1"
+    $tempPath = Join-Path $env:TEMP "CLI-Master-Win-Otimizacao.ps1"
     $sb = New-Object System.Text.StringBuilder
+    $safeTitle = ($ProfileTitle -replace "'", "''")
 
-    [void]$sb.AppendLine("# Script gerado por CLI Driver Backup - Aba Otimizacao")
+    [void]$sb.AppendLine('# Script temporario gerado pelo CLI Master Win')
     [void]$sb.AppendLine('$ProgressPreference = "SilentlyContinue"')
-    [void]$sb.AppendLine('$ErrorActionPreference = "SilentlyContinue"')
-    [void]$sb.AppendLine('if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { Clear-Host; Write-Host "Este script requer privilegios de Administrador." -ForegroundColor Red; Pause; exit }')
+    [void]$sb.AppendLine('$ErrorActionPreference = "Continue"')
+    [void]$sb.AppendLine('if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { Write-Host "Este script requer privilegios de Administrador." -ForegroundColor Red; Pause; exit }')
     [void]$sb.AppendLine('Clear-Host')
     [void]$sb.AppendLine('Write-Host "============================================================" -ForegroundColor Cyan')
-    [void]$sb.AppendLine('Write-Host "  CLI Driver Backup - Execucao de Otimizacoes Windows" -ForegroundColor Cyan')
+    [void]$sb.AppendLine("Write-Host '  CLI Master Win - $safeTitle' -ForegroundColor Cyan")
     [void]$sb.AppendLine('Write-Host "============================================================" -ForegroundColor Cyan')
     [void]$sb.AppendLine('Write-Host ""')
     [void]$sb.AppendLine((Get-WinScriptHelpersCode))
     [void]$sb.AppendLine("")
 
-    $hasMs = (@($SelectedMsApps).Count -gt 0)
-    $has3p = (@($Selected3pApps).Count -gt 0)
-    $total = @($SelectedItems).Count + $(if ($hasMs) { 1 } else { 0 }) + $(if ($has3p) { 1 } else { 0 }) + $(if ($RunMas) { 1 } else { 0 })
-    $idx = 0
-
-    $restoreItems = @($SelectedItems | Where-Object { $_.Id -eq "restorepoint" })
-    $otherItems   = @($SelectedItems | Where-Object { $_.Id -ne "restorepoint" })
-
-    foreach ($item in $restoreItems) {
-        $idx++
-        $asciiTitle = [System.Text.RegularExpressions.Regex]::Replace((($item.Id + " - " + $item.Name) -replace '"', "'"), '[^\x20-\x7E]', '')
-        [void]$sb.AppendLine("Write-Host `"-- [$idx/$total] $asciiTitle`" -ForegroundColor Magenta")
-        [void]$sb.AppendLine($item.Script)
+    if (-not [string]::IsNullOrWhiteSpace($ProfileContent)) {
+        [void]$sb.AppendLine("Write-Host '-- Executando perfil: $safeTitle' -ForegroundColor Magenta")
+        [void]$sb.AppendLine($ProfileContent)
         [void]$sb.AppendLine("")
     }
 
-    if ($hasMs) {
-        $idx++
+    if (@($SelectedMsApps).Count -gt 0) {
         $arr = (@($SelectedMsApps | ForEach-Object { "'$($_ -replace "'","''")'" }) -join ",")
-        [void]$sb.AppendLine("Write-Host `"-- [$idx/$total] Removendo Apps Nativos Microsoft ($(@($SelectedMsApps).Count) pacotes)`" -ForegroundColor Magenta")
-        [void]$sb.AppendLine("@($arr) | ForEach-Object { `$pkg = Get-AppxPackage `$_ -AllUsers; if (`$pkg) { `$pkg | Remove-AppxPackage -AllUsers; Write-Host `"Removed: `$_`" } else { `$pkgU = Get-AppxPackage `$_; if (`$pkgU) { `$pkgU | Remove-AppxPackage; Write-Host `"Removed: `$_`" } } }")
+        [void]$sb.AppendLine("Write-Host '-- Executando Apps Nativos Microsoft ($(@($SelectedMsApps).Count) pacotes)' -ForegroundColor Magenta")
+        [void]$sb.AppendLine("`$packages = @($arr)")
+        [void]$sb.AppendLine($MsCommandBody)
         [void]$sb.AppendLine("")
     }
 
-    if ($has3p) {
-        $idx++
+    if (@($Selected3pApps).Count -gt 0) {
         $arr = (@($Selected3pApps | ForEach-Object { "'$($_ -replace "'","''")'" }) -join ",")
-        [void]$sb.AppendLine("Write-Host `"-- [$idx/$total] Removendo Apps de Terceiros / OEM ($(@($Selected3pApps).Count) pacotes)`" -ForegroundColor Magenta")
-        [void]$sb.AppendLine("@($arr) | ForEach-Object { `$pkg = Get-AppxPackage `$_ -AllUsers; if (`$pkg) { `$pkg | Remove-AppxPackage -AllUsers; Write-Host `"Removed: `$_`" } else { `$pkgU = Get-AppxPackage `$_; if (`$pkgU) { `$pkgU | Remove-AppxPackage; Write-Host `"Removed: `$_`" } } }")
-        [void]$sb.AppendLine("")
-    }
-
-    foreach ($item in $otherItems) {
-        $idx++
-        $asciiTitle = [System.Text.RegularExpressions.Regex]::Replace((($item.Id + " - " + $item.Name) -replace '"', "'"), '[^\x20-\x7E]', '')
-        [void]$sb.AppendLine("Write-Host `"-- [$idx/$total] $asciiTitle`" -ForegroundColor Magenta")
-        [void]$sb.AppendLine($item.Script)
+        [void]$sb.AppendLine("Write-Host '-- Executando Apps de Terceiros / OEM ($(@($Selected3pApps).Count) pacotes)' -ForegroundColor Magenta")
+        [void]$sb.AppendLine("`$packages = @($arr)")
+        [void]$sb.AppendLine($TpCommandBody)
         [void]$sb.AppendLine("")
     }
 
     if ($RunMas) {
-        $idx++
-        [void]$sb.AppendLine("Write-Host `"-- [$idx/$total] Executando MAS (Microsoft Activation Scripts)`" -ForegroundColor Magenta")
-        [void]$sb.AppendLine('irm "https://get.activated.win" | iex *> $null')
+        [void]$sb.AppendLine('Write-Host "-- Executando MAS (Microsoft Activation Scripts)..." -ForegroundColor Magenta')
+        [void]$sb.AppendLine('irm ("https://" + "get." + "activated.win") | iex')
         [void]$sb.AppendLine("")
     }
 
@@ -2417,9 +926,9 @@ function New-OptimizationScriptFile {
         [void]$sb.AppendLine('Start-Process explorer.exe')
     }
 
-    [void]$sb.AppendLine('Write-Host ""')
+    [void]$sb.AppendLine("")
     [void]$sb.AppendLine('Write-Host "============================================================" -ForegroundColor Green')
-    [void]$sb.AppendLine('Write-Host "  Otimizacoes concluidas! Revise o log acima." -ForegroundColor Green')
+    [void]$sb.AppendLine('Write-Host "  Execucao finalizada! Revise o log acima." -ForegroundColor Green')
     [void]$sb.AppendLine('Write-Host "============================================================" -ForegroundColor Green')
     [void]$sb.AppendLine('Pause')
 
@@ -3310,7 +1819,7 @@ function Show-DriverBackupGUI {
     # Janela Principal
     $form = New-Object System.Windows.Forms.Form
     $form.Text = "$($script:ToolName) v$($script:ToolVersion)"
-    $form.Size = New-Object System.Drawing.Size(920, 730)
+    $form.Size = New-Object System.Drawing.Size(920, 744)
     $form.StartPosition = "CenterScreen"
     $form.FormBorderStyle = "FixedSingle"
     $form.MaximizeBox = $false
@@ -3325,6 +1834,13 @@ function Show-DriverBackupGUI {
                 [Win32Helper]::DwmSetWindowAttribute($form.Handle, [Win32Helper]::DWMWA_USE_IMMERSIVE_DARK_MODE, [ref]$val, 4) | Out-Null
             } catch {}
         }
+    })
+	
+    $form.Add_Paint({
+        param($sender, $e)
+        $pen = New-Object System.Drawing.Pen($borderCol, 1)
+        $e.Graphics.DrawRectangle($pen, 0, 0, ($sender.ClientSize.Width - 1), ($sender.ClientSize.Height - 1))
+        $pen.Dispose()
     })
 
     # --- CABEÇALHO GLOBAL ---
@@ -3987,428 +2503,166 @@ function Show-DriverBackupGUI {
     })
 
     # ==========================================================================
-    # ABA 3: OTIMIZACAO WINDOWS (LAYOUT DIVIDIDO + DESCRICOES + PERFIS WINSCRIPT)
+    # ABA 3: OTIMIZACAO WINDOWS (PERFIS MODULARES .PS1 + BUSCA + DEBLOAT)
     # ==========================================================================
-    $pnlTop3 = New-Object System.Windows.Forms.Panel
-    $pnlTop3.Location = New-Object System.Drawing.Point(0, 0)
-    $pnlTop3.Size = New-Object System.Drawing.Size(872, 108)
-    $pnlTop3.BackColor = $bgCard
-    $tabPanel3.Controls.Add($pnlTop3)
-
-    $lblProf3 = New-Object System.Windows.Forms.Label
-    $lblProf3.Text = "1. Perfil:"
-    $lblProf3.Font = $fontSec; $lblProf3.ForeColor = $fgText
-    $lblProf3.Location = New-Object System.Drawing.Point(14, 16); $lblProf3.AutoSize = $true
-    $pnlTop3.Controls.Add($lblProf3)
-
-    $cmbProfile3 = New-StyledComboBox -X 84 -Y 12 -Width 252 -Height 26 -BgInput $bgInput -FgText $fgText -BorderColor $borderCol -Accent $accent
-    $cmbProfile3.AddItems(@(
-        "Personalizado (Manual)",
-        "P$([char]0x00F3)s-Instala$([char]0x00E7)$([char]0x00E3)o (Meu Perfil)",
-        "WinScript - B$([char]0x00E1)sico",
-        "WinScript - R$([char]0x00ED)gido",
-        "WinScript - Extremo",
-        "Remover IA do Windows",
-        "Remover OneDrive",
-        "Desativar BitLocker",
-        "Reparar Sistema (DISM + SFC)"
-    ))
-    $cmbProfile3.SetIndex(0)
-    $pnlTop3.Controls.Add($cmbProfile3.Control)
-
-    $lblProfileDesc3 = New-Object System.Windows.Forms.Label
-    $lblProfileDesc3.Text = "Modo livre: tudo come$([char]0x00E7)a desmarcado para voc$([char]0x00EA) escolher exatamente o que deseja aplicar."
-    $lblProfileDesc3.ForeColor = $fgMuted
-    $lblProfileDesc3.Location = New-Object System.Drawing.Point(350, 10); $lblProfileDesc3.Size = New-Object System.Drawing.Size(506, 46)
-    $pnlTop3.Controls.Add($lblProfileDesc3)
-
-    $lblCat3 = New-Object System.Windows.Forms.Label
-    $lblCat3.Text = "2. Categoria:"
-    $lblCat3.Font = $fontSec; $lblCat3.ForeColor = $fgText
-    $lblCat3.Location = New-Object System.Drawing.Point(14, 70); $lblCat3.AutoSize = $true
-    $pnlTop3.Controls.Add($lblCat3)
-
-    $optCatalog   = @(Get-OptimizationCatalog)
-    $appLists3    = Get-DebloatAppLists
-    $allMsApps3   = @($appLists3.Microsoft)
-    $all3pApps3   = @($appLists3.ThirdParty)
-
-    $catList3 = @("Todas")
-    foreach ($it in $optCatalog) {
-        if ($catList3 -notcontains $it.Category) { $catList3 += $it.Category }
+    function Show-ScriptCodeModal3 {
+        param([string]$ScriptTitle, [string]$ScriptFileName, [string]$ScriptCode)
+        $dlg = New-Object System.Windows.Forms.Form
+        $dlg.Text = "C$([char]0x00F3)digo do Script - $ScriptTitle"
+        $dlg.Size = New-Object System.Drawing.Size(960, 660)
+        $dlg.MinimumSize = New-Object System.Drawing.Size(620, 420)
+        $dlg.StartPosition = "CenterParent"; $dlg.FormBorderStyle = "Sizable"
+        $dlg.MaximizeBox = $true; $dlg.MinimizeBox = $false
+        $dlg.BackColor = $bgMain; $dlg.ForeColor = $fgText; $dlg.Font = $fontNorm
+        $dlg.Add_HandleCreated({
+            if ($isDark) {
+                try { $val = 1; [Win32Helper]::DwmSetWindowAttribute($dlg.Handle, [Win32Helper]::DWMWA_USE_IMMERSIVE_DARK_MODE, [ref]$val, 4) | Out-Null } catch {}
+            }
+        })
+        $lblHdr = New-Object System.Windows.Forms.Label
+        $lblHdr.Text = "$ScriptTitle ($ScriptFileName)"; $lblHdr.Font = $fontSec; $lblHdr.ForeColor = $fgText
+        $lblHdr.Location = New-Object System.Drawing.Point(16, 12); $lblHdr.Size = New-Object System.Drawing.Size(910, 22); $lblHdr.Anchor = "Top, Left, Right"
+        $dlg.Controls.Add($lblHdr)
+        $txtCode = New-Object System.Windows.Forms.TextBox
+        $txtCode.Multiline = $true; $txtCode.ReadOnly = $true; $txtCode.ScrollBars = "Both"; $txtCode.WordWrap = $false
+        $txtCode.BackColor = $bgConsole; $txtCode.ForeColor = $fgText; $txtCode.BorderStyle = "FixedSingle"; $txtCode.Font = $fontMono
+        $txtCode.Location = New-Object System.Drawing.Point(16, 42); $txtCode.Size = New-Object System.Drawing.Size(910, 522); $txtCode.Anchor = "Top, Bottom, Left, Right"
+        $txtCode.Text = $ScriptCode; $txtCode.SelectionStart = 0; $txtCode.SelectionLength = 0
+        $dlg.Controls.Add($txtCode)
+        $btnCopy = New-Object System.Windows.Forms.Button
+        $btnCopy.Text = "Copiar C$([char]0x00F3)digo"; $btnCopy.BackColor = $bgInput; $btnCopy.ForeColor = $fgText
+        $btnCopy.FlatStyle = "Flat"; $btnCopy.FlatAppearance.BorderColor = $borderCol
+        $btnCopy.Location = New-Object System.Drawing.Point(16, 576); $btnCopy.Size = New-Object System.Drawing.Size(150, 32); $btnCopy.Anchor = "Bottom, Left"
+        $btnCopy.Add_Click({ try { [System.Windows.Forms.Clipboard]::SetText($ScriptCode); $btnCopy.Text = "Copiado!" } catch {} })
+        $dlg.Controls.Add($btnCopy)
+        $btnClose = New-Object System.Windows.Forms.Button
+        $btnClose.Text = "Fechar"; $btnClose.BackColor = $accent; $btnClose.ForeColor = [System.Drawing.Color]::White
+        $btnClose.Font = $fontSec; $btnClose.FlatStyle = "Flat"; $btnClose.FlatAppearance.BorderSize = 0
+        $btnClose.Location = New-Object System.Drawing.Point(806, 576); $btnClose.Size = New-Object System.Drawing.Size(120, 32); $btnClose.Anchor = "Bottom, Right"
+        $btnClose.Add_Click({ $dlg.Close() })
+        $dlg.Controls.Add($btnClose)
+        [void]$dlg.ShowDialog(); $dlg.Dispose()
     }
 
-    $cmbCat3 = New-StyledComboBox -X 110 -Y 66 -Width 146 -Height 26 -BgInput $bgInput -FgText $fgText -BorderColor $borderCol -Accent $accent
-    $cmbCat3.AddItems($catList3)
-    $cmbCat3.SetIndex(0)
-    $pnlTop3.Controls.Add($cmbCat3.Control)
-
+    $drawPanelBorder3 = {
+        param($sender, $e)
+        $pen = New-Object System.Drawing.Pen($borderCol, 1)
+        $e.Graphics.DrawRectangle($pen, 0, 0, ($sender.Width - 1), ($sender.Height - 1))
+        $pen.Dispose()
+    }
+    $pnlTop3 = New-Object System.Windows.Forms.Panel
+    $pnlTop3.Location = New-Object System.Drawing.Point(0, 0); $pnlTop3.Size = New-Object System.Drawing.Size(872, 48); $pnlTop3.BackColor = $bgCard
+    $pnlTop3.Add_Paint($drawPanelBorder3); $tabPanel3.Controls.Add($pnlTop3)
     $lblSearch3 = New-Object System.Windows.Forms.Label
-    $lblSearch3.Text = "Buscar:"
-    $lblSearch3.Font = $fontSec; $lblSearch3.ForeColor = $fgText
-    $lblSearch3.Location = New-Object System.Drawing.Point(264, 70); $lblSearch3.AutoSize = $true
+    $lblSearch3.Text = "Buscar:"; $lblSearch3.Font = $fontSec; $lblSearch3.ForeColor = $fgText; $lblSearch3.Location = New-Object System.Drawing.Point(14, 15); $lblSearch3.AutoSize = $true
     $pnlTop3.Controls.Add($lblSearch3)
-
     $txtSearch3 = New-Object System.Windows.Forms.TextBox
-    $txtSearch3.BackColor = $bgInput; $txtSearch3.ForeColor = $fgText; $txtSearch3.BorderStyle = "FixedSingle"
-    $txtSearch3.Location = New-Object System.Drawing.Point(328, 66); $txtSearch3.Size = New-Object System.Drawing.Size(160, 26)
+    $txtSearch3.BackColor = $bgInput; $txtSearch3.ForeColor = $fgText; $txtSearch3.BorderStyle = "FixedSingle"; $txtSearch3.Font = $fontNorm
+    $txtSearch3.Location = New-Object System.Drawing.Point(74, 11); $txtSearch3.Size = New-Object System.Drawing.Size(344, 25)
     $pnlTop3.Controls.Add($txtSearch3)
-
-    $btnClearSearch3 = New-Object System.Windows.Forms.Button
-    $btnClearSearch3.Text = "X"; $btnClearSearch3.BackColor = $bgInput; $btnClearSearch3.ForeColor = $fgMuted
-    $btnClearSearch3.FlatStyle = "Flat"; $btnClearSearch3.FlatAppearance.BorderColor = $borderCol
-    $btnClearSearch3.Location = New-Object System.Drawing.Point(490, 66); $btnClearSearch3.Size = New-Object System.Drawing.Size(26, 26)
-    $pnlTop3.Controls.Add($btnClearSearch3)
-
-    $btnMarkAll3 = New-Object System.Windows.Forms.Button
-    $btnMarkAll3.Text = "Marcar"; $btnMarkAll3.BackColor = $bgInput; $btnMarkAll3.ForeColor = $fgText
-    $btnMarkAll3.FlatStyle = "Flat"; $btnMarkAll3.FlatAppearance.BorderColor = $borderCol
-    $btnMarkAll3.Location = New-Object System.Drawing.Point(524, 65); $btnMarkAll3.Size = New-Object System.Drawing.Size(86, 28)
-    $pnlTop3.Controls.Add($btnMarkAll3)
-
-    $btnUnmarkAll3 = New-Object System.Windows.Forms.Button
-    $btnUnmarkAll3.Text = "Desmarcar"; $btnUnmarkAll3.BackColor = $bgInput; $btnUnmarkAll3.ForeColor = $fgText
-    $btnUnmarkAll3.FlatStyle = "Flat"; $btnUnmarkAll3.FlatAppearance.BorderColor = $borderCol
-    $btnUnmarkAll3.Location = New-Object System.Drawing.Point(616, 65); $btnUnmarkAll3.Size = New-Object System.Drawing.Size(102, 28)
-    $pnlTop3.Controls.Add($btnUnmarkAll3)
-
-    $lblCount3 = New-Object System.Windows.Forms.Label
-    $lblCount3.Text = "Selecionados: 0"; $lblCount3.ForeColor = $accentOk; $lblCount3.Font = $fontSec
-    $lblCount3.TextAlign = [System.Drawing.ContentAlignment]::MiddleRight
-    $lblCount3.Location = New-Object System.Drawing.Point(722, 68); $lblCount3.Size = New-Object System.Drawing.Size(134, 22)
-    $pnlTop3.Controls.Add($lblCount3)
-
-    # Lista (Esquerda) + Painel de Detalhes (Direita)
-    $chkList3 = New-Object System.Windows.Forms.CheckedListBox
-    $chkList3.Location = New-Object System.Drawing.Point(0, 116)
-    $chkList3.Size = New-Object System.Drawing.Size(514, 302)
-    $chkList3.BackColor = $bgConsole; $chkList3.ForeColor = $fgText
-    $chkList3.BorderStyle = "FixedSingle"; $chkList3.CheckOnClick = $false
-    $tabPanel3.Controls.Add($chkList3)
-
-    $pnlDetail3 = New-Object System.Windows.Forms.Panel
-    $pnlDetail3.Location = New-Object System.Drawing.Point(524, 116)
-    $pnlDetail3.Size = New-Object System.Drawing.Size(348, 302)
-    $pnlDetail3.BackColor = $bgCard
-    $tabPanel3.Controls.Add($pnlDetail3)
-
-    $lblDetTitle3 = New-Object System.Windows.Forms.Label
-    $lblDetTitle3.Text = "Selecione um item na lista"
-    $lblDetTitle3.Font = $fontSec; $lblDetTitle3.ForeColor = $fgText
-    $lblDetTitle3.Location = New-Object System.Drawing.Point(14, 12); $lblDetTitle3.Size = New-Object System.Drawing.Size(320, 38)
-    $pnlDetail3.Controls.Add($lblDetTitle3)
-
-    $lblDetCat3 = New-Object System.Windows.Forms.Label
-    $lblDetCat3.Text = "Categoria: -"
-    $lblDetCat3.ForeColor = $accent
-    $lblDetCat3.Location = New-Object System.Drawing.Point(14, 52); $lblDetCat3.Size = New-Object System.Drawing.Size(320, 20)
-    $pnlDetail3.Controls.Add($lblDetCat3)
-
-    $lblDetPerf3 = New-Object System.Windows.Forms.Label
-    $lblDetPerf3.Text = "Perfis: -"
-    $lblDetPerf3.ForeColor = $fgMuted
-    $lblDetPerf3.Location = New-Object System.Drawing.Point(14, 74); $lblDetPerf3.Size = New-Object System.Drawing.Size(320, 46)
-    $pnlDetail3.Controls.Add($lblDetPerf3)
-
-    $pnlDetSep3 = New-Object System.Windows.Forms.Panel
-    $pnlDetSep3.Location = New-Object System.Drawing.Point(14, 124); $pnlDetSep3.Size = New-Object System.Drawing.Size(320, 1); $pnlDetSep3.BackColor = $borderCol
-    $pnlDetail3.Controls.Add($pnlDetSep3)
-
-    $txtDetDesc3 = New-Object System.Windows.Forms.TextBox
-    $txtDetDesc3.Multiline = $true; $txtDetDesc3.ReadOnly = $true; $txtDetDesc3.BorderStyle = "None"
-    $txtDetDesc3.ScrollBars = "None"; $txtDetDesc3.TabStop = $false
-    $txtDetDesc3.BackColor = $bgCard; $txtDetDesc3.ForeColor = $fgMuted; $txtDetDesc3.Font = $fontNorm
-    $txtDetDesc3.Location = New-Object System.Drawing.Point(14, 134); $txtDetDesc3.Size = New-Object System.Drawing.Size(320, 156)
-    $txtDetDesc3.Text = "Clique em qualquer fun$([char]0x00E7)$([char]0x00E3)o ao lado para ler a explica$([char]0x00E7)$([char]0x00E3)o completa do que ela faz no Windows."
-    $pnlDetail3.Controls.Add($txtDetDesc3)
-
-    # Painel Inferior: Debloat de Apps + Reiniciar Explorer
-    $pnlOpts3 = New-Object System.Windows.Forms.Panel
-    $pnlOpts3.Location = New-Object System.Drawing.Point(0, 426)
-    $pnlOpts3.Size = New-Object System.Drawing.Size(872, 74)
-    $pnlOpts3.BackColor = $bgCard
-    $tabPanel3.Controls.Add($pnlOpts3)
-
-    $chkMsApps3 = New-Object System.Windows.Forms.CheckBox
-    $chkMsApps3.Text = "Remover Apps Nativos Microsoft (0/$($allMsApps3.Count))"
-    $chkMsApps3.ForeColor = $fgText; $chkMsApps3.Checked = $false
-    $chkMsApps3.Location = New-Object System.Drawing.Point(14, 11); $chkMsApps3.Size = New-Object System.Drawing.Size(344, 24)
-    $pnlOpts3.Controls.Add($chkMsApps3)
-
-    $btnMsApps3 = New-Object System.Windows.Forms.Button
-    $btnMsApps3.Text = "Escolher Apps..."; $btnMsApps3.BackColor = $bgInput; $btnMsApps3.ForeColor = $fgText
-    $btnMsApps3.FlatStyle = "Flat"; $btnMsApps3.FlatAppearance.BorderColor = $borderCol
-    $btnMsApps3.Location = New-Object System.Drawing.Point(366, 9); $btnMsApps3.Size = New-Object System.Drawing.Size(148, 26)
-    $btnMsApps3.Visible = $false
-    $pnlOpts3.Controls.Add($btnMsApps3)
-
-    $chk3pApps3 = New-Object System.Windows.Forms.CheckBox
-    $chk3pApps3.Text = "Remover Apps de Terceiros / OEM (0/$($all3pApps3.Count))"
-    $chk3pApps3.ForeColor = $fgText; $chk3pApps3.Checked = $false
-    $chk3pApps3.Location = New-Object System.Drawing.Point(14, 41); $chk3pApps3.Size = New-Object System.Drawing.Size(344, 24)
-    $pnlOpts3.Controls.Add($chk3pApps3)
-
-    $btn3pApps3 = New-Object System.Windows.Forms.Button
-    $btn3pApps3.Text = "Escolher Apps..."; $btn3pApps3.BackColor = $bgInput; $btn3pApps3.ForeColor = $fgText
-    $btn3pApps3.FlatStyle = "Flat"; $btn3pApps3.FlatAppearance.BorderColor = $borderCol
-    $btn3pApps3.Location = New-Object System.Drawing.Point(366, 39); $btn3pApps3.Size = New-Object System.Drawing.Size(148, 26)
-    $btn3pApps3.Visible = $false
-    $pnlOpts3.Controls.Add($btn3pApps3)
-
-    $chkMas3 = New-Object System.Windows.Forms.CheckBox
-    $chkMas3.Text = "Executar MAS (Ativa$([char]0x00E7)$([char]0x00E3)o Win/Office)"
-    $chkMas3.ForeColor = $fgText; $chkMas3.Checked = $false
-    $chkMas3.Location = New-Object System.Drawing.Point(536, 12); $chkMas3.AutoSize = $true
-    $pnlOpts3.Controls.Add($chkMas3)
-
-    $chkRestartExp3 = New-Object System.Windows.Forms.CheckBox
-    $chkRestartExp3.Text = "Reiniciar Windows Explorer ao finalizar"
-    $chkRestartExp3.ForeColor = $fgText; $chkRestartExp3.Checked = $true
-    $chkRestartExp3.Location = New-Object System.Drawing.Point(536, 40); $chkRestartExp3.AutoSize = $true
-    $pnlOpts3.Controls.Add($chkRestartExp3)
-
-    $btnRunOpt3 = New-Object System.Windows.Forms.Button
-    $btnRunOpt3.Text = "Executar no PowerShell"; $btnRunOpt3.BackColor = $accent; $btnRunOpt3.ForeColor = [System.Drawing.Color]::White
-    $btnRunOpt3.Font = $fontSec; $btnRunOpt3.FlatStyle = "Flat"; $btnRunOpt3.FlatAppearance.BorderSize = 0
-    $btnRunOpt3.Location = New-Object System.Drawing.Point(0, 510); $btnRunOpt3.Size = New-Object System.Drawing.Size(230, 38)
-    $tabPanel3.Controls.Add($btnRunOpt3)
-
-    $lblStatus3 = New-Object System.Windows.Forms.Label
-    $lblStatus3.Text = "Pronto. Selecione um perfil ou marque as op$([char]0x00E7)$([char]0x00F5)es desejadas."
-    $lblStatus3.ForeColor = $fgMuted
-    $lblStatus3.Location = New-Object System.Drawing.Point(244, 519); $lblStatus3.Size = New-Object System.Drawing.Size(628, 22)
-    $tabPanel3.Controls.Add($lblStatus3)
-
-    $script:CheckedOptMap3  = @{}
-    $script:SelectedMsMap3  = @{}
-    $script:Selected3pMap3  = @{}
-    $script:FilteredOpt3    = @()
-    $script:SyncingList3    = $false
-
-    foreach ($it in $optCatalog) { $script:CheckedOptMap3[$it.Id] = $false }
+    $btnClearSel3 = New-Object System.Windows.Forms.Button
+    $btnClearSel3.Text = "Limpar Sele$([char]0x00E7)$([char]0x00E3)o"; $btnClearSel3.BackColor = $bgInput; $btnClearSel3.ForeColor = $fgText
+    $btnClearSel3.FlatStyle = "Flat"; $btnClearSel3.FlatAppearance.BorderColor = $borderCol; $btnClearSel3.Location = New-Object System.Drawing.Point(426, 10); $btnClearSel3.Size = New-Object System.Drawing.Size(126, 27)
+    $pnlTop3.Controls.Add($btnClearSel3)
+    $btnRefreshProfiles3 = New-Object System.Windows.Forms.Button
+    $btnRefreshProfiles3.Text = "Atualizar Lista"; $btnRefreshProfiles3.BackColor = $bgInput; $btnRefreshProfiles3.ForeColor = $fgText
+    $btnRefreshProfiles3.FlatStyle = "Flat"; $btnRefreshProfiles3.FlatAppearance.BorderColor = $borderCol; $btnRefreshProfiles3.Location = New-Object System.Drawing.Point(560, 10); $btnRefreshProfiles3.Size = New-Object System.Drawing.Size(122, 27)
+    $pnlTop3.Controls.Add($btnRefreshProfiles3)
+    $lblSource3 = New-Object System.Windows.Forms.Label
+    $lblSource3.Text = if ((Get-ExecutionMode) -eq "Local") { "Local (scripts)" } else { "Remoto (GitHub)" }
+    $lblSource3.ForeColor = $accentOk; $lblSource3.Font = $fontSec; $lblSource3.TextAlign = "MiddleRight"; $lblSource3.Location = New-Object System.Drawing.Point(690, 14); $lblSource3.Size = New-Object System.Drawing.Size(168, 20)
+    $pnlTop3.Controls.Add($lblSource3)
+    $pnlList3 = New-Object System.Windows.Forms.Panel
+    $pnlList3.Location = New-Object System.Drawing.Point(0, 56); $pnlList3.Size = New-Object System.Drawing.Size(872, 260); $pnlList3.BackColor = $bgCard
+    $pnlList3.Add_Paint($drawPanelBorder3); $tabPanel3.Controls.Add($pnlList3)
+    $pageSize3 = 6; $rowPanels3 = @(); $rowTitles3 = @()
+    for ($i = 0; $i -lt $pageSize3; $i++) {
+        $rp = New-Object System.Windows.Forms.Panel; $rp.Location = New-Object System.Drawing.Point(10, (10 + ($i * 35))); $rp.Size = New-Object System.Drawing.Size(852, 31); $rp.BackColor = $bgInput; $rp.Cursor = [System.Windows.Forms.Cursors]::Hand
+        $rt = New-Object System.Windows.Forms.Label; $rt.Location = New-Object System.Drawing.Point(14, 6); $rt.Size = New-Object System.Drawing.Size(824, 19); $rt.Font = $fontNorm; $rt.ForeColor = $fgText
+        $rp.Controls.Add($rt); $pnlList3.Controls.Add($rp); $rowPanels3 += $rp; $rowTitles3 += $rt
+    }
+    $lblPageInfo3 = New-Object System.Windows.Forms.Label; $lblPageInfo3.Text = "Carregando perfis..."; $lblPageInfo3.ForeColor = $fgMuted; $lblPageInfo3.Font = $fontSmall; $lblPageInfo3.Location = New-Object System.Drawing.Point(12, 230); $lblPageInfo3.Size = New-Object System.Drawing.Size(420, 20); $pnlList3.Controls.Add($lblPageInfo3)
+    $btnPrevPage3 = New-Object System.Windows.Forms.Button; $btnPrevPage3.Text = "< Anterior"; $btnPrevPage3.BackColor = $bgInput; $btnPrevPage3.ForeColor = $fgText; $btnPrevPage3.FlatStyle = "Flat"; $btnPrevPage3.FlatAppearance.BorderColor = $borderCol; $btnPrevPage3.Font = $fontSmall; $btnPrevPage3.Location = New-Object System.Drawing.Point(578, 226); $btnPrevPage3.Size = New-Object System.Drawing.Size(92, 25); $pnlList3.Controls.Add($btnPrevPage3)
+    $lblPageNum3 = New-Object System.Windows.Forms.Label; $lblPageNum3.Text = "P$([char]0x00E1)g. 1/1"; $lblPageNum3.ForeColor = $fgText; $lblPageNum3.Font = $fontSmall; $lblPageNum3.TextAlign = "MiddleCenter"; $lblPageNum3.Location = New-Object System.Drawing.Point(674, 230); $lblPageNum3.Size = New-Object System.Drawing.Size(90, 18); $pnlList3.Controls.Add($lblPageNum3)
+    $btnNextPage3 = New-Object System.Windows.Forms.Button; $btnNextPage3.Text = "Pr$([char]0x00F3)xima >"; $btnNextPage3.BackColor = $bgInput; $btnNextPage3.ForeColor = $fgText; $btnNextPage3.FlatStyle = "Flat"; $btnNextPage3.FlatAppearance.BorderColor = $borderCol; $btnNextPage3.Font = $fontSmall; $btnNextPage3.Location = New-Object System.Drawing.Point(768, 226); $btnNextPage3.Size = New-Object System.Drawing.Size(92, 25); $pnlList3.Controls.Add($btnNextPage3)
+    $pnlDetails3 = New-Object System.Windows.Forms.Panel; $pnlDetails3.Location = New-Object System.Drawing.Point(0, 324); $pnlDetails3.Size = New-Object System.Drawing.Size(872, 92); $pnlDetails3.BackColor = $bgCard; $pnlDetails3.Add_Paint($drawPanelBorder3); $tabPanel3.Controls.Add($pnlDetails3)
+    $lblProfileTitle3 = New-Object System.Windows.Forms.Label; $lblProfileTitle3.Text = "Nenhum perfil selecionado"; $lblProfileTitle3.Font = $fontSec; $lblProfileTitle3.ForeColor = $fgText; $lblProfileTitle3.Location = New-Object System.Drawing.Point(14, 10); $lblProfileTitle3.Size = New-Object System.Drawing.Size(636, 20); $pnlDetails3.Controls.Add($lblProfileTitle3)
+    $lblProfileDesc3 = New-Object System.Windows.Forms.Label; $lblProfileDesc3.Text = "Clique em um perfil na lista acima ou use a busca para filtrar. Para executar apenas apps ou MAS, mantenha sem sele$([char]0x00E7)$([char]0x00E3)o."; $lblProfileDesc3.ForeColor = $fgMuted; $lblProfileDesc3.Location = New-Object System.Drawing.Point(14, 34); $lblProfileDesc3.Size = New-Object System.Drawing.Size(636, 48); $pnlDetails3.Controls.Add($lblProfileDesc3)
+    $btnViewCode3 = New-Object System.Windows.Forms.Button; $btnViewCode3.Text = "Ver C$([char]0x00F3)digo do Script..."; $btnViewCode3.BackColor = $bgInput; $btnViewCode3.ForeColor = $fgText; $btnViewCode3.Font = $fontSec; $btnViewCode3.FlatStyle = "Flat"; $btnViewCode3.FlatAppearance.BorderColor = $borderCol; $btnViewCode3.Location = New-Object System.Drawing.Point(662, 29); $btnViewCode3.Size = New-Object System.Drawing.Size(196, 34); $btnViewCode3.Visible = $false; $pnlDetails3.Controls.Add($btnViewCode3)
+    $appLists3 = Get-DebloatAppLists; $allMsApps3 = @($appLists3.Microsoft); $all3pApps3 = @($appLists3.ThirdParty)
+    $pnlOpts3 = New-Object System.Windows.Forms.Panel; $pnlOpts3.Location = New-Object System.Drawing.Point(0, 424); $pnlOpts3.Size = New-Object System.Drawing.Size(872, 74); $pnlOpts3.BackColor = $bgCard; $pnlOpts3.Add_Paint($drawPanelBorder3); $tabPanel3.Controls.Add($pnlOpts3)
+    $chkMsApps3 = New-Object System.Windows.Forms.CheckBox; $chkMsApps3.Text = "Remover Apps Nativos Microsoft (0/$($allMsApps3.Count))"; $chkMsApps3.ForeColor = $fgText; $chkMsApps3.Checked = $false; $chkMsApps3.Location = New-Object System.Drawing.Point(14, 11); $chkMsApps3.Size = New-Object System.Drawing.Size(344, 24); $pnlOpts3.Controls.Add($chkMsApps3)
+    $btnMsApps3 = New-Object System.Windows.Forms.Button; $btnMsApps3.Text = "Escolher Apps..."; $btnMsApps3.BackColor = $bgInput; $btnMsApps3.ForeColor = $fgText; $btnMsApps3.FlatStyle = "Flat"; $btnMsApps3.FlatAppearance.BorderColor = $borderCol; $btnMsApps3.Location = New-Object System.Drawing.Point(366, 9); $btnMsApps3.Size = New-Object System.Drawing.Size(148, 26); $btnMsApps3.Visible = $false; $pnlOpts3.Controls.Add($btnMsApps3)
+    $chk3pApps3 = New-Object System.Windows.Forms.CheckBox; $chk3pApps3.Text = "Remover Apps de Terceiros / OEM (0/$($all3pApps3.Count))"; $chk3pApps3.ForeColor = $fgText; $chk3pApps3.Checked = $false; $chk3pApps3.Location = New-Object System.Drawing.Point(14, 41); $chk3pApps3.Size = New-Object System.Drawing.Size(344, 24); $pnlOpts3.Controls.Add($chk3pApps3)
+    $btn3pApps3 = New-Object System.Windows.Forms.Button; $btn3pApps3.Text = "Escolher Apps..."; $btn3pApps3.BackColor = $bgInput; $btn3pApps3.ForeColor = $fgText; $btn3pApps3.FlatStyle = "Flat"; $btn3pApps3.FlatAppearance.BorderColor = $borderCol; $btn3pApps3.Location = New-Object System.Drawing.Point(366, 39); $btn3pApps3.Size = New-Object System.Drawing.Size(148, 26); $btn3pApps3.Visible = $false; $pnlOpts3.Controls.Add($btn3pApps3)
+    $chkMas3 = New-Object System.Windows.Forms.CheckBox; $chkMas3.Text = "Executar MAS (Ativa$([char]0x00E7)$([char]0x00E3)o Win/Office)"; $chkMas3.ForeColor = $fgText; $chkMas3.Checked = $false; $chkMas3.Location = New-Object System.Drawing.Point(536, 12); $chkMas3.AutoSize = $true; $pnlOpts3.Controls.Add($chkMas3)
+    $chkRestartExp3 = New-Object System.Windows.Forms.CheckBox; $chkRestartExp3.Text = "Reiniciar Windows Explorer ao finalizar"; $chkRestartExp3.ForeColor = $fgText; $chkRestartExp3.Checked = $false; $chkRestartExp3.Location = New-Object System.Drawing.Point(536, 40); $chkRestartExp3.AutoSize = $true; $pnlOpts3.Controls.Add($chkRestartExp3)
+    $btnRunOpt3 = New-Object System.Windows.Forms.Button; $btnRunOpt3.Text = "Executar no PowerShell"; $btnRunOpt3.BackColor = $accent; $btnRunOpt3.ForeColor = [System.Drawing.Color]::White; $btnRunOpt3.Font = $fontSec; $btnRunOpt3.FlatStyle = "Flat"; $btnRunOpt3.FlatAppearance.BorderSize = 0; $btnRunOpt3.Location = New-Object System.Drawing.Point(0, 510); $btnRunOpt3.Size = New-Object System.Drawing.Size(230, 38); $tabPanel3.Controls.Add($btnRunOpt3)
+    $lblStatus3 = New-Object System.Windows.Forms.Label; $lblStatus3.Text = "Pronto. Selecione um perfil ou marque as op$([char]0x00E7)$([char]0x00F5)es inferiores."; $lblStatus3.ForeColor = $fgMuted; $lblStatus3.Location = New-Object System.Drawing.Point(244, 519); $lblStatus3.Size = New-Object System.Drawing.Size(628, 22); $tabPanel3.Controls.Add($lblStatus3)
+    $script:SelectedMsMap3 = @{}; $script:Selected3pMap3 = @{}; $script:OptimizationProfiles3 = @(); $script:FilteredProfiles3 = @(); $script:SelectedProfile3 = $null; $script:CurrentPage3 = 0; $script:ProfilesInitialized3 = $false; $script:SyncingList3 = $false
     foreach ($a in $allMsApps3) { $script:SelectedMsMap3[$a.Pattern] = $false }
     foreach ($a in $all3pApps3) { $script:Selected3pMap3[$a.Pattern] = $false }
-
     $updateAppsUi3 = {
-        $msSelCnt = (@($allMsApps3 | Where-Object { $script:SelectedMsMap3[$_.Pattern] })).Count
-        $tpSelCnt = (@($all3pApps3 | Where-Object { $script:Selected3pMap3[$_.Pattern] })).Count
-        $chkMsApps3.Text = "Remover Apps Nativos Microsoft ($msSelCnt/$($allMsApps3.Count))"
-        $chk3pApps3.Text = "Remover Apps de Terceiros / OEM ($tpSelCnt/$($all3pApps3.Count))"
-        $btnMsApps3.Visible = $chkMsApps3.Checked
-        $btn3pApps3.Visible = $chk3pApps3.Checked
+        $msSelCnt = 0; foreach ($a in $allMsApps3) { if ($script:SelectedMsMap3[$a.Pattern]) { $msSelCnt++ } }
+        $tpSelCnt = 0; foreach ($a in $all3pApps3) { if ($script:Selected3pMap3[$a.Pattern]) { $tpSelCnt++ } }
+        $chkMsApps3.Text = "Remover Apps Nativos Microsoft ($msSelCnt/$($allMsApps3.Count))"; $chk3pApps3.Text = "Remover Apps de Terceiros / OEM ($tpSelCnt/$($all3pApps3.Count))"
+        $btnMsApps3.Visible = $chkMsApps3.Checked; $btn3pApps3.Visible = $chk3pApps3.Checked
     }
-
-    $updateCount3 = {
-        $cnt = 0
-        foreach ($it in $optCatalog) { if ($script:CheckedOptMap3[$it.Id]) { $cnt++ } }
-        if ($chkMsApps3.Checked) { $cnt++ }
-        if ($chk3pApps3.Checked) { $cnt++ }
-        if ($chkMas3.Checked) { $cnt++ }
-        $lblCount3.Text = "Selecionados: $cnt"
+    $updateDetails3 = {
+        if ($null -eq $script:SelectedProfile3) { $lblProfileTitle3.Text = "Nenhum perfil selecionado"; $lblProfileDesc3.Text = "Clique em um perfil na lista acima ou use a busca para filtrar. Para executar apenas apps ou MAS, mantenha sem sele$([char]0x00E7)$([char]0x00E3)o."; $btnViewCode3.Visible = $false }
+        else { $p = $script:SelectedProfile3; $lblProfileTitle3.Text = "$($p.Title)   [$($p.Name)]"; $lblProfileDesc3.Text = $p.Description; $btnViewCode3.Visible = $true }
     }
-
-    $refreshList3 = {
-        $cat = $cmbCat3.SelectedItem
-        if (-not $cat) { $cat = "Todas" }
-        $q = if ($txtSearch3 -and $txtSearch3.Text) { $txtSearch3.Text.Trim().ToLower() } else { "" }
-        $script:SyncingList3 = $true
-        $chkList3.Items.Clear()
-        $script:FilteredOpt3 = @()
-
-        foreach ($it in $optCatalog) {
-            $matchCat = ($cat -eq "Todas" -or $it.Category -eq $cat)
-            $matchQ = ($q -eq "" -or $it.Name.ToLower().Contains($q) -or $it.Category.ToLower().Contains($q) -or $it.Description.ToLower().Contains($q))
-            if ($matchCat -and $matchQ) {
-                $script:FilteredOpt3 += $it
-                $idx = $chkList3.Items.Add("[$($it.Category)] $($it.Name)")
-                $chkList3.SetItemChecked($idx, [bool]$script:CheckedOptMap3[$it.Id])
-            }
+    $renderList3 = {
+        $total = $script:FilteredProfiles3.Count; $totalPages = [Math]::Max(1, [Math]::Ceiling($total / $pageSize3))
+        if ($script:CurrentPage3 -ge $totalPages) { $script:CurrentPage3 = $totalPages - 1 }
+        if ($script:CurrentPage3 -lt 0) { $script:CurrentPage3 = 0 }
+        $start = $script:CurrentPage3 * $pageSize3
+        for ($i = 0; $i -lt $pageSize3; $i++) {
+            $idx = $start + $i; $rp = $rowPanels3[$i]; $rt = $rowTitles3[$i]
+            if ($idx -lt $total) {
+                $item = $script:FilteredProfiles3[$idx]; $rp.Visible = $true; $rp.Tag = $item; $rt.Text = $item.Title
+                $isSel = ($null -ne $script:SelectedProfile3 -and $script:SelectedProfile3.Name -eq $item.Name)
+                $rp.BackColor = if ($isSel) { $accent } else { $bgInput }; $rt.ForeColor = if ($isSel) { [System.Drawing.Color]::White } else { $fgText }
+            } else { $rp.Visible = $false; $rp.Tag = $null }
         }
-        $script:SyncingList3 = $false
-        & $updateAppsUi3
-        & $updateCount3
+        $lblPageInfo3.Text = "$total perfil(is) encontrado(s)"; $lblPageNum3.Text = "P$([char]0x00E1)g. $($script:CurrentPage3 + 1)/$totalPages"; $btnPrevPage3.Enabled = ($script:CurrentPage3 -gt 0); $btnNextPage3.Enabled = (($script:CurrentPage3 + 1) -lt $totalPages)
     }
-
-    $profileDescriptions3 = @{
-        0 = "Modo livre: tudo come$([char]0x00E7)a desmarcado para voc$([char]0x00EA) escolher manualmente o que aplicar."
-        1 = "Seu perfil completo de p$([char]0x00F3)s-instala$([char]0x00E7)$([char]0x00E3)o (55 fun$([char]0x00E7)$([char]0x00F5)es: debloat, IA, privacidade, telemetria e MAS)."
-        2 = "WinScript B$([char]0x00E1)sico (21 itens): equil$([char]0x00ED)brio seguro entre privacidade e desempenho mantendo recursos principais."
-        3 = "WinScript R$([char]0x00ED)gido (63 itens): bloqueio mais forte de telemetria, permiss$([char]0x00F5)es de apps, BitLocker e plano de energia."
-        4 = "WinScript Extremo (89 itens): remo$([char]0x00E7)$([char]0x00E3)o agressiva (inclui Store, Edge, Search e Biometria). Uso avan$([char]0x00E7)ado."
-        5 = "Remove apenas os recursos de IA do Windows 11 (Copilot, Recall, Click To Do, Paint e Bloco de Notas)."
-        6 = "Desinstala completamente o Microsoft OneDrive, pastas residuais e tarefas agendadas."
-        7 = "Desativa a criptografia BitLocker na unidade do sistema e impede ativa$([char]0x00E7)$([char]0x00E3)o autom$([char]0x00E1)tica."
-        8 = "Cria Ponto de Restaura$([char]0x00E7)$([char]0x00E3)o e executa DISM + SFC /scannow para reparar arquivos do Windows."
+    $applyFilter3 = {
+        $q = $txtSearch3.Text.Trim().ToLower()
+        if ([string]::IsNullOrWhiteSpace($q)) { $script:FilteredProfiles3 = @($script:OptimizationProfiles3) }
+        else { $res = @(); foreach ($p in $script:OptimizationProfiles3) { if ($p.Title.ToLower().Contains($q) -or $p.Name.ToLower().Contains($q) -or $p.Description.ToLower().Contains($q)) { $res += $p } }; $script:FilteredProfiles3 = @($res) }
+        $script:CurrentPage3 = 0; & $renderList3
     }
-
-    $applyProfile3 = {
-        $idx = $cmbProfile3.SelectedIndex
-        if ($profileDescriptions3.ContainsKey($idx)) {
-            $lblProfileDesc3.Text = $profileDescriptions3[$idx]
-        }
-
-        $profileKey = switch ($idx) {
-            1 { "PosInstalacao" }
-            2 { "Basico" }
-            3 { "Rigido" }
-            4 { "Extremo" }
-            5 { "RemoverIA" }
-            6 { "RemoverOneDrive" }
-            7 { "DesativarBitLocker" }
-            8 { "RepararSistema" }
-            default { "Personalizado" }
-        }
-
-        $script:SyncingList3 = $true
-        if ($profileKey -eq "Personalizado") {
-            foreach ($it in $optCatalog) { $script:CheckedOptMap3[$it.Id] = $false }
-            foreach ($a in $allMsApps3) { $script:SelectedMsMap3[$a.Pattern] = $false }
-            foreach ($a in $all3pApps3) { $script:Selected3pMap3[$a.Pattern] = $false }
-            $chkMsApps3.Checked = $false
-            $chk3pApps3.Checked = $false
-            $chkMas3.Checked = $false
-        } else {
-            foreach ($it in $optCatalog) {
-                $script:CheckedOptMap3[$it.Id] = ($it.Profiles -contains $profileKey)
-            }
-            $useApps = ($appLists3.Profiles -contains $profileKey)
-            foreach ($a in $allMsApps3) { $script:SelectedMsMap3[$a.Pattern] = $useApps }
-            foreach ($a in $all3pApps3) { $script:Selected3pMap3[$a.Pattern] = $useApps }
-            $chkMsApps3.Checked = $useApps
-            $chk3pApps3.Checked = $useApps
-            $chkMas3.Checked = ($profileKey -eq "PosInstalacao")
-        }
-        $script:SyncingList3 = $false
-        & $refreshList3
-        $lblStatus3.Text = "Perfil aplicado: $($cmbProfile3.SelectedItem)."
+    for ($i = 0; $i -lt $pageSize3; $i++) {
+        $onRowClick3 = { param($sender, $e); $panel = if ($sender -is [System.Windows.Forms.Panel]) { $sender } else { $sender.Parent }; $item = $panel.Tag; if ($null -eq $item) { return }; $script:SelectedProfile3 = $item; & $updateDetails3; & $renderList3; $lblStatus3.Text = "Perfil selecionado: $($item.Title) [$($item.Name)]" }
+        $rowPanels3[$i].Add_Click($onRowClick3); $rowTitles3[$i].Add_Click($onRowClick3)
     }
-
-    $cmbProfile3.OnSelect({ & $applyProfile3 })
-    $cmbCat3.OnSelect({ & $refreshList3 })
-    $txtSearch3.Add_TextChanged({ & $refreshList3 })
-    $btnClearSearch3.Add_Click({ $txtSearch3.Text = ""; $txtSearch3.Focus() })
-    $chkMas3.Add_CheckedChanged({ if (-not $script:SyncingList3) { & $updateCount3 } })
-
-    $chkList3.Add_ItemCheck({
-        param($s, $e)
-        if ($script:SyncingList3) { return }
-        $it = $script:FilteredOpt3[$e.Index]
-        $script:CheckedOptMap3[$it.Id] = ($e.NewValue -eq [System.Windows.Forms.CheckState]::Checked)
-        $cnt = 0
-        foreach ($x in $optCatalog) { if ($script:CheckedOptMap3[$x.Id]) { $cnt++ } }
-        if ($chkMsApps3.Checked) { $cnt++ }
-        if ($chk3pApps3.Checked) { $cnt++ }
-        if ($chkMas3.Checked) { $cnt++ }
-        $lblCount3.Text = "Selecionados: $cnt"
-    })
-
-    $profileLabels3 = @{
-        "PosInstalacao"      = "P$([char]0x00F3)s-Instala$([char]0x00E7)$([char]0x00E3)o"
-        "Basico"             = "B$([char]0x00E1)sico"
-        "Rigido"             = "R$([char]0x00ED)gido"
-        "Extremo"            = "Extremo"
-        "RemoverIA"          = "Remover IA"
-        "RemoverOneDrive"    = "Remover OneDrive"
-        "DesativarBitLocker" = "BitLocker"
-        "RepararSistema"     = "Reparar Sistema"
+    $refreshProfiles3 = {
+        $btnRefreshProfiles3.Enabled = $false; $lblStatus3.Text = "Carregando perfis .ps1..."; $lblPageInfo3.Text = "Buscando perfis dispon$([char]0x00ED)veis..."; [System.Windows.Forms.Application]::DoEvents()
+        try {
+            $script:OptimizationProfiles3 = @(Get-OptimizationProfiles); $script:SelectedProfile3 = $null; & $updateDetails3; & $applyFilter3
+            if ($script:OptimizationProfiles3.Count -gt 0) { $lblSource3.Text = "$($script:OptimizationProfiles3[0].Source) ($($script:OptimizationProfiles3.Count))"; $lblStatus3.Text = "Perfis carregados. Selecione um item na lista ou use as op$([char]0x00E7)$([char]0x00F5)es inferiores." }
+            else { $lblProfileDesc3.Text = if ($script:OptimizationProfileLoadError) { $script:OptimizationProfileLoadError } else { "Nenhum arquivo .ps1 encontrado na pasta 'scripts'." }; $lblStatus3.Text = "Nenhum perfil encontrado." }
+            $script:ProfilesInitialized3 = $true
+        } catch { $lblStatus3.Text = "Erro ao carregar perfis: $($_.Exception.Message)" } finally { $btnRefreshProfiles3.Enabled = $true }
     }
-
-    $chkList3.Add_SelectedIndexChanged({
-        $i = $chkList3.SelectedIndex
-        if ($i -ge 0 -and $i -lt $script:FilteredOpt3.Count) {
-            $it = $script:FilteredOpt3[$i]
-            $lblDetTitle3.Text = $it.Name
-            $lblDetCat3.Text = "Categoria: $($it.Category)"
-            $nicePerfs = @($it.Profiles | ForEach-Object { if ($profileLabels3.ContainsKey($_)) { $profileLabels3[$_] } else { $_ } })
-            $perfStr = if ($nicePerfs.Count -gt 0) { $nicePerfs -join ", " } else { "Manual" }
-            $lblDetPerf3.Text = "Perfis: $perfStr"
-            $txtDetDesc3.Text = $it.Description
-            $measured = [System.Windows.Forms.TextRenderer]::MeasureText($it.Description, $fontNorm, (New-Object System.Drawing.Size(316, 0)), [System.Windows.Forms.TextFormatFlags]::WordBreak)
-            $txtDetDesc3.ScrollBars = if ($measured.Height -gt ($txtDetDesc3.Height - 4)) { "Vertical" } else { "None" }
-        }
-    })
-
-    $chkMsApps3.Add_CheckedChanged({
-        if ($script:SyncingList3) { return }
-        if ($chkMsApps3.Checked) {
-            $anyMs = (@($allMsApps3 | Where-Object { $script:SelectedMsMap3[$_.Pattern] })).Count -gt 0
-            if (-not $anyMs) { foreach ($a in $allMsApps3) { $script:SelectedMsMap3[$a.Pattern] = $true } }
-        } else {
-            foreach ($a in $allMsApps3) { $script:SelectedMsMap3[$a.Pattern] = $false }
-        }
-        & $updateAppsUi3
-        & $updateCount3
-    })
-
-    $chk3pApps3.Add_CheckedChanged({
-        if ($script:SyncingList3) { return }
-        if ($chk3pApps3.Checked) {
-            $any3p = (@($all3pApps3 | Where-Object { $script:Selected3pMap3[$_.Pattern] })).Count -gt 0
-            if (-not $any3p) { foreach ($a in $all3pApps3) { $script:Selected3pMap3[$a.Pattern] = $true } }
-        } else {
-            foreach ($a in $all3pApps3) { $script:Selected3pMap3[$a.Pattern] = $false }
-        }
-        & $updateAppsUi3
-        & $updateCount3
-    })
-
-    $btnMarkAll3.Add_Click({
-        foreach ($it in $script:FilteredOpt3) { $script:CheckedOptMap3[$it.Id] = $true }
-        & $refreshList3
-    })
-
-    $btnUnmarkAll3.Add_Click({
-        $script:SyncingList3 = $true
-        foreach ($it in $optCatalog) { $script:CheckedOptMap3[$it.Id] = $false }
-        foreach ($a in $allMsApps3) { $script:SelectedMsMap3[$a.Pattern] = $false }
-        foreach ($a in $all3pApps3) { $script:Selected3pMap3[$a.Pattern] = $false }
-        $chkMsApps3.Checked = $false
-        $chk3pApps3.Checked = $false
-        $chkMas3.Checked = $false
-        $script:SyncingList3 = $false
-        & $refreshList3
-    })
-
-    $openAppsModal3 = {
-        param([string]$InitGrp)
-        $changed = Show-DebloatAppsModal -IsDark $isDark -BgMain $bgMain -BgCard $bgCard -BgInput $bgInput -BgConsole $bgConsole -FgText $fgText -FgMuted $fgMuted -BorderCol $borderCol -Accent $accent -FontSec $fontSec -FontNorm $fontNorm -AllMsApps $allMsApps3 -All3pApps $all3pApps3 -SelectedMsMap $script:SelectedMsMap3 -Selected3pMap $script:Selected3pMap3 -InitialGroup $InitGrp
-        if ($changed) {
-            $msCnt = (@($allMsApps3 | Where-Object { $script:SelectedMsMap3[$_.Pattern] })).Count
-            $tpCnt = (@($all3pApps3 | Where-Object { $script:Selected3pMap3[$_.Pattern] })).Count
-            $script:SyncingList3 = $true
-            $chkMsApps3.Checked = ($msCnt -gt 0)
-            $chk3pApps3.Checked = ($tpCnt -gt 0)
-            $script:SyncingList3 = $false
-            & $updateAppsUi3
-            & $updateCount3
-            $lblStatus3.Text = "Sele$([char]0x00E7)$([char]0x00E3)o de apps atualizada ($msCnt Microsoft, $tpCnt Terceiros)."
-        }
-    }
-
-    $btnMsApps3.Add_Click({ & $openAppsModal3 -InitGrp "MS" })
-    $btn3pApps3.Add_Click({ & $openAppsModal3 -InitGrp "3P" })
-
+    $txtSearch3.Add_TextChanged({ & $applyFilter3 })
+    $btnClearSel3.Add_Click({ $script:SelectedProfile3 = $null; if ($txtSearch3.Text -ne "") { $txtSearch3.Text = "" }; & $updateDetails3; & $renderList3; $lblStatus3.Text = "Sele$([char]0x00E7)$([char]0x00E3)o limpa." })
+    $btnRefreshProfiles3.Add_Click({ & $refreshProfiles3 }); $btnPrevPage3.Add_Click({ $script:CurrentPage3--; & $renderList3 }); $btnNextPage3.Add_Click({ $script:CurrentPage3++; & $renderList3 })
+    $btnViewCode3.Add_Click({ if ($script:SelectedProfile3) { Show-ScriptCodeModal3 -ScriptTitle $script:SelectedProfile3.Title -ScriptFileName $script:SelectedProfile3.Name -ScriptCode $script:SelectedProfile3.Content } })
+    $chkMsApps3.Add_CheckedChanged({ if ($script:SyncingList3) { return }; if ($chkMsApps3.Checked) { $any = $false; foreach ($a in $allMsApps3) { if ($script:SelectedMsMap3[$a.Pattern]) { $any = $true; break } }; if (-not $any) { foreach ($a in $allMsApps3) { $script:SelectedMsMap3[$a.Pattern] = $true } } } else { foreach ($a in $allMsApps3) { $script:SelectedMsMap3[$a.Pattern] = $false } }; & $updateAppsUi3 })
+    $chk3pApps3.Add_CheckedChanged({ if ($script:SyncingList3) { return }; if ($chk3pApps3.Checked) { $any = $false; foreach ($a in $all3pApps3) { if ($script:Selected3pMap3[$a.Pattern]) { $any = $true; break } }; if (-not $any) { foreach ($a in $all3pApps3) { $script:Selected3pMap3[$a.Pattern] = $true } } } else { foreach ($a in $all3pApps3) { $script:Selected3pMap3[$a.Pattern] = $false } }; & $updateAppsUi3 })
+    $openAppsModal3 = { param([string]$InitGrp); $changed = Show-DebloatAppsModal -IsDark $isDark -BgMain $bgMain -BgCard $bgCard -BgInput $bgInput -BgConsole $bgConsole -FgText $fgText -FgMuted $fgMuted -BorderCol $borderCol -Accent $accent -FontSec $fontSec -FontNorm $fontNorm -AllMsApps $allMsApps3 -All3pApps $all3pApps3 -SelectedMsMap $script:SelectedMsMap3 -Selected3pMap $script:Selected3pMap3 -InitialGroup $InitGrp; if ($changed) { $msCnt = 0; foreach ($a in $allMsApps3) { if ($script:SelectedMsMap3[$a.Pattern]) { $msCnt++ } }; $tpCnt = 0; foreach ($a in $all3pApps3) { if ($script:Selected3pMap3[$a.Pattern]) { $tpCnt++ } }; $script:SyncingList3 = $true; $chkMsApps3.Checked = ($msCnt -gt 0); $chk3pApps3.Checked = ($tpCnt -gt 0); $script:SyncingList3 = $false; & $updateAppsUi3; $lblStatus3.Text = "Sele$([char]0x00E7)$([char]0x00E3)o de apps atualizada ($msCnt Microsoft, $tpCnt Terceiros)." } }
+    $btnMsApps3.Add_Click({ & $openAppsModal3 -InitGrp "MS" }); $btn3pApps3.Add_Click({ & $openAppsModal3 -InitGrp "3P" })
     $btnRunOpt3.Add_Click({
-        $selectedItems = @($optCatalog | Where-Object { $script:CheckedOptMap3[$_.Id] })
-        $selMs = if ($chkMsApps3.Checked) { @($allMsApps3 | Where-Object { $script:SelectedMsMap3[$_.Pattern] } | ForEach-Object { $_.Pattern }) } else { @() }
-        $sel3p = if ($chk3pApps3.Checked) { @($all3pApps3 | Where-Object { $script:Selected3pMap3[$_.Pattern] } | ForEach-Object { $_.Pattern }) } else { @() }
-
-        $totalExec = $selectedItems.Count + $(if ($selMs.Count -gt 0) { 1 } else { 0 }) + $(if ($sel3p.Count -gt 0) { 1 } else { 0 }) + $(if ($chkMas3.Checked) { 1 } else { 0 })
-        if ($totalExec -eq 0) {
-            [System.Windows.Forms.MessageBox]::Show("Nenhuma op$([char]0x00E7)$([char]0x00E3)o selecionada.", "Aviso", "OK", "Warning") | Out-Null
-            return
-        }
-
-        $msgConfirm = "Ser$([char]0x00E3)o executadas $totalExec etapa(s) de otimiza$([char]0x00E7)$([char]0x00E3)o em uma nova janela do PowerShell.`r`n`r`nDeseja continuar?"
-        $resp = [System.Windows.Forms.MessageBox]::Show($msgConfirm, "Confirmar Execu$([char]0x00E7)$([char]0x00E3)o", "YesNo", "Question")
-        if ($resp -ne [System.Windows.Forms.DialogResult]::Yes) { return }
-
-        $tempOpt = New-OptimizationScriptFile -SelectedItems $selectedItems -SelectedMsApps $selMs -Selected3pApps $sel3p -RunMas $chkMas3.Checked -RestartExplorer $chkRestartExp3.Checked
-        Start-Process powershell.exe -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $tempOpt)
-        $lblStatus3.Text = "Nova janela do PowerShell iniciada ($totalExec etapa(s))!"
-    })
-
-    & $refreshList3
+        $selProf = $script:SelectedProfile3; $profContent = if ($selProf) { [string]$selProf.Content } else { "" }; $profTitle = if ($selProf) { [string]$selProf.Title } else { "Otimizacoes Selecionadas" }
+        $selMs = @(); if ($chkMsApps3.Checked) { foreach ($a in $allMsApps3) { if ($script:SelectedMsMap3[$a.Pattern]) { $selMs += $a.Pattern } } }
+        $sel3p = @(); if ($chk3pApps3.Checked) { foreach ($a in $all3pApps3) { if ($script:Selected3pMap3[$a.Pattern]) { $sel3p += $a.Pattern } } }
+        if (-not $selProf -and $selMs.Count -eq 0 -and $sel3p.Count -eq 0 -and -not $chkMas3.Checked) { [System.Windows.Forms.MessageBox]::Show("Selecione um perfil ou marque alguma op$([char]0x00E7)$([char]0x00E3)o inferior.", "Aviso", "OK", "Warning") | Out-Null; return }
+        $resp = [System.Windows.Forms.MessageBox]::Show("O perfil selecionado e as op$([char]0x00E7)$([char]0x00F5)es marcadas ser$([char]0x00E3)o executados em uma nova janela do PowerShell.`r`n`r`nDeseja continuar?", "Confirmar Execu$([char]0x00E7)$([char]0x00E3)o", "YesNo", "Question"); if ($resp -ne [System.Windows.Forms.DialogResult]::Yes) { return }
+        try { $tempOpt = New-OptimizationScriptFile -ProfileContent $profContent -ProfileTitle $profTitle -SelectedMsApps $selMs -MsCommandBody $appLists3.MicrosoftScript -Selected3pApps $sel3p -TpCommandBody $appLists3.ThirdPartyScript -RunMas $chkMas3.Checked -RestartExplorer $chkRestartExp3.Checked; Start-Process powershell.exe -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-NoExit", "-File", $tempOpt); $lblStatus3.Text = "Nova janela do PowerShell iniciada!" } catch { [System.Windows.Forms.MessageBox]::Show("Erro ao iniciar execu$([char]0x00E7)$([char]0x00E3)o: $($_.Exception.Message)", "Erro", "OK", "Error") | Out-Null }
+   })
+    & $updateAppsUi3
 
     # ==========================================================================
     # ABA 4: INTERFACE E PERSONALIZACAO (REVERSIVEL + STATUS EM TEMPO REAL)
@@ -5743,6 +3997,10 @@ function Show-DriverBackupGUI {
         $btnTab5.ForeColor = if ($TabIndex -eq 5) { [System.Drawing.Color]::White } else { $fgText }
         $btnTab6.BackColor = if ($TabIndex -eq 6) { $accent } else { $bgCard }
         $btnTab6.ForeColor = if ($TabIndex -eq 6) { [System.Drawing.Color]::White } else { $fgText }
+
+        if ($TabIndex -eq 3 -and -not $script:ProfilesInitialized3) {
+            & $refreshProfiles3
+        }
 
         if ($TabIndex -eq 6) {
             if (-not $script:HwInitialized6) { & $loadHardwareData6 }
