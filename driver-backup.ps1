@@ -2632,7 +2632,30 @@ function Show-DriverBackupGUI {
     $lblProfileTitle3 = New-Object System.Windows.Forms.Label; $lblProfileTitle3.Text = "Nenhum perfil selecionado"; $lblProfileTitle3.Font = $fontSec; $lblProfileTitle3.ForeColor = $fgText; $lblProfileTitle3.Location = New-Object System.Drawing.Point(14, 10); $lblProfileTitle3.Size = New-Object System.Drawing.Size(636, 20); $pnlDetails3.Controls.Add($lblProfileTitle3)
     $lblProfileDesc3 = New-Object System.Windows.Forms.Label; $lblProfileDesc3.Text = "Clique em um perfil na lista acima ou use a busca para filtrar. Para executar apenas apps ou MAS, mantenha sem sele$([char]0x00E7)$([char]0x00E3)o."; $lblProfileDesc3.ForeColor = $fgMuted; $lblProfileDesc3.Location = New-Object System.Drawing.Point(14, 34); $lblProfileDesc3.Size = New-Object System.Drawing.Size(636, 48); $pnlDetails3.Controls.Add($lblProfileDesc3)
     $btnViewCode3 = New-Object System.Windows.Forms.Button; $btnViewCode3.Text = "Ver C$([char]0x00F3)digo do Script..."; $btnViewCode3.BackColor = $bgInput; $btnViewCode3.ForeColor = $fgText; $btnViewCode3.Font = $fontSec; $btnViewCode3.FlatStyle = "Flat"; $btnViewCode3.FlatAppearance.BorderColor = $borderCol; $btnViewCode3.Location = New-Object System.Drawing.Point(662, 29); $btnViewCode3.Size = New-Object System.Drawing.Size(196, 34); $btnViewCode3.Visible = $false; $pnlDetails3.Controls.Add($btnViewCode3)
+    $splashApps3 = $null
+    if ((Get-ExecutionMode) -ne "Local") {
+        $splashApps3 = New-Object System.Windows.Forms.Form
+        $splashApps3.Text = "$($script:ToolName)"
+        $splashApps3.Size = New-Object System.Drawing.Size(420, 125)
+        $splashApps3.FormBorderStyle = "FixedDialog"
+        $splashApps3.ControlBox = $false
+        $splashApps3.StartPosition = "CenterScreen"
+        $splashApps3.BackColor = $bgCard
+        $splashApps3.TopMost = $true
+        $lblSp3 = New-Object System.Windows.Forms.Label
+        $lblSp3.Text = "Aguarde, carregando listas do reposit$([char]0x00F3)rio..."
+        $lblSp3.Font = $fontSec; $lblSp3.ForeColor = $fgText
+        $lblSp3.Location = New-Object System.Drawing.Point(20, 18); $lblSp3.Size = New-Object System.Drawing.Size(370, 24)
+        $splashApps3.Controls.Add($lblSp3)
+        $pbSp3 = New-Object System.Windows.Forms.ProgressBar
+        $pbSp3.Style = "Marquee"; $pbSp3.MarqueeAnimationSpeed = 25
+        $pbSp3.Location = New-Object System.Drawing.Point(20, 50); $pbSp3.Size = New-Object System.Drawing.Size(365, 18)
+        $splashApps3.Controls.Add($pbSp3)
+        $splashApps3.Show()
+        [System.Windows.Forms.Application]::DoEvents()
+    }
     $appLists3 = Get-DebloatAppLists; $allMsApps3 = @($appLists3.Microsoft); $all3pApps3 = @($appLists3.ThirdParty)
+    if ($splashApps3) { try { $splashApps3.Close(); $splashApps3.Dispose() } catch {} }
     $pnlOpts3 = New-Object System.Windows.Forms.Panel; $pnlOpts3.Location = New-Object System.Drawing.Point(0, 424); $pnlOpts3.Size = New-Object System.Drawing.Size(872, 74); $pnlOpts3.BackColor = $bgCard; $pnlOpts3.Add_Paint($drawPanelBorder3); $tabPanel3.Controls.Add($pnlOpts3)
     $chkMsApps3 = New-Object System.Windows.Forms.CheckBox; $chkMsApps3.Text = "Remover Apps Nativos Microsoft (0/$($allMsApps3.Count))"; $chkMsApps3.ForeColor = $fgText; $chkMsApps3.Checked = $false; $chkMsApps3.Location = New-Object System.Drawing.Point(14, 11); $chkMsApps3.Size = New-Object System.Drawing.Size(344, 24); $pnlOpts3.Controls.Add($chkMsApps3)
     $btnMsApps3 = New-Object System.Windows.Forms.Button; $btnMsApps3.Text = "Escolher Apps..."; $btnMsApps3.BackColor = $bgInput; $btnMsApps3.ForeColor = $fgText; $btnMsApps3.FlatStyle = "Flat"; $btnMsApps3.FlatAppearance.BorderColor = $borderCol; $btnMsApps3.Location = New-Object System.Drawing.Point(366, 9); $btnMsApps3.Size = New-Object System.Drawing.Size(148, 26); $btnMsApps3.Visible = $false; $pnlOpts3.Controls.Add($btnMsApps3)
@@ -2681,16 +2704,32 @@ function Show-DriverBackupGUI {
         $onRowClick3 = { param($sender, $e); $panel = if ($sender -is [System.Windows.Forms.Panel]) { $sender } else { $sender.Parent }; $item = $panel.Tag; if ($null -eq $item) { return }; $script:SelectedProfile3 = $item; & $updateDetails3; & $renderList3; $lblStatus3.Text = "Perfil selecionado: $($item.Title) [$($item.Name)]" }
         $rowPanels3[$i].Add_Click($onRowClick3); $rowTitles3[$i].Add_Click($onRowClick3)
     }
+    $lblLoadingProfiles3 = New-Object System.Windows.Forms.Label
+    $lblLoadingProfiles3.Text = "Aguarde, carregando perfis de otimiza$([char]0x00E7)$([char]0x00E3)o..."
+    $lblLoadingProfiles3.Font = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)
+    $lblLoadingProfiles3.ForeColor = $accent
+    $lblLoadingProfiles3.BackColor = $bgCard
+    $lblLoadingProfiles3.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
+    $lblLoadingProfiles3.Location = New-Object System.Drawing.Point(12, 65)
+    $lblLoadingProfiles3.Size = New-Object System.Drawing.Size(848, 120)
+    $lblLoadingProfiles3.Visible = $false
+    $pnlList3.Controls.Add($lblLoadingProfiles3)
+
     $refreshProfiles3 = {
-        $btnRefreshProfiles3.Enabled = $false; $lblStatus3.Text = "Carregando perfis .ps1..."; $lblPageInfo3.Text = "Buscando perfis dispon$([char]0x00ED)veis..."; [System.Windows.Forms.Application]::DoEvents()
+        $btnRefreshProfiles3.Enabled = $false
+        $lblLoadingProfiles3.Visible = $true
+        $lblLoadingProfiles3.BringToFront()
+        $lblStatus3.Text = "Aguarde, carregando perfis .ps1..."
+        $lblPageInfo3.Text = "Buscando perfis dispon$([char]0x00ED)veis..."
+        [System.Windows.Forms.Application]::DoEvents()
         try {
             $script:OptimizationProfiles3 = @(Get-OptimizationProfiles); $script:SelectedProfile3 = $null; & $updateDetails3; & $applyFilter3
             if ($script:OptimizationProfiles3.Count -gt 0) { $lblSource3.Text = "$($script:OptimizationProfiles3[0].Source) ($($script:OptimizationProfiles3.Count))"; $lblStatus3.Text = "Perfis carregados. Selecione um item na lista ou use as op$([char]0x00E7)$([char]0x00F5)es inferiores." }
             else { $lblProfileDesc3.Text = if ($script:OptimizationProfileLoadError) { $script:OptimizationProfileLoadError } else { "Nenhum arquivo .ps1 encontrado na pasta 'scripts'." }; $lblStatus3.Text = "Nenhum perfil encontrado." }
             $script:ProfilesInitialized3 = $true
-        }
-        catch { $lblStatus3.Text = "Erro ao carregar perfis: $($_.Exception.Message)" } finally { $btnRefreshProfiles3.Enabled = $true }
+        } catch { $lblStatus3.Text = "Erro ao carregar perfis: $($_.Exception.Message)" } finally { $lblLoadingProfiles3.Visible = $false; $btnRefreshProfiles3.Enabled = $true }
     }
+
     $txtSearch3.Add_TextChanged({ & $applyFilter3 })
     $btnClearSel3.Add_Click({ $script:SelectedProfile3 = $null; if ($txtSearch3.Text -ne "") { $txtSearch3.Text = "" }; & $updateDetails3; & $renderList3; $lblStatus3.Text = "Sele$([char]0x00E7)$([char]0x00E3)o limpa." })
     $btnRefreshProfiles3.Add_Click({ & $refreshProfiles3 }); $btnPrevPage3.Add_Click({ $script:CurrentPage3--; & $renderList3 }); $btnNextPage3.Add_Click({ $script:CurrentPage3++; & $renderList3 })
