@@ -15,7 +15,7 @@
 # CONFIGURAÇÕES GLOBAIS E ASSEMBLIES
 # ==============================================================================
 $script:ToolName = "CLI Master Win"
-$script:ToolVersion = "2.0.1"
+$script:ToolVersion = "2.0.2"
 $script:ThemeChoiceIndex = 0
 $script:InitialTabIndex = 1
 $script:RestartGui = $false
@@ -2642,6 +2642,12 @@ function Show-DriverBackupGUI {
         $splashApps3.StartPosition = "CenterScreen"
         $splashApps3.BackColor = $bgCard
         $splashApps3.TopMost = $true
+        $splashApps3.Add_HandleCreated({
+            if ($isDark) {
+                try { $val = 1; [Win32Helper]::DwmSetWindowAttribute($splashApps3.Handle, [Win32Helper]::DWMWA_USE_IMMERSIVE_DARK_MODE, [ref]$val, 4) | Out-Null } catch {}
+            }
+        })
+		
         $lblSp3 = New-Object System.Windows.Forms.Label
         $lblSp3.Text = "Aguarde, carregando listas do reposit$([char]0x00F3)rio..."
         $lblSp3.Font = $fontSec; $lblSp3.ForeColor = $fgText
@@ -3349,9 +3355,148 @@ function Show-DriverBackupGUI {
     $txtHwCpu = New-Object System.Windows.Forms.TextBox
     $txtHwCpu.Multiline = $true; $txtHwCpu.ReadOnly = $true; $txtHwCpu.BorderStyle = "None"; $txtHwCpu.ScrollBars = "None"; $txtHwCpu.TabStop = $false
     $txtHwCpu.BackColor = $bgCard; $txtHwCpu.ForeColor = $fgText; $txtHwCpu.Font = $fontMono
-    $txtHwCpu.Location = New-Object System.Drawing.Point(18, 46); $txtHwCpu.Size = New-Object System.Drawing.Size(836, 398)
+    $txtHwCpu.Location = New-Object System.Drawing.Point(18, 46); $txtHwCpu.Size = New-Object System.Drawing.Size(836, 350)
     $txtHwCpu.Text = "Carregando informa$([char]0x00E7)$([char]0x00F5)es de hardware..."
     $pnlHwCpu.Controls.Add($txtHwCpu)
+
+    # --- BOTAO CPU-Z PORTATIL (LOCAL TOOLS / REPOSITORIO GITHUB) ---
+    $btnCpuZ6 = New-Object System.Windows.Forms.Button
+    $btnCpuZ6.Text = "Abrir CPU-Z (CPU / Placa-M$([char]0x00E3)e / RAM)"
+    $btnCpuZ6.Font = $fontSec
+    $btnCpuZ6.FlatStyle = "Flat"
+    $btnCpuZ6.FlatAppearance.BorderSize = 1
+    $btnCpuZ6.FlatAppearance.BorderColor = $borderCol
+    $btnCpuZ6.BackColor = $bgInput
+    $btnCpuZ6.ForeColor = $fgText
+    $btnCpuZ6.Location = New-Object System.Drawing.Point(18, 408)
+    $btnCpuZ6.Size = New-Object System.Drawing.Size(365, 32)
+    $pnlHwCpu.Controls.Add($btnCpuZ6)
+
+    $pnlHwCpu.Add_HandleCreated({
+        $mainWin = $pnlHwCpu.FindForm()
+        if ($mainWin -and -not $script:CpuZCleanupRegistered6) {
+            $script:CpuZCleanupRegistered6 = $true
+            $mainWin.Add_FormClosing({
+                $cpuzTemp = Join-Path $env:TEMP "CLI-Master-DiagCPU"
+                if (Test-Path -LiteralPath $cpuzTemp) {
+                    Get-Process -Name "cpuz_x64", "cpuz_x32", "cpuz" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+                    Remove-Item -LiteralPath $cpuzTemp -Recurse -Force -ErrorAction SilentlyContinue
+                }
+            })
+        }
+    })
+
+    $btnCpuZ6.Add_Click({
+        $exeName = if ([Environment]::Is64BitOperatingSystem) { "cpuz_x64.exe" } else { "cpuz_x32.exe" }
+        $extractDir = Join-Path $env:TEMP "CLI-Master-DiagCPU"
+
+        $cachedExe = Get-ChildItem -Path $extractDir -Filter $exeName -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($cachedExe) {
+            $lblStatus6.Text = "Abrindo CPU-Z..."
+            Start-Process -FilePath $cachedExe.FullName
+            return
+        }
+
+        $btnCpuZ6.Enabled = $false
+        $ownerForm = $pnlHwCpu.FindForm()
+
+        $modal = New-Object System.Windows.Forms.Form
+        $modal.Text = "Carregando Ferramenta"
+        $modal.Size = New-Object System.Drawing.Size(400, 135)
+        $modal.FormBorderStyle = "FixedDialog"
+        $modal.ControlBox = $false
+        $modal.StartPosition = "Manual"; if ($ownerForm) { $modal.Location = New-Object System.Drawing.Point(($ownerForm.Location.X + [int](($ownerForm.Width - $modal.Width) / 2)), ($ownerForm.Location.Y + [int](($ownerForm.Height - $modal.Height) / 2))) } else { $modal.StartPosition = "CenterScreen" }
+        $modal.BackColor = $bgCard
+        $modal.TopMost = $true
+        $modal.Add_HandleCreated({
+            if ($isDark) {
+                try { $val = 1; [Win32Helper]::DwmSetWindowAttribute($modal.Handle, [Win32Helper]::DWMWA_USE_IMMERSIVE_DARK_MODE, [ref]$val, 4) | Out-Null } catch {}
+            }
+        })
+        $modal.Add_Paint({
+            param($s, $e)
+            $pen = New-Object System.Drawing.Pen($accent, 2)
+            $e.Graphics.DrawRectangle($pen, 1, 1, ($s.ClientSize.Width - 3), ($s.ClientSize.Height - 3))
+            $pen.Dispose()
+        })
+
+        $lblModal = New-Object System.Windows.Forms.Label
+        $lblModal.Text = "Aguarde, preparando o CPU-Z..."
+        $lblModal.Font = $fontSec
+        $lblModal.ForeColor = $fgText
+        $lblModal.Location = New-Object System.Drawing.Point(20, 20)
+        $lblModal.Size = New-Object System.Drawing.Size(350, 24)
+        $modal.Controls.Add($lblModal)
+
+        $pbModal = New-Object System.Windows.Forms.ProgressBar
+        $pbModal.Style = "Marquee"
+        $pbModal.MarqueeAnimationSpeed = 25
+        $pbModal.Location = New-Object System.Drawing.Point(20, 54)
+        $pbModal.Size = New-Object System.Drawing.Size(345, 20)
+        $modal.Controls.Add($pbModal)
+
+        if ($ownerForm) { $modal.Show($ownerForm) } else { $modal.Show() }
+        [System.Windows.Forms.Application]::DoEvents()
+
+        try {
+            $baseDir = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+            $localZip = Join-Path $baseDir "tools\Diag-CPU.zip"
+            $zipToUse = $null
+            $isTemp = $false
+
+            if (Test-Path -LiteralPath $localZip) {
+                $lblModal.Text = "Aguarde, extraindo pacote local (tools)..."
+                [System.Windows.Forms.Application]::DoEvents()
+                $zipToUse = $localZip
+            }
+            else {
+                $lblModal.Text = "Aguarde, baixando do reposit$([char]0x00F3)rio GitHub..."
+                [System.Windows.Forms.Application]::DoEvents()
+
+                $zipToUse = Join-Path $env:TEMP "Diag-CPU_Repo.zip"
+                $repoUrl = ("https://" + "raw." + "githubusercontent.com" + "/marllonferreira/CLI-Master-Win/main/tools/Diag-CPU.zip")
+
+                [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+                Invoke-WebRequest -Uri $repoUrl -OutFile $zipToUse -UseBasicParsing -ErrorAction Stop
+                $isTemp = $true
+            }
+
+            $lblModal.Text = "Aguarde, descompactando arquivos..."
+            [System.Windows.Forms.Application]::DoEvents()
+
+            if (-not (Test-Path -LiteralPath $extractDir)) {
+                New-Item -Path $extractDir -ItemType Directory -Force | Out-Null
+            }
+
+            Expand-Archive -Path $zipToUse -DestinationPath $extractDir -Force
+            if ($isTemp -and (Test-Path -LiteralPath $zipToUse)) {
+                Remove-Item -LiteralPath $zipToUse -Force -ErrorAction SilentlyContinue
+            }
+
+            $foundExe = Get-ChildItem -Path $extractDir -Filter $exeName -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $foundExe) {
+                $foundExe = Get-ChildItem -Path $extractDir -Filter "*.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            }
+            $modal.Close()
+            $modal.Dispose()
+
+            if ($foundExe) {
+                $lblStatus6.Text = "CPU-Z iniciado com sucesso."
+                Start-Process -FilePath $foundExe.FullName
+            }
+            else {
+                throw "Execut$([char]0x00E1)vel $exeName n$([char]0x00E3)o encontrado dentro de tools\Diag-CPU.zip."
+            }
+        }
+        catch {
+            if ($modal -and -not $modal.IsDisposed) { $modal.Close(); $modal.Dispose() }
+            $lblStatus6.Text = "Falha ao abrir CPU-Z."
+            [System.Windows.Forms.MessageBox]::Show("N$([char]0x00E3)o foi poss$([char]0x00ED)vel iniciar o CPU-Z.`n`nDetalhe: $($_.Exception.Message)", "CPU-Z", "OK", "Warning")
+        }
+        finally {
+            $btnCpuZ6.Enabled = $true
+        }
+    })
 
     # --- SUB-ABA 2: PLACA-MAE & BIOS ---
     $txtHwBoard = New-Object System.Windows.Forms.TextBox
@@ -3391,9 +3536,148 @@ function Show-DriverBackupGUI {
     $txtHwGpu = New-Object System.Windows.Forms.TextBox
     $txtHwGpu.Multiline = $true; $txtHwGpu.ReadOnly = $true; $txtHwGpu.BorderStyle = "None"; $txtHwGpu.ScrollBars = "None"; $txtHwGpu.TabStop = $false
     $txtHwGpu.BackColor = $bgCard; $txtHwGpu.ForeColor = $fgText; $txtHwGpu.Font = $fontMono
-    $txtHwGpu.Location = New-Object System.Drawing.Point(18, 46); $txtHwGpu.Size = New-Object System.Drawing.Size(836, 398)
+    $txtHwGpu.Location = New-Object System.Drawing.Point(18, 46); $txtHwGpu.Size = New-Object System.Drawing.Size(836, 350)
     $pnlHwGpu.Controls.Add($txtHwGpu)
 
+    # --- BOTAO GPU-Z PORTATIL (LOCAL TOOLS / REPOSITORIO GITHUB) ---
+    $btnGpuZ6 = New-Object System.Windows.Forms.Button
+    $btnGpuZ6.Text = "Abrir GPU-Z (Detalhes da Placa de V$([char]0x00ED)deo)"
+    $btnGpuZ6.Font = $fontSec
+    $btnGpuZ6.FlatStyle = "Flat"
+    $btnGpuZ6.FlatAppearance.BorderSize = 1
+    $btnGpuZ6.FlatAppearance.BorderColor = $borderCol
+    $btnGpuZ6.BackColor = $bgInput
+    $btnGpuZ6.ForeColor = $fgText
+    $btnGpuZ6.Location = New-Object System.Drawing.Point(18, 408)
+    $btnGpuZ6.Size = New-Object System.Drawing.Size(365, 32)
+    $pnlHwGpu.Controls.Add($btnGpuZ6)
+
+    $pnlHwGpu.Add_HandleCreated({
+        $mainWin = $pnlHwGpu.FindForm()
+        if ($mainWin -and -not $script:GpuZCleanupRegistered6) {
+            $script:GpuZCleanupRegistered6 = $true
+            $mainWin.Add_FormClosing({
+                $gpuzTemp = Join-Path $env:TEMP "CLI-Master-DiagGPU"
+                if (Test-Path -LiteralPath $gpuzTemp) {
+                    Get-Process -Name "Diag-GPU", "GPU-Z" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+                    Remove-Item -LiteralPath $gpuzTemp -Recurse -Force -ErrorAction SilentlyContinue
+                }
+            })
+        }
+    })
+
+    $btnGpuZ6.Add_Click({
+        $exeName = "Diag-GPU.exe"
+        $extractDir = Join-Path $env:TEMP "CLI-Master-DiagGPU"
+
+        $cachedExe = Get-ChildItem -Path $extractDir -Filter "*.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($cachedExe) {
+            $lblStatus6.Text = "Abrindo GPU-Z..."
+            Start-Process -FilePath $cachedExe.FullName
+            return
+        }
+
+        $btnGpuZ6.Enabled = $false
+        $ownerForm = $pnlHwGpu.FindForm()
+
+        $modal = New-Object System.Windows.Forms.Form
+        $modal.Text = "Carregando Ferramenta"
+        $modal.Size = New-Object System.Drawing.Size(400, 135)
+        $modal.FormBorderStyle = "FixedDialog"
+        $modal.ControlBox = $false
+        $modal.StartPosition = "Manual"; if ($ownerForm) { $modal.Location = New-Object System.Drawing.Point(($ownerForm.Location.X + [int](($ownerForm.Width - $modal.Width) / 2)), ($ownerForm.Location.Y + [int](($ownerForm.Height - $modal.Height) / 2))) } else { $modal.StartPosition = "CenterScreen" }
+        $modal.BackColor = $bgCard
+        $modal.TopMost = $true
+        $modal.Add_HandleCreated({
+            if ($isDark) {
+                try { $val = 1; [Win32Helper]::DwmSetWindowAttribute($modal.Handle, [Win32Helper]::DWMWA_USE_IMMERSIVE_DARK_MODE, [ref]$val, 4) | Out-Null } catch {}
+            }
+        })
+        $modal.Add_Paint({
+            param($s, $e)
+            $pen = New-Object System.Drawing.Pen($accent, 2)
+            $e.Graphics.DrawRectangle($pen, 1, 1, ($s.ClientSize.Width - 3), ($s.ClientSize.Height - 3))
+            $pen.Dispose()
+        })
+
+        $lblModal = New-Object System.Windows.Forms.Label
+        $lblModal.Text = "Aguarde, preparando o GPU-Z..."
+        $lblModal.Font = $fontSec
+        $lblModal.ForeColor = $fgText
+        $lblModal.Location = New-Object System.Drawing.Point(20, 20)
+        $lblModal.Size = New-Object System.Drawing.Size(350, 24)
+        $modal.Controls.Add($lblModal)
+
+        $pbModal = New-Object System.Windows.Forms.ProgressBar
+        $pbModal.Style = "Marquee"
+        $pbModal.MarqueeAnimationSpeed = 25
+        $pbModal.Location = New-Object System.Drawing.Point(20, 54)
+        $pbModal.Size = New-Object System.Drawing.Size(345, 20)
+        $modal.Controls.Add($pbModal)
+
+        if ($ownerForm) { $modal.Show($ownerForm) } else { $modal.Show() }
+        [System.Windows.Forms.Application]::DoEvents()
+
+        try {
+            $baseDir = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+            $localZip = Join-Path $baseDir "tools\Diag-GPU.zip"
+            $zipToUse = $null
+            $isTemp = $false
+
+            if (Test-Path -LiteralPath $localZip) {
+                $lblModal.Text = "Aguarde, extraindo pacote local (tools)..."
+                [System.Windows.Forms.Application]::DoEvents()
+                $zipToUse = $localZip
+            }
+            else {
+                $lblModal.Text = "Aguarde, baixando do reposit$([char]0x00F3)rio GitHub..."
+                [System.Windows.Forms.Application]::DoEvents()
+
+                $zipToUse = Join-Path $env:TEMP "Diag-GPU_Repo.zip"
+                $repoUrl = ("https://" + "raw." + "githubusercontent.com" + "/marllonferreira/CLI-Master-Win/main/tools/Diag-GPU.zip")
+
+                [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+                Invoke-WebRequest -Uri $repoUrl -OutFile $zipToUse -UseBasicParsing -ErrorAction Stop
+                $isTemp = $true
+            }
+
+            $lblModal.Text = "Aguarde, descompactando arquivos..."
+            [System.Windows.Forms.Application]::DoEvents()
+
+            if (-not (Test-Path -LiteralPath $extractDir)) {
+                New-Item -Path $extractDir -ItemType Directory -Force | Out-Null
+            }
+
+            Expand-Archive -Path $zipToUse -DestinationPath $extractDir -Force
+            if ($isTemp -and (Test-Path -LiteralPath $zipToUse)) {
+                Remove-Item -LiteralPath $zipToUse -Force -ErrorAction SilentlyContinue
+            }
+
+            $foundExe = Get-ChildItem -Path $extractDir -Filter $exeName -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $foundExe) {
+                $foundExe = Get-ChildItem -Path $extractDir -Filter "*.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            }
+            $modal.Close()
+            $modal.Dispose()
+
+            if ($foundExe) {
+                $lblStatus6.Text = "GPU-Z iniciado com sucesso."
+                Start-Process -FilePath $foundExe.FullName
+            }
+            else {
+                throw "Execut$([char]0x00E1)vel $exeName n$([char]0x00E3)o encontrado dentro de tools\Diag-GPU.zip."
+            }
+        }
+        catch {
+            if ($modal -and -not $modal.IsDisposed) { $modal.Close(); $modal.Dispose() }
+            $lblStatus6.Text = "Falha ao abrir GPU-Z."
+            [System.Windows.Forms.MessageBox]::Show("N$([char]0x00E3)o foi poss$([char]0x00ED)vel iniciar o GPU-Z.`n`nDetalhe: $($_.Exception.Message)", "GPU-Z", "OK", "Warning")
+        }
+        finally {
+            $btnGpuZ6.Enabled = $true
+        }
+    })
+	
     # --- SUB-ABA 5: DISCOS (NVMe / SATA / FIRMWARE / SMART) ---
     $lblDiskLive6 = New-Object System.Windows.Forms.Label
     $lblDiskLive6.Text = "Tempo Real Disco: Uso -- %  |  Leitura: -- MB/s  |  Grava$([char]0x00E7)$([char]0x00E3)o: -- MB/s"
@@ -3456,10 +3740,14 @@ function Show-DriverBackupGUI {
             $modal.Size = New-Object System.Drawing.Size(400, 135)
             $modal.FormBorderStyle = "FixedDialog"
             $modal.ControlBox = $false
-            $modal.StartPosition = if ($ownerForm) { "CenterParent" } else { "CenterScreen" }
+            $modal.StartPosition = "Manual"; if ($ownerForm) { $modal.Location = New-Object System.Drawing.Point(($ownerForm.Location.X + [int](($ownerForm.Width - $modal.Width) / 2)), ($ownerForm.Location.Y + [int](($ownerForm.Height - $modal.Height) / 2))) } else { $modal.StartPosition = "CenterScreen" }
             $modal.BackColor = $bgCard
             $modal.TopMost = $true
-
+            $modal.Add_HandleCreated({
+                if ($isDark) {
+                    try { $val = 1; [Win32Helper]::DwmSetWindowAttribute($modal.Handle, [Win32Helper]::DWMWA_USE_IMMERSIVE_DARK_MODE, [ref]$val, 4) | Out-Null } catch {}
+                }
+            })
             $lblModal = New-Object System.Windows.Forms.Label
             $lblModal.Text = "Aguarde, preparando o CrystalDiskInfo..."
             $lblModal.Font = $fontSec
@@ -3671,8 +3959,8 @@ function Show-DriverBackupGUI {
     $lblLoading6.ForeColor = $accent
     $lblLoading6.BackColor = $bgCard
     $lblLoading6.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
-    $lblLoading6.Location = New-Object System.Drawing.Point(16, 180)
-    $lblLoading6.Size = New-Object System.Drawing.Size(840, 80)
+    $lblLoading6.Location = New-Object System.Drawing.Point(0, 40)
+    $lblLoading6.Size = New-Object System.Drawing.Size(872, 462)
     $lblLoading6.Visible = $false
     $tabPanel6.Controls.Add($lblLoading6)
     $lblLoading6.BringToFront()
@@ -3837,19 +4125,22 @@ function Show-DriverBackupGUI {
         if (-not $script:SensorEngine6) {
             $script:SensorEngine6 = Initialize-HardwareSensorEngine
         }
+		
         if ($script:SensorEngine6.Available) {
             $lblSensSrc6.Text = "Motor: $($script:SensorEngine6.Source)"
-            $lblStatus6.Text = "Hardware e sensores carregados."
-        }
-        else {
+            $lblStatus6.Text = "Lendo sensores. Aguarde..."
+            [System.Windows.Forms.Application]::DoEvents()
+        } else {
+			
             $lblSensSrc6.Text = "Motor: Indispon$([char]0x00ED)vel (offline/sem DLL)"
             $txtSensors6.Text = "Sensores avan$([char]0x00E7)ados indispon$([char]0x00ED)veis neste ambiente ($($script:SensorEngine6.Error)).`r`nO invent$([char]0x00E1)rio completo e o teste de estresse continuam funcionando."
             $lblStatus6.Text = "Hardware carregado (sensores via DLL indispon$([char]0x00ED)veis)."
         }
         $script:HwInitialized6 = $true
+        & $updateLiveView6 -Scope "All"
+        $lblStatus6.Text = if ($script:SensorEngine6.Available) { "Hardware e sensores carregados." } else { "Hardware carregado (sensores via DLL indispon$([char]0x00ED)veis)." }
         $lblLoading6.Visible = $false
         $btnRefreshHw6.Enabled = $true
-        & $updateLiveView6 -Scope "All"
         if ($chkLiveSensors6.Checked) { $sensorTimer6.Start() }
     }
 
@@ -3882,7 +4173,7 @@ function Show-DriverBackupGUI {
         $btnRefreshHw6.Enabled = $false
         $lblLoading6.Visible = $true
         $lblLoading6.BringToFront()
-        $lblStatus6.Text = "Carregando informa$([char]0x00E7)$([char]0x00F5)es de hardware em segundo plano..."
+        $lblStatus6.Text = "Carregando informa$([char]0x00E7)$([char]0x00F5)es de hardware"
 
         $rs = [runspacefactory]::CreateRunspace()
         $rs.Open()
