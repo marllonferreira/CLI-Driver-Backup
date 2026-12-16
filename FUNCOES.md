@@ -1,14 +1,14 @@
 # Manual Completo de Funções — CLI Master Win
 
-Este documento detalha todas as funcionalidades disponíveis nas **6 abas** do [driver-backup.ps1](driver-backup.ps1) (`v2.0.0`), servindo como guia de referência técnica para uso em bancada e criação de novos perfis modulares.
+Este documento detalha todas as funcionalidades disponíveis nas **6 abas** do [driver-backup.ps1](driver-backup.ps1) (`v2.0.1`), servindo como guia de referência técnica para uso em bancada e manutenção dos arquivos modulares em `scripts/` e `apps/`.
 
 ---
 
 ## Visão Geral da Interface e Arquitetura
 - **Janela Principal (`920 x 744`)**: Interface WinForms nativa com borda contínua adaptável ao tema, cabeçalho com detecção de Sistema Operacional/Build/Arquitetura/Fabricante/Modelo, badge de privilégio (`Administrador [OK]`) e seletor de tema (**Automático**, **Escuro** e **Claro**).
 - **Modos de Execução**:
-  - **Local**: Detecta `$PSCommandPath` e consome recursos locais (`scripts\`, `libs\`, `tools\`).
-  - **Remoto (`irm ... | iex`)**: Carrega DLLs em memória via NuGet (com limpeza automática de temporários) e busca perfis `.ps1` e ferramentas diretamente do repositório GitHub.
+  - **Local**: Detecta `$PSCommandPath` e consome recursos locais (`scripts\`, `apps\`, `libs\`, `tools\`).
+  - **Remoto (`irm ... | iex`)**: Carrega DLLs em memória via NuGet (com limpeza automática de temporários) e baixa perfis `.ps1`, listas de apps `.ps1` e ferramentas diretamente do repositório GitHub sem deixar arquivos residuais de script no disco.
 
 ---
 
@@ -28,13 +28,12 @@ Este documento detalha todas as funcionalidades disponíveis nas **6 abas** do [
 
 ---
 
-## 3. Aba **Otimização** (Perfis Modulares `.ps1` + Debloat de Apps + MAS)
+## 3. Aba **Otimização** (Perfis Modulares `scripts/` + Debloat Modular `apps/` + MAS)
 
 > [!NOTE]
 > Controles exclusivos de **Energia** (Equilibrado, Alto Desempenho, Desempenho Máximo, Hibernação, Inicialização Rápida), **Windows Update** (Padrão, Apenas Segurança, Desativar, Pausa 20 anos) e **Windows Defender** (Tempo Real, Limitar CPU, Varredura Rápida) ficam dedicados na **[5. Aba Sistema](#5-aba-sistema)**.
 
-### Arquitetura Modular de Perfis (`.ps1`)
-Em vez de uma lista fixa embutida no código principal, a aba Otimização lê dinamicamente os arquivos `.ps1` da pasta **`scripts/`**:
+### A. Perfis Modulares de Otimização (`scripts/*.ps1`)
 - **Modo Local**: Lê diretamente `scripts\*.ps1` na pasta da ferramenta.
 - **Modo Remoto**: Consulta a API do GitHub (`repos/marllonferreira/CLI-Master-Win/contents/scripts`) e baixa os perfis `.ps1` disponíveis.
 - **Metadados no Cabeçalho**: As primeiras 15 linhas de cada `.ps1` são analisadas para extrair `# Titulo:` e `# Desc:` (ou `# Descrição:`). Caso omitidos, usa o nome do arquivo como fallback.
@@ -44,24 +43,33 @@ Em vez de uma lista fixa embutida no código principal, a aba Otimização lê d
 # Desc: Descrição amigável exibida no painel de detalhes da interface.
 ```
 
-### Controles da Interface (Aba 3)
+### B. Debloat Modular de Aplicativos (`apps/microsoft-apps.ps1` e `apps/terceiros-apps.ps1`)
+Em vez de listas fixas embutidas no código principal, os aplicativos são carregados dinamicamente de dois arquivos externos na pasta **`apps/`**:
+- **`apps/microsoft-apps.ps1`**: Lista de aplicativos nativos da Microsoft.
+- **`apps/terceiros-apps.ps1`**: Lista de aplicativos de terceiros e bloatwares OEM.
+- **Compatibilidade Direta com WinScript**: Basta exportar o código bruto do WinScript e colar integralmente dentro do respectivo arquivo `.ps1`. O motor (`Parse-DebloatAppScript`) extrai automaticamente os padrões de pacotes de arrays `$debloatIds = @(...)` ou `$packages = @(...)`, ignora funções auxiliares duplicadas e ignora prompts de reinicialização no final do arquivo.
+- **Nomes Amigáveis Automáticos**: A função `ConvertTo-FriendlyAppName` limpa asteriscos e prefixos técnicos (como `Microsoft.`, `MicrosoftCorporationII.`, `Windows`) e separa palavras em CamelCase, exibindo o nome legível acompanhado do ID original entre colchetes no modal **Escolher Apps...** (ex.: `Windows Maps` -> `Maps [Microsoft.WindowsMaps]`).
+
+### C. Controles da Interface & Ordem de Execução (Aba 3)
 1. **Barra Superior**:
    - **Buscar**: Filtra perfis em tempo real por título, nome do arquivo `.ps1` ou descrição.
-   - **Limpar Seleção**: Desmarca o perfil selecionado e limpa a busca (útil quando você deseja rodar apenas o Debloat de Apps ou o MAS).
-   - **Atualizar Lista**: Recarrega os perfis da pasta local ou do GitHub sem reiniciar o programa.
+   - **Limpar Seleção**: Desmarca o perfil selecionado e limpa a busca (ideal para rodar apenas o Debloat de Apps ou o MAS).
+   - **Atualizar Lista**: Recarrega os perfis da pasta `scripts/` (local ou GitHub) sem reiniciar o programa.
    - **Indicador de Origem**: Exibe `Local (scripts)` ou `Remoto (GitHub)` com a contagem de perfis encontrados.
 2. **Lista Paginada & Painel de Detalhes**:
    - Exibe **6 perfis por página** com navegação `< Anterior` / `Próxima >`.
    - Ao clicar em um perfil, exibe o título completo, nome do arquivo, descrição e habilita o botão **Ver Código do Script...** (abre uma janela modal redimensionável com o código-fonte completo e botão **Copiar Código**).
-3. **Opções Inferiores & Ordem de Execução**:
-   - **Remover Apps Nativos Microsoft (47 pacotes)**: Checkbox + botão `Escolher Apps...` para seleção individual.
-   - **Remover Apps de Terceiros / OEM (27 pacotes)**: Checkbox + botão `Escolher Apps...` para seleção individual.
-   - **Executar MAS (Ativação Win/Office)**: Executa `irm https://get.activated.win | iex` **sempre após** o perfil `.ps1` e a remoção de apps.
-   - **Reiniciar Windows Explorer ao finalizar**: Desmarcado por padrão; quando marcado, reinicia o `explorer.exe` como etapa final.
-   - **Executar no PowerShell**: Gera `%TEMP%\CLI-Master-Win-Otimizacao.ps1` injetando automaticamente as funções auxiliares do WinScript e abre uma nova janela dedicada (`powershell.exe -NoProfile -ExecutionPolicy Bypass -NoExit`) para acompanhar o log completo.
+3. **Opções Inferiores & Ordem Garantida de Execução**:
+   Ao clicar em **Executar no PowerShell**, o script temporário `%TEMP%\CLI-Master-Win-Otimizacao.ps1` é montado e executado na seguinte ordem exata:
+   1. **Perfil selecionado** (`scripts\*.ps1`), caso algum esteja selecionado.
+   2. **Apps Nativos Microsoft** (`apps\microsoft-apps.ps1`), aplicando somente os pacotes marcados no modal `Escolher Apps...`.
+   3. **Apps de Terceiros / OEM** (`apps\terceiros-apps.ps1`), aplicando somente os pacotes marcados no modal `Escolher Apps...`.
+   4. **Executar MAS (Ativação Win/Office)**: Executa `irm https://get.activated.win | iex`, se marcado.
+   5. **Reiniciar Windows Explorer ao finalizar**: Desmarcado por padrão; quando marcado, reinicia o `explorer.exe` **sempre como última etapa**.
+   6. **Revisão e Fechamento Automático**: A janela dedicada do PowerShell (`powershell.exe -NoProfile -ExecutionPolicy Bypass -File ...`) pausa ao final (`Pause`) para revisão do log e fecha automaticamente ao pressionar `Enter`.
 
-### Funções Auxiliares Embutidas (Disponíveis para os Perfis `.ps1`)
-Todo script `.ps1` executado pela aba Otimização já tem acesso nativo às seguintes funções:
+### D. Funções Auxiliares Embutidas (Disponíveis para `scripts/` e `apps/`)
+Todo script executado pela aba Otimização já dispõe nativamente das seguintes funções auxiliares:
 - `Remove-Packages -Packages <string[]> [-IncludeProvisioned]`: Remove pacotes AppX de todos os usuários e provisionados.
 - `Set-AdapterDns -Name <string> -Primary <string> -Secondary <string>`: Configura DNS IPv4 nos adaptadores físicos ativos.
 - `Set-PowerPlan -Name <string> -Guid <string>`: Duplica (se necessário) e ativa um plano de energia pelo GUID.
@@ -69,15 +77,10 @@ Todo script `.ps1` executado pela aba Otimização já tem acesso nativo às seg
 - `Set-ServiceStartup -Name <string[]> -Type <Automatic|Manual|Disabled> [-Stop]`: Altera o tipo de inicialização e opcionalmente para serviços.
 - `Set-TaskState -Name <string[]> -Action <Enable|Disable|Remove>`: Gerencia tarefas agendadas no Agendador de Tarefas.
 
-### Debloat de Aplicativos (Seleção Individual)
-- **Apps Nativos Microsoft (47)**: 3D Builder (Modelagem 3D) (`Microsoft.3DBuilder`), Visualizador 3D (`Microsoft.Microsoft3DViewer`), App Connector (Legado) (`Microsoft.AppConnector`), Bing Receitas / Food & Drink (`Microsoft.BingFoodAndDrink`), Bing Saúde e Bem-Estar (`Microsoft.BingHealthAndFitness`), Bing Search (Integração de Busca) (`BingSearch`), Bing Tradutor (`Microsoft.BingTranslator`), Bing Viagens (`Microsoft.BingTravel`), Clipchamp (Editor de Vídeo) (`Clipchamp.Clipchamp`), Relógio e Alarmes (`Microsoft.WindowsAlarms`), Hub de Feedback (`Microsoft.WindowsFeedbackHub`), Obter Ajuda (Get Help) (`Microsoft.GetHelp`), Dicas / Primeiros Passos (`Microsoft.Getstarted`), Reprodutor Multimídia / Groove Música (`Microsoft.ZuneMusic`), GroupMe (Mensageiro) (`Microsoft.GroupMe10`), Email e Calendário (Clássico) (`microsoft.windowscommunicationsapps`), Microsoft 365 / Office Hub (`Microsoft.MicrosoftOfficeHub`), Microsoft Family Safety (`MicrosoftCorporationII.MicrosoftFamily`), Microsoft Lens (Scanner) (`Microsoft.Office.Lens`), Gravador de Som (`Microsoft.WindowsSoundRecorder`), Microsoft Notícias (`Microsoft.News`), Pessoas / Contatos (`Microsoft.People`), Paciência (Solitaire Collection) (`Microsoft.MicrosoftSolitaireCollection`), Microsoft Teams (Pessoal) (`MSTeams`), Microsoft To Do (Tarefas) (`Microsoft.Todos`), Carteira Microsoft (`Microsoft.Wallet`), Microsoft Whiteboard (`Microsoft.Whiteboard`), Minecraft (Versão UWP) (`Microsoft.MinecraftUWP`), Portal de Realidade Mista (VR) (`Microsoft.MixedReality.Portal`), Bing Finanças / Dinheiro (`Microsoft.BingFinance`), Bing Notícias (`Microsoft.BingNews`), Bing Esportes (`Microsoft.BingSports`), Clima (MSN Tempo) (`Microsoft.BingWeather`), OneNote para Windows 10 (`Microsoft.Office.OneNote`), Novo Outlook para Windows (`Microsoft.OutlookForWindows`), Planos de Celular (OneConnect) (`Microsoft.OneConnect`), Paint 3D / Paint UWP (`Microsoft.MSPaint`), Telefone (CommsPhone) (`Microsoft.CommsPhone`), Vincular ao Celular (Phone Link) (`Microsoft.YourPhone`), Print 3D (`Microsoft.Print3D`), Assistência Rápida (Suporte Remoto) (`QuickAssist`), Skype (`Microsoft.SkypeApp`), Notas Autoadesivas (Sticky Notes) (`Microsoft.MicrosoftStickyNotes`), Microsoft Sway (`Microsoft.Office.Sway`), Programa de Melhoria de Experiência (`UserExperienceImprovementProgram`), Mapas do Windows (`Microsoft.WindowsMaps`), Complemento Microsoft Phone (`Microsoft.WindowsPhone`).
-
-- **Apps de Terceiros / OEM (27)**: ACG Media Player (Reprodutor) (`ACGMediaPlayer`), Actipro Software (Bloat OEM) (`ActiproSoftwareLLC`), Adobe Photoshop Express (`AdobePhotoshopExpress`), Bubble Witch 3 Saga (Jogo) (`BubbleWitch3Saga`), Candy Crush Saga / Soda (Jogo) (`CandyCrush`), Dropbox (Promo OEM) (`DropboxOEM`), Duolingo (Idiomas) (`Duolingo-LearnLanguagesforFree`), Eclipse Manager (Bloat OEM) (`EclipseManager`), Facebook App (`Facebook`), Flipboard (Notícias) (`Flipboard`), Hidden City (Jogo) (`HiddenCity`), Hulu (Streaming) (`Hulu`), iHeartRadio (Rádio) (`ClearChannelRadioDigital.iHeartRadio`), LinkedIn para Windows (`LinkedInForWindows`), McAfee Security / Promo OEM (`McAfee`), Netflix App (`Netflix`), OneCalendar (`OneCalendar`), Pandora Music (`PandoraMediaInc`), Random Salad Games (Jogos) (`RandomSaladGamesLLC`), Royal Revolt 2 (Jogo) (`Royal Revolt`), Shazam (`ShazamEntertainmentLtd.Shazam`), Speed Test (Teste de Velocidade) (`Speed Test`), Spotify (App da Store) (`SpotifyAB.SpotifyMusic`), Sway (Terceiros/Store) (`Sway`), X / Twitter App (`Twitter`), Viber (Mensageiro) (`Viber`), Wunderlist (Tarefas) (`Wunderlist`).
-
 ---
 
 ## 4. Aba **Interface** (10 ajustes reversíveis)
-Todos os itens abaixo leem o estado atual do Registro e permitem alternar entre **Ativo** e **Padrão** com 1 clique (além dos botões globais **Reiniciar Explorer** e **Atualizar Status**):
+Todos os itens leem o estado atual do Registro e permitem alternar entre **Ativo** e **Padrão** com 1 clique (além dos botões globais **Reiniciar Explorer** e **Atualizar Status**):
 
 | ID | Recurso | O que faz | Estados |
 | :--- | :--- | :--- | :--- |
@@ -97,10 +100,10 @@ Todos os itens abaixo leem o estado atual do Registro e permitem alternar entre 
 ## 5. Aba **Sistema**
 Painel de controle direto (lê o estado atual do Windows e aplica/reverte imediatamente):
 
-1. **Plano de Energia**: alterna entre *Equilibrado (Balanced)*, *Alto Desempenho* e *Desempenho Máximo (Ultimate)* via `powercfg` (duplicando o esquema automaticamente caso esteja oculto).
-2. **Política do Windows Update**: alterna entre *Padrão do Windows*, *Apenas Segurança* (adia atualizações de recursos por 365 dias e qualidade por 4 dias) e *Desativar Updates* (`NoAutoUpdate = 1` + serviço `wuauserv` desativado), além de atalhos para *Verificar Atualizações* (`ms-settings:windowsupdate-action`) e *Liberar Pausa de 20 Anos* (`7300` dias).
-3. **Windows Defender**: exibe status de Proteção em Tempo Real, Tamper Protection e limite de CPU; permite alternar *Tempo Real* (quando Tamper Protection não bloquear), *Limitar CPU (25% / 50%)*, iniciar *Varredura Rápida* em nova janela do PowerShell e abrir a *Segurança do Windows*.
-4. **Hibernação, Fast Startup e Restauração**: alterna Hibernação (`powercfg -h on/off`), Inicialização Rápida (`HiberbootEnabled`) e cria Ponto de Restauração manual com 1 clique.
+1. **Plano de Energia**: Alterna entre *Equilibrado (Balanced)*, *Alto Desempenho* e *Desempenho Máximo (Ultimate)* via `powercfg` (duplicando o esquema automaticamente caso esteja oculto).
+2. **Política do Windows Update**: Alterna entre *Padrão do Windows*, *Apenas Segurança* (adia atualizações de recursos por 365 dias e qualidade por 4 dias) e *Desativar Updates* (`NoAutoUpdate = 1` + serviço `wuauserv` desativado), além de atalhos para *Verificar Atualizações* (`ms-settings:windowsupdate-action`) e *Liberar Pausa de 20 Anos* (`7300` dias).
+3. **Windows Defender**: Exibe status de Proteção em Tempo Real, Tamper Protection e limite de CPU; permite alternar *Tempo Real* (quando Tamper Protection estiver inativo), *Limitar CPU (25% / 50%)*, iniciar *Varredura Rápida* em nova janela do PowerShell e abrir a *Segurança do Windows*.
+4. **Hibernação, Fast Startup e Restauração**: Alterna Hibernação (`powercfg -h on/off`), Inicialização Rápida (`HiberbootEnabled`) e cria Ponto de Restauração manual com 1 clique.
 
 ---
 

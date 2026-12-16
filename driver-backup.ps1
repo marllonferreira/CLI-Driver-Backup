@@ -14,11 +14,11 @@
 # ==============================================================================
 # CONFIGURAÇÕES GLOBAIS E ASSEMBLIES
 # ==============================================================================
-$script:ToolName         = "CLI Master Win"
-$script:ToolVersion      = "2.0.0"
+$script:ToolName = "CLI Master Win"
+$script:ToolVersion = "2.0.1"
 $script:ThemeChoiceIndex = 0
-$script:InitialTabIndex  = 1
-$script:RestartGui       = $false
+$script:InitialTabIndex = 1
+$script:RestartGui = $false
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -47,7 +47,8 @@ public class Win32Helper {
 }
 "@
     }
-} catch {}
+}
+catch {}
 
 # ==============================================================================
 # FUNÇÕES DE AMBIENTE, TEMA E PRIVILÉGIOS
@@ -61,7 +62,7 @@ function Get-ExecutionMode {
 }
 
 function Test-IsAdministrator {
-    $identity  = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = [Security.Principal.WindowsPrincipal]$identity
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
@@ -70,7 +71,8 @@ function Test-WindowsDarkMode {
     try {
         $reg = Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "AppsUseLightTheme" -ErrorAction Stop
         return ($reg.AppsUseLightTheme -eq 0)
-    } catch {
+    }
+    catch {
         return $true
     }
 }
@@ -89,7 +91,8 @@ function Request-AdminElevation {
                 $argList = "-NoProfile -ExecutionPolicy Bypass -STA -File `"$PSCommandPath`""
                 Start-Process -FilePath "powershell.exe" -ArgumentList $argList -Verb RunAs
                 exit 0
-            } catch {
+            }
+            catch {
                 [System.Windows.Forms.MessageBox]::Show(
                     "N$([char]0x00E3)o foi poss$([char]0x00ED)vel elevar automaticamente: $($_.Exception.Message)",
                     "Erro de Eleva$([char]0x00E7)$([char]0x00E3)o",
@@ -98,7 +101,8 @@ function Request-AdminElevation {
                 ) | Out-Null
             }
         }
-    } else {
+    }
+    else {
         [System.Windows.Forms.MessageBox]::Show(
             "Voc$([char]0x00EA) est$([char]0x00E1) executando em modo Remoto (Git / Shell) sem privil$([char]0x00E9)gios de Administrador.`n`nFeche este terminal, abra o PowerShell como Administrador e execute o comando novamente.",
             "$($script:ToolName) - Administrador Necess$([char]0x00E1)rio",
@@ -109,17 +113,17 @@ function Request-AdminElevation {
 }
 
 function Get-SystemMetadata {
-    $osInfo   = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction SilentlyContinue
-    $csInfo   = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue
+    $osInfo = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction SilentlyContinue
+    $csInfo = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue
     $biosInfo = Get-CimInstance -ClassName Win32_BIOS -ErrorAction SilentlyContinue
 
-    $osCaption    = if ($osInfo) { $osInfo.Caption.Trim() } else { [System.Environment]::OSVersion.VersionString }
-    $osBuild      = if ($osInfo) { $osInfo.BuildNumber } else { [System.Environment]::OSVersion.Version.Build }
-    $arch         = if ($osInfo) { $osInfo.OSArchitecture } else { $env:PROCESSOR_ARCHITECTURE }
-    $hostname     = $env:COMPUTERNAME
+    $osCaption = if ($osInfo) { $osInfo.Caption.Trim() } else { [System.Environment]::OSVersion.VersionString }
+    $osBuild = if ($osInfo) { $osInfo.BuildNumber } else { [System.Environment]::OSVersion.Version.Build }
+    $arch = if ($osInfo) { $osInfo.OSArchitecture } else { $env:PROCESSOR_ARCHITECTURE }
+    $hostname = $env:COMPUTERNAME
     $manufacturer = if ($csInfo -and $csInfo.Manufacturer) { $csInfo.Manufacturer.Trim() } else { "Desconhecido" }
-    $model        = if ($csInfo -and $csInfo.Model) { $csInfo.Model.Trim() } else { "Generico" }
-    $serial       = if ($biosInfo -and $biosInfo.SerialNumber) { $biosInfo.SerialNumber.Trim() } else { "N/D" }
+    $model = if ($csInfo -and $csInfo.Model) { $csInfo.Model.Trim() } else { "Generico" }
+    $serial = if ($biosInfo -and $biosInfo.SerialNumber) { $biosInfo.SerialNumber.Trim() } else { "N/D" }
 
     return [PSCustomObject]@{
         OSCaption    = $osCaption
@@ -149,7 +153,7 @@ function ConvertTo-SafeFileName {
 function Get-AvailableDrives {
     $sysDrive = $env:SystemDrive.TrimEnd('\')
     $disks = Get-CimInstance -ClassName Win32_LogicalDisk -ErrorAction SilentlyContinue |
-             Where-Object { $_.DriveType -in @(2, 3) }
+    Where-Object { $_.DriveType -in @(2, 3) }
 
     $list = @()
     foreach ($d in $disks) {
@@ -176,11 +180,11 @@ function Resolve-DriverCategory {
     $catAudio = "$([char]0x00C1)udio"
 
     switch -Regex ($ClassName) {
-        '^Display$'                    { return $catVideo }
-        '^Net'                         { return "Rede" }
-        '^(MEDIA|AudioEndpoint)$'      { return $catAudio }
-        '^Bluetooth$'                  { return "Bluetooth" }
-        default                        { return "Outros" }
+        '^Display$' { return $catVideo }
+        '^Net' { return "Rede" }
+        '^(MEDIA|AudioEndpoint)$' { return $catAudio }
+        '^Bluetooth$' { return "Bluetooth" }
+        default { return "Outros" }
     }
 }
 
@@ -193,11 +197,11 @@ function Get-ThirdPartyDrivers {
     try {
         $drivers = Get-WindowsDriver -Online -ErrorAction Stop
         foreach ($drv in $drivers) {
-            $cat     = Resolve-DriverCategory -ClassName $drv.ClassName
+            $cat = Resolve-DriverCategory -ClassName $drv.ClassName
             $infName = [System.IO.Path]::GetFileName($drv.OriginalFileName)
             $infBase = [System.IO.Path]::GetFileNameWithoutExtension($drv.OriginalFileName)
-            $ver     = if ($drv.Version) { $drv.Version.ToString() } else { "N/D" }
-            $prov    = if ($drv.ProviderName) { $drv.ProviderName.Trim() } else { "Desconhecido" }
+            $ver = if ($drv.Version) { $drv.Version.ToString() } else { "N/D" }
+            $prov = if ($drv.ProviderName) { $drv.ProviderName.Trim() } else { "Desconhecido" }
 
             $results += [PSCustomObject]@{
                 Category     = $cat
@@ -211,7 +215,8 @@ function Get-ThirdPartyDrivers {
                 DisplayLabel = "[$cat] $prov - $infName (v$ver)"
             }
         }
-    } catch {}
+    }
+    catch {}
     return ($results | Sort-Object Category, Provider, InfName)
 }
 
@@ -242,14 +247,16 @@ function Get-BackupDriversFromFolder {
 
         if ($validSubs.Count -eq 1) {
             $resolvedFolder = $validSubs[0]
-        } elseif ($validSubs.Count -gt 1) {
+        }
+        elseif ($validSubs.Count -gt 1) {
             return [PSCustomObject]@{
                 Valid          = $false
                 ResolvedFolder = $FolderPath
                 Reason         = "Foram encontrados $($validSubs.Count) backups nesta pasta.`nSelecione diretamente a subpasta espec$([char]0x00ED)fica do computador desejado."
                 Drivers        = @()
             }
-        } else {
+        }
+        else {
             return [PSCustomObject]@{
                 Valid          = $false
                 ResolvedFolder = $FolderPath
@@ -263,9 +270,9 @@ function Get-BackupDriversFromFolder {
     $drivers = @()
     foreach ($f in $infFiles) {
         $rawHead = (Get-Content -LiteralPath $f.FullName -TotalCount 40 -ErrorAction SilentlyContinue) -join "`n"
-        $cls  = if ($rawHead -match '(?im)^\s*Class\s*=\s*([^\r\n;]+)') { $matches[1].Trim() } else { "Outros" }
+        $cls = if ($rawHead -match '(?im)^\s*Class\s*=\s*([^\r\n;]+)') { $matches[1].Trim() } else { "Outros" }
         $prov = if ($rawHead -match '(?im)^\s*Provider\s*=\s*([^\r\n;]+)') { $matches[1].Trim().Trim('"').Trim('%') } else { $f.Directory.Name }
-        $cat  = Resolve-DriverCategory -ClassName $cls
+        $cat = Resolve-DriverCategory -ClassName $cls
 
         $drivers += [PSCustomObject]@{
             Category     = $cat
@@ -302,13 +309,13 @@ function New-StyledComboBox {
     )
 
     $container = New-Object System.Windows.Forms.Panel
-    $container.Location  = New-Object System.Drawing.Point($X, $Y)
-    $container.Size      = New-Object System.Drawing.Size($Width, $Height)
+    $container.Location = New-Object System.Drawing.Point($X, $Y)
+    $container.Size = New-Object System.Drawing.Size($Width, $Height)
     $container.BackColor = $BorderColor
 
     $btn = New-Object System.Windows.Forms.Button
-    $btn.Location  = New-Object System.Drawing.Point(1, 1)
-    $btn.Size      = New-Object System.Drawing.Size(($Width - 2), ($Height - 2))
+    $btn.Location = New-Object System.Drawing.Point(1, 1)
+    $btn.Size = New-Object System.Drawing.Size(($Width - 2), ($Height - 2))
     $btn.BackColor = $BgInput
     $btn.ForeColor = $FgText
     $btn.FlatStyle = "Flat"
@@ -316,16 +323,16 @@ function New-StyledComboBox {
     $btn.FlatAppearance.MouseOverBackColor = $BgInput
     $btn.FlatAppearance.MouseDownBackColor = $BgInput
     $btn.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
-    $btn.Padding   = New-Object System.Windows.Forms.Padding(4, 0, 22, 0)
+    $btn.Padding = New-Object System.Windows.Forms.Padding(4, 0, 22, 0)
     $container.Controls.Add($btn)
 
     $lblArrow = New-Object System.Windows.Forms.Label
-    $lblArrow.Text      = [char]0x25BC
+    $lblArrow.Text = [char]0x25BC
     $lblArrow.ForeColor = $FgText
     $lblArrow.BackColor = $BgInput
     $lblArrow.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
-    $lblArrow.Location  = New-Object System.Drawing.Point(($Width - 22), 1)
-    $lblArrow.Size      = New-Object System.Drawing.Size(20, ($Height - 2))
+    $lblArrow.Location = New-Object System.Drawing.Point(($Width - 22), 1)
+    $lblArrow.Size = New-Object System.Drawing.Size(20, ($Height - 2))
     $container.Controls.Add($lblArrow)
     $lblArrow.BringToFront()
 
@@ -405,8 +412,8 @@ public class StyledMenuRenderer : ToolStripProfessionalRenderer {
         param([int]$Idx)
         if ($Idx -ge 0 -and $Idx -lt $this.Items.Count) {
             $this.SelectedIndex = $Idx
-            $this.SelectedItem  = $this.Items[$Idx]
-            $this.Button.Text   = $this.Items[$Idx].ToString()
+            $this.SelectedItem = $this.Items[$Idx]
+            $this.Button.Text = $this.Items[$Idx].ToString()
         }
     }
     $state | Add-Member -MemberType ScriptMethod -Name "SelectAndNotify" -Value {
@@ -424,14 +431,14 @@ public class StyledMenuRenderer : ToolStripProfessionalRenderer {
         $state.Menu.MinimumSize = New-Object System.Drawing.Size($Width, 0)
         for ($idx = 0; $idx -lt $state.Items.Count; $idx++) {
             $mi = New-Object System.Windows.Forms.ToolStripMenuItem
-            $mi.Text      = $state.Items[$idx].ToString()
+            $mi.Text = $state.Items[$idx].ToString()
             $mi.BackColor = if ($idx -eq $state.SelectedIndex) { $Accent } else { $BgInput }
             $mi.ForeColor = if ($idx -eq $state.SelectedIndex) { [System.Drawing.Color]::White } else { $FgText }
-            $mi.Tag       = [PSCustomObject]@{ State = $state; Idx = $idx }
+            $mi.Tag = [PSCustomObject]@{ State = $state; Idx = $idx }
             $mi.Add_Click({
-                param($s, $e)
-                $s.Tag.State.SelectAndNotify([int]$s.Tag.Idx)
-            })
+                    param($s, $e)
+                    $s.Tag.State.SelectAndNotify([int]$s.Tag.Idx)
+                })
             $state.Menu.Items.Add($mi) | Out-Null
         }
         $pt = $state.Control.PointToScreen((New-Object System.Drawing.Point(0, $state.Control.Height)))
@@ -463,7 +470,8 @@ function ConvertTo-FriendlyAppName {
         $parts = $clean -split '\.'
         if ($parts.Count -eq 2 -and $parts[0] -ieq $parts[1]) {
             $clean = $parts[1]
-        } elseif ($parts[-1].Length -ge 3) {
+        }
+        elseif ($parts[-1].Length -ge 3) {
             $clean = $parts[-1]
         }
     }
@@ -478,6 +486,7 @@ function ConvertTo-FriendlyAppName {
     if ([string]::IsNullOrWhiteSpace($clean)) { return $raw }
     return $clean
 }
+
 function Parse-DebloatAppScript {
     param(
         [string]$Content,
@@ -485,34 +494,32 @@ function Parse-DebloatAppScript {
     )
     $items = @()
     $seen = @{}
-    $matches = [regex]::Matches($Content, '(["''])([^"'']+?)\1')
-    foreach ($m in $matches) {
-        $val = $m.Groups[2].Value.Trim()
-        if ([string]::IsNullOrWhiteSpace($val)) { continue }
-        if ($val -match '^(?i)(SilentlyContinue|Continue|Stop|Cyan|Yellow|Green|Red|Magenta|White|Gray|Black)$') { continue }
-        if ($val -match '[\\/:=;\s]' -and $val -notmatch '\*') { continue }
-        if ($val -notmatch '\*' -and $val -notmatch '\.' -and $val -notmatch '^(?i)(BingSearch|MSTeams|QuickAssist|UserExperienceImprovementProgram|CandyCrush|Facebook|Flipboard|HiddenCity|Hulu|McAfee|Netflix|OneCalendar|Sway|Twitter|Viber|Wunderlist)$') { continue }
+    if (-not [string]::IsNullOrWhiteSpace($Content)) {
+        $arrayMatch = [regex]::Match($Content, '(?is)\$(?:debloatIds|packages)\s*=\s*@\(([\s\S]*?)\)')
+        $scanText = if ($arrayMatch.Success) { $arrayMatch.Groups[1].Value } else { $Content }
 
-        $key = $val.ToLower()
-        if (-not $seen.ContainsKey($key)) {
-            $seen[$key] = $true
-            $items += [PSCustomObject]@{
-                Pattern = $val
-                Label   = (ConvertTo-FriendlyAppName -Pattern $val)
+        $matches = [regex]::Matches($scanText, '["'']([^"'']+?)["'']')
+        foreach ($m in $matches) {
+            $val = $m.Groups[1].Value.Trim()
+            if ([string]::IsNullOrWhiteSpace($val)) { continue }
+            if (-not $arrayMatch.Success -and $val -notmatch '\*') { continue }
+
+            $key = $val.ToLower()
+            if (-not $seen.ContainsKey($key)) {
+                $seen[$key] = $true
+                $items += [PSCustomObject]@{
+                    Pattern = $val
+                    Label   = (ConvertTo-FriendlyAppName -Pattern $val)
+                }
             }
         }
     }
 
     $execBody = $DefaultCommand
-    if (-not [string]::IsNullOrWhiteSpace($Content)) {
+    if (-not [string]::IsNullOrWhiteSpace($Content) -and $Content -match 'TESTE DE SIMULACAO') {
         $stripped = [regex]::Replace($Content, '(?is)\$packages\s*=\s*@\([\s\S]*?\)', '')
-        $lines = @($stripped -split "`r?`n" | Where-Object {
-            $t = $_.Trim()
-            $t -ne "" -and -not $t.StartsWith("#")
-        })
-        if ($lines.Count -gt 0) {
-            $execBody = ($lines -join "`r`n")
-        }
+        $lines = @($stripped -split "`r?`n" | Where-Object { $t = $_.Trim(); $t -ne "" -and -not $t.StartsWith("#") })
+        if ($lines.Count -gt 0) { $execBody = ($lines -join "`r`n") }
     }
 
     return [PSCustomObject]@{
@@ -520,6 +527,7 @@ function Parse-DebloatAppScript {
         CommandBody = $execBody
     }
 }
+
 function Get-DebloatAppLists {
     $msContent = $null
     $tpContent = $null
@@ -528,8 +536,8 @@ function Get-DebloatAppLists {
     if ((Get-ExecutionMode) -eq "Local") {
         $baseDir = if ($PSScriptRoot) { $PSScriptRoot } elseif ($PSCommandPath) { Split-Path -Parent $PSCommandPath } else { (Get-Location).Path }
         $appsDir = Join-Path $baseDir "apps"
-        $msFile  = Join-Path $appsDir "microsoft-apps.ps1"
-        $tpFile  = Join-Path $appsDir "terceiros-apps.ps1"
+        $msFile = Join-Path $appsDir "microsoft-apps.ps1"
+        $tpFile = Join-Path $appsDir "terceiros-apps.ps1"
 
         if (Test-Path -LiteralPath $msFile -PathType Leaf) {
             try { $msContent = [System.IO.File]::ReadAllText($msFile, [System.Text.Encoding]::UTF8) } catch {}
@@ -537,19 +545,22 @@ function Get-DebloatAppLists {
         if (Test-Path -LiteralPath $tpFile -PathType Leaf) {
             try { $tpContent = [System.IO.File]::ReadAllText($tpFile, [System.Text.Encoding]::UTF8) } catch {}
         }
-    } else {
+    }
+    else {
         $sourceLabel = "Remoto (GitHub)"
         $baseRaw = ("https://" + "raw." + "githubusercontent.com" + "/marllonferreira/CLI-Master-Win/main/apps")
         try {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
             $respMs = Invoke-WebRequest -Uri "$baseRaw/microsoft-apps.ps1" -Headers @{ "User-Agent" = "CLI-Master-Win" } -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop
             $msContent = [System.Text.Encoding]::UTF8.GetString($respMs.RawContentStream.ToArray())
-        } catch {}
+        }
+        catch {}
         try {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
             $respTp = Invoke-WebRequest -Uri "$baseRaw/terceiros-apps.ps1" -Headers @{ "User-Agent" = "CLI-Master-Win" } -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop
             $tpContent = [System.Text.Encoding]::UTF8.GetString($respTp.RawContentStream.ToArray())
-        } catch {}
+        }
+        catch {}
     }
 
     $msParsed = Parse-DebloatAppScript -Content $msContent
@@ -809,9 +820,9 @@ function Get-OptimizationProfiles {
                 $content = [System.IO.File]::ReadAllText($file.FullName, [System.Text.Encoding]::UTF8)
                 $head = @($content -split "`r?`n" | Select-Object -First 15)
                 $titleLine = $head | Where-Object { $_ -match '^\s*#\s*T[ií]tulo\s*:' } | Select-Object -First 1
-                $descLine  = $head | Where-Object { $_ -match '^\s*#\s*Desc(?:ri[cç][aã]o)?\s*:' } | Select-Object -First 1
+                $descLine = $head | Where-Object { $_ -match '^\s*#\s*Desc(?:ri[cç][aã]o)?\s*:' } | Select-Object -First 1
                 $title = if ($titleLine) { ($titleLine -replace '^\s*#\s*T[ií]tulo\s*:\s*', '').Trim() } else { [System.IO.Path]::GetFileNameWithoutExtension($file.Name) }
-                $desc  = if ($descLine) { ($descLine -replace '^\s*#\s*Desc(?:ri[cç][aã]o)?\s*:\s*', '').Trim() } else { "Nenhuma descri$([char]0x00E7)$([char]0x00E3)o fornecida pelo script." }
+                $desc = if ($descLine) { ($descLine -replace '^\s*#\s*Desc(?:ri[cç][aã]o)?\s*:\s*', '').Trim() } else { "Nenhuma descri$([char]0x00E7)$([char]0x00E3)o fornecida pelo script." }
 
                 $profiles += [PSCustomObject]@{
                     Name        = $file.Name
@@ -822,11 +833,13 @@ function Get-OptimizationProfiles {
                     DownloadUrl = $null
                     Source      = "Local (scripts)"
                 }
-            } catch {
+            }
+            catch {
                 Write-Warning "Falha ao ler '$($file.Name)': $($_.Exception.Message)"
             }
         }
-    } else {
+    }
+    else {
         $apiUrl = ("https://" + "api." + "github.com" + "/repos/marllonferreira/CLI-Master-Win/contents/scripts")
         try {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -839,9 +852,9 @@ function Get-OptimizationProfiles {
                     $content = [System.Text.Encoding]::UTF8.GetString($resp.RawContentStream.ToArray())
                     $head = @($content -split "`r?`n" | Select-Object -First 15)
                     $titleLine = $head | Where-Object { $_ -match '^\s*#\s*T[ií]tulo\s*:' } | Select-Object -First 1
-                    $descLine  = $head | Where-Object { $_ -match '^\s*#\s*Desc(?:ri[cç][aã]o)?\s*:' } | Select-Object -First 1
+                    $descLine = $head | Where-Object { $_ -match '^\s*#\s*Desc(?:ri[cç][aã]o)?\s*:' } | Select-Object -First 1
                     $title = if ($titleLine) { ($titleLine -replace '^\s*#\s*T[ií]tulo\s*:\s*', '').Trim() } else { [System.IO.Path]::GetFileNameWithoutExtension($rf.name) }
-                    $desc  = if ($descLine) { ($descLine -replace '^\s*#\s*Desc(?:ri[cç][aã]o)?\s*:\s*', '').Trim() } else { "Nenhuma descri$([char]0x00E7)$([char]0x00E3)o fornecida pelo script." }
+                    $desc = if ($descLine) { ($descLine -replace '^\s*#\s*Desc(?:ri[cç][aã]o)?\s*:\s*', '').Trim() } else { "Nenhuma descri$([char]0x00E7)$([char]0x00E3)o fornecida pelo script." }
 
                     $profiles += [PSCustomObject]@{
                         Name        = $rf.name
@@ -852,11 +865,13 @@ function Get-OptimizationProfiles {
                         DownloadUrl = $rf.download_url
                         Source      = "Remoto (GitHub)"
                     }
-                } catch {
+                }
+                catch {
                     Write-Warning "Falha ao baixar '$($rf.name)': $($_.Exception.Message)"
                 }
             }
-        } catch {
+        }
+        catch {
             $script:OptimizationProfileLoadError = "Falha ao consultar perfis no GitHub: $($_.Exception.Message)"
         }
     }
@@ -958,13 +973,14 @@ function Show-DebloatAppsModal {
     $dlg.BackColor = $BgMain; $dlg.ForeColor = $FgText; $dlg.Font = $FontNorm
 
     $dlg.Add_HandleCreated({
-        if ($IsDark) {
-            try {
-                $val = 1
-                [Win32Helper]::DwmSetWindowAttribute($dlg.Handle, [Win32Helper]::DWMWA_USE_IMMERSIVE_DARK_MODE, [ref]$val, 4) | Out-Null
-            } catch {}
-        }
-    })
+            if ($IsDark) {
+                try {
+                    $val = 1
+                    [Win32Helper]::DwmSetWindowAttribute($dlg.Handle, [Win32Helper]::DWMWA_USE_IMMERSIVE_DARK_MODE, [ref]$val, 4) | Out-Null
+                }
+                catch {}
+            }
+        })
 
     $btnGrpMs = New-Object System.Windows.Forms.Button
     $btnGrpMs.Text = "Apps Nativos Microsoft ($($AllMsApps.Count))"
@@ -1033,7 +1049,7 @@ function Show-DebloatAppsModal {
         $script:ModalSync = $true
         $chkApps.Items.Clear()
         $list = if ($Grp -eq "MS") { $AllMsApps } else { $All3pApps }
-        $map  = if ($Grp -eq "MS") { $tempMs } else { $temp3p }
+        $map = if ($Grp -eq "MS") { $tempMs } else { $temp3p }
         foreach ($a in $list) {
             $idx = $chkApps.Items.Add("$($a.Label)   [$($a.Pattern.Trim('*'))]")
             $chkApps.SetItemChecked($idx, [bool]$map[$a.Pattern])
@@ -1042,30 +1058,30 @@ function Show-DebloatAppsModal {
     }
 
     $chkApps.Add_ItemCheck({
-        param($s, $e)
-        if ($script:ModalSync) { return }
-        $list = if ($script:ModalGroup -eq "MS") { $AllMsApps } else { $All3pApps }
-        $map  = if ($script:ModalGroup -eq "MS") { $tempMs } else { $temp3p }
-        $key = $list[$e.Index].Pattern
-        $map[$key] = ($e.NewValue -eq [System.Windows.Forms.CheckState]::Checked)
-    })
+            param($s, $e)
+            if ($script:ModalSync) { return }
+            $list = if ($script:ModalGroup -eq "MS") { $AllMsApps } else { $All3pApps }
+            $map = if ($script:ModalGroup -eq "MS") { $tempMs } else { $temp3p }
+            $key = $list[$e.Index].Pattern
+            $map[$key] = ($e.NewValue -eq [System.Windows.Forms.CheckState]::Checked)
+        })
 
     $btnGrpMs.Add_Click({ & $loadModalList -Grp "MS" })
     $btnGrp3p.Add_Click({ & $loadModalList -Grp "3P" })
 
     $btnAllApps.Add_Click({
-        $list = if ($script:ModalGroup -eq "MS") { $AllMsApps } else { $All3pApps }
-        $map  = if ($script:ModalGroup -eq "MS") { $tempMs } else { $temp3p }
-        foreach ($a in $list) { $map[$a.Pattern] = $true }
-        & $loadModalList -Grp $script:ModalGroup
-    })
+            $list = if ($script:ModalGroup -eq "MS") { $AllMsApps } else { $All3pApps }
+            $map = if ($script:ModalGroup -eq "MS") { $tempMs } else { $temp3p }
+            foreach ($a in $list) { $map[$a.Pattern] = $true }
+            & $loadModalList -Grp $script:ModalGroup
+        })
 
     $btnNoneApps.Add_Click({
-        $list = if ($script:ModalGroup -eq "MS") { $AllMsApps } else { $All3pApps }
-        $map  = if ($script:ModalGroup -eq "MS") { $tempMs } else { $temp3p }
-        foreach ($a in $list) { $map[$a.Pattern] = $false }
-        & $loadModalList -Grp $script:ModalGroup
-    })
+            $list = if ($script:ModalGroup -eq "MS") { $AllMsApps } else { $All3pApps }
+            $map = if ($script:ModalGroup -eq "MS") { $tempMs } else { $temp3p }
+            foreach ($a in $list) { $map[$a.Pattern] = $false }
+            & $loadModalList -Grp $script:ModalGroup
+        })
 
     $btnOkApps.Add_Click({ $dlg.DialogResult = [System.Windows.Forms.DialogResult]::OK; $dlg.Close() })
     $btnCancelApps.Add_Click({ $dlg.DialogResult = [System.Windows.Forms.DialogResult]::Cancel; $dlg.Close() })
@@ -1095,7 +1111,8 @@ function Get-InterfaceTweaksCatalog {
                 try {
                     $v = (Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "AppsUseLightTheme" -ErrorAction Stop).AppsUseLightTheme
                     return ($v -eq 0)
-                } catch { return $false }
+                }
+                catch { return $false }
             }
             EnableScript            = {
                 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v "AppsUseLightTheme" /t REG_DWORD /d 0 /f | Out-Null
@@ -1161,7 +1178,8 @@ function Get-InterfaceTweaksCatalog {
                 try {
                     $v = (Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "HideFileExt" -ErrorAction Stop).HideFileExt
                     return ($v -eq 0)
-                } catch { return $false }
+                }
+                catch { return $false }
             }
             EnableScript            = {
                 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v "HideFileExt" /t REG_DWORD /d 0 /f | Out-Null
@@ -1183,7 +1201,8 @@ function Get-InterfaceTweaksCatalog {
                 try {
                     $v = (Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings" -Name "TaskbarEndTask" -ErrorAction Stop).TaskbarEndTask
                     return ($v -eq 1)
-                } catch { return $false }
+                }
+                catch { return $false }
             }
             EnableScript            = {
                 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings" /v "TaskbarEndTask" /t REG_DWORD /d 1 /f | Out-Null
@@ -1205,7 +1224,8 @@ function Get-InterfaceTweaksCatalog {
                 try {
                     $v = (Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "Hidden" -ErrorAction Stop).Hidden
                     return ($v -eq 1)
-                } catch { return $false }
+                }
+                catch { return $false }
             }
             EnableScript            = {
                 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v "Hidden" /t REG_DWORD /d 1 /f | Out-Null
@@ -1227,7 +1247,8 @@ function Get-InterfaceTweaksCatalog {
                 try {
                     $v = (Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarAl" -ErrorAction Stop).TaskbarAl
                     return ($v -eq 0)
-                } catch { return $false }
+                }
+                catch { return $false }
             }
             EnableScript            = {
                 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v "TaskbarAl" /t REG_DWORD /d 0 /f | Out-Null
@@ -1249,7 +1270,8 @@ function Get-InterfaceTweaksCatalog {
                 try {
                     $v = (Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Start" -Name "ShowRecentList" -ErrorAction Stop).ShowRecentList
                     return ($v -eq 0)
-                } catch { return $false }
+                }
+                catch { return $false }
             }
             EnableScript            = {
                 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Start" /v "ShowRecentList" /t REG_DWORD /d 0 /f | Out-Null
@@ -1271,7 +1293,8 @@ function Get-InterfaceTweaksCatalog {
                 try {
                     $v = (Get-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name "SettingsPageVisibility" -ErrorAction Stop).SettingsPageVisibility
                     return ($v -like "*hide:home*")
-                } catch { return $false }
+                }
+                catch { return $false }
             }
             EnableScript            = {
                 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" /v "SettingsPageVisibility" /t REG_SZ /d "hide:home" /f | Out-Null
@@ -1293,7 +1316,8 @@ function Get-InterfaceTweaksCatalog {
                 try {
                     $v1 = (Get-ItemProperty -Path "Registry::HKEY_CURRENT_USER\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}" -Name "System.IsPinnedToNameSpaceTree" -ErrorAction Stop).'System.IsPinnedToNameSpaceTree'
                     return ($v1 -eq 0)
-                } catch { return $false }
+                }
+                catch { return $false }
             }
             EnableScript            = {
                 reg add "HKCU\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}" /v "System.IsPinnedToNameSpaceTree" /t REG_DWORD /d 0 /f | Out-Null
@@ -1326,13 +1350,13 @@ function Resolve-MemoryTypeName {
 }
 
 function Get-HardwareInventory {
-    $cpus   = @(Get-CimInstance -ClassName Win32_Processor -ErrorAction SilentlyContinue)
-    $cs     = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue
-    $board  = Get-CimInstance -ClassName Win32_BaseBoard -ErrorAction SilentlyContinue
-    $bios   = Get-CimInstance -ClassName Win32_BIOS -ErrorAction SilentlyContinue
-    $mems   = @(Get-CimInstance -ClassName Win32_PhysicalMemory -ErrorAction SilentlyContinue)
-    $gpus   = @(Get-CimInstance -ClassName Win32_VideoController -ErrorAction SilentlyContinue)
-    $disks  = @(Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction SilentlyContinue)
+    $cpus = @(Get-CimInstance -ClassName Win32_Processor -ErrorAction SilentlyContinue)
+    $cs = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue
+    $board = Get-CimInstance -ClassName Win32_BaseBoard -ErrorAction SilentlyContinue
+    $bios = Get-CimInstance -ClassName Win32_BIOS -ErrorAction SilentlyContinue
+    $mems = @(Get-CimInstance -ClassName Win32_PhysicalMemory -ErrorAction SilentlyContinue)
+    $gpus = @(Get-CimInstance -ClassName Win32_VideoController -ErrorAction SilentlyContinue)
+    $disks = @(Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction SilentlyContinue)
 
     $caches = @(Get-CimInstance -ClassName Win32_CacheMemory -ErrorAction SilentlyContinue)
     $l1KB = 0
@@ -1340,17 +1364,17 @@ function Get-HardwareInventory {
 
     $cpu = $cpus | Select-Object -First 1
     $cpuObj = [PSCustomObject]@{
-        Name          = if ($cpu) { $cpu.Name.Trim() } else { "Desconhecido" }
-        Manufacturer  = if ($cpu) { $cpu.Manufacturer.Trim() } else { "-" }
-        Socket        = if ($cpu -and $cpu.SocketDesignation) { $cpu.SocketDesignation.Trim() } else { "-" }
-        Architecture  = if ($env:PROCESSOR_ARCHITECTURE) { $env:PROCESSOR_ARCHITECTURE } else { "-" }
-        Cores         = if ($cpu) { [int]$cpu.NumberOfCores } else { 0 }
-        Threads       = if ($cpu) { [int]$cpu.NumberOfLogicalProcessors } else { [Environment]::ProcessorCount }
-        MaxClockMHz   = if ($cpu) { [int]$cpu.MaxClockSpeed } else { 0 }
-        CurClockMHz   = if ($cpu) { [int]$cpu.CurrentClockSpeed } else { 0 }
-        L1CacheKB     = $l1KB
-        L2CacheKB     = if ($cpu) { [int]$cpu.L2CacheSize } else { 0 }
-        L3CacheKB     = if ($cpu) { [int]$cpu.L3CacheSize } else { 0 }
+        Name         = if ($cpu) { $cpu.Name.Trim() } else { "Desconhecido" }
+        Manufacturer = if ($cpu) { $cpu.Manufacturer.Trim() } else { "-" }
+        Socket       = if ($cpu -and $cpu.SocketDesignation) { $cpu.SocketDesignation.Trim() } else { "-" }
+        Architecture = if ($env:PROCESSOR_ARCHITECTURE) { $env:PROCESSOR_ARCHITECTURE } else { "-" }
+        Cores        = if ($cpu) { [int]$cpu.NumberOfCores } else { 0 }
+        Threads      = if ($cpu) { [int]$cpu.NumberOfLogicalProcessors } else { [Environment]::ProcessorCount }
+        MaxClockMHz  = if ($cpu) { [int]$cpu.MaxClockSpeed } else { 0 }
+        CurClockMHz  = if ($cpu) { [int]$cpu.CurrentClockSpeed } else { 0 }
+        L1CacheKB    = $l1KB
+        L2CacheKB    = if ($cpu) { [int]$cpu.L2CacheSize } else { 0 }
+        L3CacheKB    = if ($cpu) { [int]$cpu.L3CacheSize } else { 0 }
     }
 
     $biosDateStr = "-"
@@ -1380,8 +1404,8 @@ function Get-HardwareInventory {
         $cfgSpd = if ($m.ConfiguredClockSpeed) { [int]$m.ConfiguredClockSpeed } else { $nomSpd }
         $cfgVolt = if ($m.ConfiguredVoltage) { [math]::Round([double]$m.ConfiguredVoltage / 1000, 2) } else { $null }
         $mfg = if ($m.Manufacturer) { $m.Manufacturer.Trim() } else { "Desconhecido" }
-        $pn  = if ($m.PartNumber) { $m.PartNumber.Trim() } else { "-" }
-        $sn  = if ($m.SerialNumber) { $m.SerialNumber.Trim() } else { "-" }
+        $pn = if ($m.PartNumber) { $m.PartNumber.Trim() } else { "-" }
+        $sn = if ($m.SerialNumber) { $m.SerialNumber.Trim() } else { "-" }
         $typ = Resolve-MemoryTypeName -SmbiosType ([int]$m.SMBIOSMemoryType)
         $slotList += [PSCustomObject]@{
             Label           = "$loc ($capGB GB $typ @ $cfgSpd MHz)"
@@ -1404,7 +1428,7 @@ function Get-HardwareInventory {
         $drvDate = "-"
         if ($g.DriverDate) { try { $drvDate = ([datetime]$g.DriverDate).ToString("dd/MM/yyyy") } catch {} }
         $res = if ($g.CurrentHorizontalResolution -and $g.CurrentVerticalResolution) { "$($g.CurrentHorizontalResolution) x $($g.CurrentVerticalResolution)" } else { "-" }
-        $hz  = if ($g.CurrentRefreshRate) { "$($g.CurrentRefreshRate) Hz" } else { "-" }
+        $hz = if ($g.CurrentRefreshRate) { "$($g.CurrentRefreshRate) Hz" } else { "-" }
         $gpuList += [PSCustomObject]@{
             Name          = if ($g.Name) { $g.Name.Trim() } else { "GPU" }
             VramGB        = $vramGB
@@ -1431,7 +1455,8 @@ function Get-HardwareInventory {
                 OpStatus  = if ($pd.OperationalStatus) { "$($pd.OperationalStatus)" } else { "OK" }
             }
         }
-    } else {
+    }
+    else {
         foreach ($dk in $disks) {
             $szGB = if ($dk.Size) { [math]::Round([uint64]$dk.Size / 1GB, 1) } else { 0 }
             $diskList += [PSCustomObject]@{
@@ -1487,7 +1512,8 @@ function Import-NugetDllInMemory {
             return @{ Assembly = [System.Reflection.Assembly]::Load($bytes); Mode = "Remoto" }
         }
         $zip.Dispose()
-    } finally {
+    }
+    finally {
         Remove-Item -LiteralPath $tmpZip, $tmpDll -Force -ErrorAction SilentlyContinue
     }
     return $null
@@ -1518,10 +1544,10 @@ function Initialize-HardwareSensorEngine {
             if (-not $script:HidResolveBound) {
                 $script:HidResolveBound = $true
                 [System.AppDomain]::CurrentDomain.add_AssemblyResolve({
-                    param($sender, $args)
-                    if ($args.Name -like "HidSharp*" -and $script:HidSharpAsmRef) { return $script:HidSharpAsmRef }
-                    return $null
-                })
+                        param($sender, $args)
+                        if ($args.Name -like "HidSharp*" -and $script:HidSharpAsmRef) { return $script:HidSharpAsmRef }
+                        return $null
+                    })
             }
         }
 
@@ -1530,18 +1556,19 @@ function Initialize-HardwareSensorEngine {
             $state.Source = if ($lhmRes.Mode -eq "Local") { "Local (libs)" } elseif ($lhmRes.Mode -eq "Remoto") { "Remoto (Mem$([char]0x00F3)ria / Limpo)" } else { "Em Mem$([char]0x00F3)ria" }
             $comp = $lhmRes.Assembly.CreateInstance("LibreHardwareMonitor.Hardware.Computer")
             if ($comp) {
-                $comp.IsCpuEnabled         = $true
-                $comp.IsGpuEnabled         = $true
+                $comp.IsCpuEnabled = $true
+                $comp.IsGpuEnabled = $true
                 $comp.IsMotherboardEnabled = $true
-                $comp.IsMemoryEnabled      = $true
-                $comp.IsStorageEnabled     = $true
-                $comp.IsControllerEnabled  = $true
+                $comp.IsMemoryEnabled = $true
+                $comp.IsStorageEnabled = $true
+                $comp.IsControllerEnabled = $true
                 $comp.Open()
-                $state.Computer  = $comp
+                $state.Computer = $comp
                 $state.Available = $true
             }
         }
-    } catch {
+    }
+    catch {
         $state.Error = $_.Exception.Message
     }
     return $state
@@ -1557,7 +1584,8 @@ function Get-HardwareSensorsSnapshot {
         try {
             $script:WinCpuUtilCounter = New-Object System.Diagnostics.PerformanceCounter("Processor Information", "% Processor Utility", "_Total")
             [void]$script:WinCpuUtilCounter.NextValue()
-        } catch {
+        }
+        catch {
             $script:WinCpuUtilCounter = $false
         }
     }
@@ -1567,25 +1595,25 @@ function Get-HardwareSensorsSnapshot {
     }
 
     $snap = [PSCustomObject]@{
-        CpuTemp     = $null
-        CpuVoltage  = $null
-        CpuPowerW   = $null
-        CpuClockMHz = $null
-        CpuLoadPct  = $null
-        CpuUtilPct  = $winCpuUtilVal
-        MemUsedGB   = $null
-        MemAvailGB  = $null
-        MemLoadPct  = $null
-        GpuName     = ""
-        GpuTemp     = $null
-        GpuLoadPct  = $null
-        GpuClockMHz = $null
-        GpuMemMB    = $null
-        DiskLoadPct = $null
-        DiskReadMBs = $null
-        DiskWriteMBs= $null
-        DiskTemps   = @()
-        FansRpm     = @()
+        CpuTemp      = $null
+        CpuVoltage   = $null
+        CpuPowerW    = $null
+        CpuClockMHz  = $null
+        CpuLoadPct   = $null
+        CpuUtilPct   = $winCpuUtilVal
+        MemUsedGB    = $null
+        MemAvailGB   = $null
+        MemLoadPct   = $null
+        GpuName      = ""
+        GpuTemp      = $null
+        GpuLoadPct   = $null
+        GpuClockMHz  = $null
+        GpuMemMB     = $null
+        DiskLoadPct  = $null
+        DiskReadMBs  = $null
+        DiskWriteMBs = $null
+        DiskTemps    = @()
+        FansRpm      = @()
     }
 
 
@@ -1593,11 +1621,12 @@ function Get-HardwareSensorsSnapshot {
         try {
             $dPerf = Get-CimInstance -ClassName Win32_PerfFormattedData_PerfDisk_PhysicalDisk -Filter "Name='_Total'" -ErrorAction SilentlyContinue
             if ($dPerf) {
-                $snap.DiskLoadPct  = [math]::Min(100, [int]$dPerf.PercentDiskTime)
-                $snap.DiskReadMBs  = [math]::Round(([double]$dPerf.DiskReadBytesPersec / 1MB), 1)
+                $snap.DiskLoadPct = [math]::Min(100, [int]$dPerf.PercentDiskTime)
+                $snap.DiskReadMBs = [math]::Round(([double]$dPerf.DiskReadBytesPersec / 1MB), 1)
                 $snap.DiskWriteMBs = [math]::Round(([double]$dPerf.DiskWriteBytesPersec / 1MB), 1)
             }
-        } catch {}
+        }
+        catch {}
     }
 
     if (-not $Engine -or -not $Engine.Available -or -not $Engine.Computer) {
@@ -1608,11 +1637,12 @@ function Get-HardwareSensorsSnapshot {
                     $totKB = [double]$osMem.TotalVisibleMemorySize
                     $freeKB = [double]$osMem.FreePhysicalMemory
                     $usedKB = [math]::Max(0, $totKB - $freeKB)
-                    $snap.MemUsedGB  = [math]::Round($usedKB / 1MB, 2)
+                    $snap.MemUsedGB = [math]::Round($usedKB / 1MB, 2)
                     $snap.MemAvailGB = [math]::Round($freeKB / 1MB, 2)
                     if ($totKB -gt 0) { $snap.MemLoadPct = [math]::Round(($usedKB / $totKB) * 100, 1) }
                 }
-            } catch {}
+            }
+            catch {}
         }
         return $snap
     }
@@ -1645,27 +1675,34 @@ function Get-HardwareSensorsSnapshot {
                             $cpuCoreTemps += $val
                         }
                     }
-                } elseif ($sType -eq "Voltage" -and ($sName -match "Core|VID|CPU" -or $null -eq $snap.CpuVoltage)) {
+                }
+                elseif ($sType -eq "Voltage" -and ($sName -match "Core|VID|CPU" -or $null -eq $snap.CpuVoltage)) {
                     $snap.CpuVoltage = [math]::Round($val, 3)
-                } elseif ($sType -eq "Power" -and $sName -match "Package|CPU" -and $val -gt 0.1) {
+                }
+                elseif ($sType -eq "Power" -and $sName -match "Package|CPU" -and $val -gt 0.1) {
                     $snap.CpuPowerW = [math]::Round($val, 1)
-                } elseif ($sType -eq "Clock" -and $sName -match "Core" -and $val -gt 0) {
+                }
+                elseif ($sType -eq "Clock" -and $sName -match "Core" -and $val -gt 0) {
                     $cpuClocks += $val
-                } elseif ($sType -eq "Load" -and $sName -eq "CPU Total") {
+                }
+                elseif ($sType -eq "Load" -and $sName -eq "CPU Total") {
                     $snap.CpuLoadPct = [math]::Round($val, 1)
                 }
 
-            } elseif ($tName -eq "Memory") {
+            }
+            elseif ($tName -eq "Memory") {
                 if ($sType -eq "Data" -and $sName -eq "Memory Used") { $snap.MemUsedGB = [math]::Round($val, 2) }
                 elseif ($sType -eq "Data" -and $sName -eq "Memory Available") { $snap.MemAvailGB = [math]::Round($val, 2) }
                 elseif ($sType -eq "Load" -and $sName -eq "Memory") { $snap.MemLoadPct = [math]::Round($val, 1) }
-            } elseif ($tName -like "Gpu*") {
+            }
+            elseif ($tName -like "Gpu*") {
                 if (-not $snap.GpuName) { $snap.GpuName = $hw.Name }
                 if ($sType -eq "Temperature" -and $null -eq $snap.GpuTemp) { $snap.GpuTemp = [math]::Round($val, 1) }
                 if ($sType -eq "Load" -and $sName -match "Core|D3D 3D" -and $null -eq $snap.GpuLoadPct) { $snap.GpuLoadPct = [math]::Round($val, 1) }
                 if ($sType -eq "Clock" -and $sName -match "Core" -and $val -gt 0 -and $null -eq $snap.GpuClockMHz) { $snap.GpuClockMHz = [math]::Round($val, 0) }
                 if ($sType -eq "SmallData" -and $sName -match "D3D Dedicated Memory Used|GPU Memory Used|D3D Shared Memory Used" -and $null -eq $snap.GpuMemMB) { $snap.GpuMemMB = [math]::Round($val, 0) }
-            } elseif ($tName -eq "Storage") {
+            }
+            elseif ($tName -eq "Storage") {
                 if ($sType -eq "Temperature" -and $sName -notmatch "Warning|Critical") {
                     $snap.DiskTemps += "$($hw.Name): $([math]::Round($val, 0))$([char]0x00B0)C"
                 }
@@ -1686,7 +1723,8 @@ function Get-HardwareSensorsSnapshot {
         }
         if ($cpuClocks.Count -gt 0) {
             $snap.CpuClockMHz = [math]::Round((($cpuClocks | Measure-Object -Average).Average), 0)
-        } else {
+        }
+        else {
             try {
                 $pPerf = Get-CimInstance -ClassName Win32_PerfFormattedData_Counters_ProcessorInformation -Filter "Name='_Total'" -ErrorAction SilentlyContinue
                 if (-not $script:BaseCpuMHz) {
@@ -1695,7 +1733,8 @@ function Get-HardwareSensorsSnapshot {
                 if ($pPerf -and $pPerf.PercentProcessorPerformance -gt 0 -and $script:BaseCpuMHz -gt 0) {
                     $snap.CpuClockMHz = [math]::Round(($script:BaseCpuMHz * ($pPerf.PercentProcessorPerformance / 100.0)), 0)
                 }
-            } catch {}
+            }
+            catch {}
         }
     }
     return $snap
@@ -1713,14 +1752,14 @@ function Start-CpuStressWorkers {
         $ps = [powershell]::Create()
         $ps.Runspace = $rs
         [void]$ps.AddScript({
-            $x = 1.0001
-            while (-not $SyncFlag.Stop) {
-                for ($k = 0; $k -lt 50000; $k++) {
-                    $x = [Math]::Sqrt($x + 1.234567) * [Math]::Sin($x) + 1.5
-                    if ($x -gt 10000) { $x = 1.0001 }
+                $x = 1.0001
+                while (-not $SyncFlag.Stop) {
+                    for ($k = 0; $k -lt 50000; $k++) {
+                        $x = [Math]::Sqrt($x + 1.234567) * [Math]::Sin($x) + 1.5
+                        if ($x -gt 10000) { $x = 1.0001 }
+                    }
                 }
-            }
-        })
+            })
         $ar = $ps.BeginInvoke()
         $workers += [PSCustomObject]@{ Runspace = $rs; PS = $ps; Async = $ar }
     }
@@ -1744,8 +1783,8 @@ function Stop-CpuStressWorkers {
 # ==============================================================================
 
 function Show-DriverBackupGUI {
-    $isAdmin  = Test-IsAdministrator
-    $sysMeta  = Get-SystemMetadata
+    $isAdmin = Test-IsAdministrator
+    $sysMeta = Get-SystemMetadata
 
     if (-not $isAdmin) {
         Request-AdminElevation
@@ -1766,7 +1805,8 @@ function Show-DriverBackupGUI {
         if ($consolePtr -ne [IntPtr]::Zero) {
             [Win32Helper]::ShowWindow($consolePtr, [Win32Helper]::SW_HIDE) | Out-Null
         }
-    } catch {}
+    }
+    catch {}
 
     $script:AllStyledCombos = New-Object System.Collections.ArrayList
     $script:CurrentTabIndex = $script:InitialTabIndex
@@ -1791,7 +1831,8 @@ function Show-DriverBackupGUI {
                 Accent  = [System.Drawing.Color]::FromArgb(0, 120, 215)
                 Ok      = [System.Drawing.Color]::FromArgb(52, 199, 122)
             }
-        } else {
+        }
+        else {
             return @{
                 Main    = [System.Drawing.Color]::FromArgb(243, 243, 247)
                 Card    = [System.Drawing.Color]::FromArgb(255, 255, 255)
@@ -1806,15 +1847,15 @@ function Show-DriverBackupGUI {
         }
     }
 
-    $isDark    = $script:IsDarkMode
-    $pal       = & $getPalette -Dark $isDark
-    $bgMain    = $pal.Main; $bgCard = $pal.Card; $bgInput = $pal.Input; $bgConsole = $pal.Console
-    $fgText    = $pal.Text; $fgMuted = $pal.Muted; $borderCol = $pal.Border; $accent = $pal.Accent; $accentOk = $pal.Ok
+    $isDark = $script:IsDarkMode
+    $pal = & $getPalette -Dark $isDark
+    $bgMain = $pal.Main; $bgCard = $pal.Card; $bgInput = $pal.Input; $bgConsole = $pal.Console
+    $fgText = $pal.Text; $fgMuted = $pal.Muted; $borderCol = $pal.Border; $accent = $pal.Accent; $accentOk = $pal.Ok
 
     $fontTitle = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
-    $fontSec   = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
-    $fontNorm  = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Regular)
-    $fontMono  = New-Object System.Drawing.Font("Consolas", 9, [System.Drawing.FontStyle]::Regular)
+    $fontSec = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
+    $fontNorm = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Regular)
+    $fontMono = New-Object System.Drawing.Font("Consolas", 9, [System.Drawing.FontStyle]::Regular)
 
     # Janela Principal
     $form = New-Object System.Windows.Forms.Form
@@ -1828,20 +1869,21 @@ function Show-DriverBackupGUI {
     $form.Font = $fontNorm
 
     $form.Add_HandleCreated({
-        if ($isDark) {
-            try {
-                $val = 1
-                [Win32Helper]::DwmSetWindowAttribute($form.Handle, [Win32Helper]::DWMWA_USE_IMMERSIVE_DARK_MODE, [ref]$val, 4) | Out-Null
-            } catch {}
-        }
-    })
+            if ($isDark) {
+                try {
+                    $val = 1
+                    [Win32Helper]::DwmSetWindowAttribute($form.Handle, [Win32Helper]::DWMWA_USE_IMMERSIVE_DARK_MODE, [ref]$val, 4) | Out-Null
+                }
+                catch {}
+            }
+        })
 	
     $form.Add_Paint({
-        param($sender, $e)
-        $pen = New-Object System.Drawing.Pen($borderCol, 1)
-        $e.Graphics.DrawRectangle($pen, 0, 0, ($sender.ClientSize.Width - 1), ($sender.ClientSize.Height - 1))
-        $pen.Dispose()
-    })
+            param($sender, $e)
+            $pen = New-Object System.Drawing.Pen($borderCol, 1)
+            $e.Graphics.DrawRectangle($pen, 0, 0, ($sender.ClientSize.Width - 1), ($sender.ClientSize.Height - 1))
+            $pen.Dispose()
+        })
 
     # --- CABEÇALHO GLOBAL ---
     $pnlHeader = New-Object System.Windows.Forms.Panel
@@ -1965,13 +2007,13 @@ function Show-DriverBackupGUI {
 
     # Metadados compartilhados
     $autoTag = if ($sysMeta.OSCaption -match "Windows 11") { "win-11" }
-               elseif ($sysMeta.OSCaption -match "Windows 10") { "win-10" }
-               else { ConvertTo-SafeFileName -Name $sysMeta.OSCaption }
-    $safeBrand   = ConvertTo-SafeFileName -Name $sysMeta.Manufacturer
-    $safeModel   = ConvertTo-SafeFileName -Name $sysMeta.Model
-    $drives      = Get-AvailableDrives
+    elseif ($sysMeta.OSCaption -match "Windows 10") { "win-10" }
+    else { ConvertTo-SafeFileName -Name $sysMeta.OSCaption }
+    $safeBrand = ConvertTo-SafeFileName -Name $sysMeta.Manufacturer
+    $safeModel = ConvertTo-SafeFileName -Name $sysMeta.Model
+    $drives = Get-AvailableDrives
     $driveLabels = @($drives | ForEach-Object { $_.Label })
-    $defaultIdx  = 0
+    $defaultIdx = 0
     for ($i = 0; $i -lt $drives.Count; $i++) {
         if (-not $drives[$i].IsSys -and $defaultIdx -eq 0) { $defaultIdx = $i }
     }
@@ -2123,9 +2165,9 @@ function Show-DriverBackupGUI {
     $txtOut1.Location = New-Object System.Drawing.Point(0, 462); $txtOut1.Size = New-Object System.Drawing.Size(872, 88)
     $txtOut1.Text = "Carregando drivers do sistema..."
     $txtOut1.Add_TextChanged({
-        $lines = $txtOut1.Lines.Count
-        $txtOut1.ScrollBars = if ($lines -gt 4) { "Vertical" } else { "None" }
-    })
+            $lines = $txtOut1.Lines.Count
+            $txtOut1.ScrollBars = if ($lines -gt 4) { "Vertical" } else { "None" }
+        })
     $tabPanel1.Controls.Add($txtOut1)
 
     $script:CustomPath1 = $null; $script:AllDrivers1 = @(); $script:CheckedMap1 = @{}
@@ -2147,10 +2189,10 @@ function Show-DriverBackupGUI {
     $txtCustom1.Add_TextChanged({ & $updatePrev1 })
     $cmbDrive1.OnSelect({ $script:CustomPath1 = $null; & $updatePrev1 })
     $btnBrowse1.Add_Click({
-        $fbd = New-Object System.Windows.Forms.FolderBrowserDialog
-        $fbd.Description = "Selecione a pasta onde o backup de drivers ser$([char]0x00E1) salvo"
-        if ($fbd.ShowDialog() -eq "OK") { $script:CustomPath1 = $fbd.SelectedPath; & $updatePrev1 }
-    })
+            $fbd = New-Object System.Windows.Forms.FolderBrowserDialog
+            $fbd.Description = "Selecione a pasta onde o backup de drivers ser$([char]0x00E1) salvo"
+            if ($fbd.ShowDialog() -eq "OK") { $script:CustomPath1 = $fbd.SelectedPath; & $updatePrev1 }
+        })
     & $updatePrev1
 
     $refreshList1 = {
@@ -2167,142 +2209,142 @@ function Show-DriverBackupGUI {
     }
 
     $chkList1.Add_ItemCheck({
-        param($s, $e)
-        $label = $chkList1.Items[$e.Index].ToString()
-        $drvObj = $script:AllDrivers1 | Where-Object { $_.DisplayLabel -eq $label } | Select-Object -First 1
-        if ($drvObj) { $script:CheckedMap1[$drvObj.OriginalPath] = ($e.NewValue -eq [System.Windows.Forms.CheckState]::Checked) }
-        $selTotal = ($script:CheckedMap1.Values | Where-Object { $_ -eq $true }).Count
-        $lblCount1.Text = "Selecionados: $selTotal"
-    })
+            param($s, $e)
+            $label = $chkList1.Items[$e.Index].ToString()
+            $drvObj = $script:AllDrivers1 | Where-Object { $_.DisplayLabel -eq $label } | Select-Object -First 1
+            if ($drvObj) { $script:CheckedMap1[$drvObj.OriginalPath] = ($e.NewValue -eq [System.Windows.Forms.CheckState]::Checked) }
+            $selTotal = ($script:CheckedMap1.Values | Where-Object { $_ -eq $true }).Count
+            $lblCount1.Text = "Selecionados: $selTotal"
+        })
     $cmbCat1.OnSelect({ & $refreshList1 })
     $btnMarkAll1.Add_Click({
-        $catFilter = $cmbCat1.SelectedItem.ToString()
-        foreach ($d in $script:AllDrivers1) { if ($catFilter -eq "Todos" -or $d.Category -eq $catFilter) { $script:CheckedMap1[$d.OriginalPath] = $true } }
-        & $refreshList1
-    })
+            $catFilter = $cmbCat1.SelectedItem.ToString()
+            foreach ($d in $script:AllDrivers1) { if ($catFilter -eq "Todos" -or $d.Category -eq $catFilter) { $script:CheckedMap1[$d.OriginalPath] = $true } }
+            & $refreshList1
+        })
     $btnUnmarkAll1.Add_Click({
-        $catFilter = $cmbCat1.SelectedItem.ToString()
-        foreach ($d in $script:AllDrivers1) { if ($catFilter -eq "Todos" -or $d.Category -eq $catFilter) { $script:CheckedMap1[$d.OriginalPath] = $false } }
-        & $refreshList1
-    })
+            $catFilter = $cmbCat1.SelectedItem.ToString()
+            foreach ($d in $script:AllDrivers1) { if ($catFilter -eq "Todos" -or $d.Category -eq $catFilter) { $script:CheckedMap1[$d.OriginalPath] = $false } }
+            & $refreshList1
+        })
 
     $btnOpen1.Add_Click({ if ($script:LastDest1 -and (Test-Path -LiteralPath $script:LastDest1)) { Start-Process "explorer.exe" "`"$($script:LastDest1)`"" } })
     $btnInfo1.Add_Click({ if ($script:LastInfo1 -and (Test-Path -LiteralPath $script:LastInfo1)) { Start-Process "notepad.exe" "`"$($script:LastInfo1)`"" } })
 
     $btnStart1.Add_Click({
-        $selectedDrivers = $script:AllDrivers1 | Where-Object { $script:CheckedMap1[$_.OriginalPath] -eq $true }
-        if (-not $selectedDrivers -or @($selectedDrivers).Count -eq 0) {
-            [System.Windows.Forms.MessageBox]::Show("Marque pelo menos um driver para exportar.", "Aviso", "OK", "Information") | Out-Null; return
-        }
-
-        $destPath  = & $getFinalPath1
-        $rootDrive = [System.IO.Path]::GetPathRoot($destPath).TrimEnd('\')
-        if ($chkWarn1.Checked -and ($rootDrive -ieq $sysDrive)) {
-            $c = [System.Windows.Forms.MessageBox]::Show("O destino '$destPath' est$([char]0x00E1) na unidade do sistema ($sysDrive\). Continuar mesmo assim?", "Aviso Pr$([char]0x00E9)-Formata$([char]0x00E7)$([char]0x00E3)o", "YesNo", "Warning")
-            if ($c -ne "Yes") { return }
-        }
-
-        if (Test-Path -LiteralPath $destPath) {
-            $msgExist = "J$([char]0x00E1) existe um backup nesta pasta:`n$destPath`n`n[SIM] = Atualizar/Sobrescrever nesta pasta`n[N$([char]0x00C3)O] = Criar nova pasta numerada (ex.: _2)`n[CANCELAR] = Voltar"
-            $ans = [System.Windows.Forms.MessageBox]::Show($msgExist, "Pasta de Backup J$([char]0x00E1) Existe", "YesNoCancel", "Question")
-            if ($ans -eq [System.Windows.Forms.DialogResult]::Cancel) { return }
-            if ($ans -eq [System.Windows.Forms.DialogResult]::No) {
-                $baseDest = $destPath
-                $n = 2
-                while (Test-Path -LiteralPath "${baseDest}_${n}") { $n++ }
-                $destPath = "${baseDest}_${n}"
+            $selectedDrivers = $script:AllDrivers1 | Where-Object { $script:CheckedMap1[$_.OriginalPath] -eq $true }
+            if (-not $selectedDrivers -or @($selectedDrivers).Count -eq 0) {
+                [System.Windows.Forms.MessageBox]::Show("Marque pelo menos um driver para exportar.", "Aviso", "OK", "Information") | Out-Null; return
             }
-        }
 
-        try { if (-not (Test-Path -LiteralPath $destPath)) { New-Item -ItemType Directory -Path $destPath -Force | Out-Null } }
-        catch { [System.Windows.Forms.MessageBox]::Show("Erro ao criar pasta: $($_.Exception.Message)", "Erro", "OK", "Error") | Out-Null; return }
+            $destPath = & $getFinalPath1
+            $rootDrive = [System.IO.Path]::GetPathRoot($destPath).TrimEnd('\')
+            if ($chkWarn1.Checked -and ($rootDrive -ieq $sysDrive)) {
+                $c = [System.Windows.Forms.MessageBox]::Show("O destino '$destPath' est$([char]0x00E1) na unidade do sistema ($sysDrive\). Continuar mesmo assim?", "Aviso Pr$([char]0x00E9)-Formata$([char]0x00E7)$([char]0x00E3)o", "YesNo", "Warning")
+                if ($c -ne "Yes") { return }
+            }
 
-        $startTime = Get-Date
-        $copied    = 0
-        $totalSel  = @($selectedDrivers).Count
-        $exportedNames = @()
-        $usedNames = @{}
-
-        $progFill1.Width = 0
-        $btnStart1.Enabled = $false; $btnBrowse1.Enabled = $false; $btnOpen1.Visible = $false; $btnInfo1.Visible = $false
-        $txtOut1.Text = "Exportando $totalSel pacote(s) de driver... Aguarde..."
-        [System.Windows.Forms.Application]::DoEvents()
-
-        foreach ($d in $selectedDrivers) {
-            $srcFolder = Split-Path -Path $d.OriginalPath -Parent
-            if (Test-Path -LiteralPath $srcFolder) {
-                $catSafe  = ConvertTo-SafeFileName -Name $d.Category
-                $provSafe = ConvertTo-SafeFileName -Name $d.Provider
-                $infSafe  = ConvertTo-SafeFileName -Name $d.InfBase
-                $baseFolder = "${catSafe}_${provSafe}_${infSafe}"
-                if ($baseFolder.Length -gt 65) { $baseFolder = $baseFolder.Substring(0, 65).TrimEnd('_') }
-
-                $finalPkgName = $baseFolder
-                $suffix = 2
-                while ($usedNames.ContainsKey($finalPkgName.ToLower())) {
-                    $finalPkgName = "${baseFolder}_${suffix}"
-                    $suffix++
+            if (Test-Path -LiteralPath $destPath) {
+                $msgExist = "J$([char]0x00E1) existe um backup nesta pasta:`n$destPath`n`n[SIM] = Atualizar/Sobrescrever nesta pasta`n[N$([char]0x00C3)O] = Criar nova pasta numerada (ex.: _2)`n[CANCELAR] = Voltar"
+                $ans = [System.Windows.Forms.MessageBox]::Show($msgExist, "Pasta de Backup J$([char]0x00E1) Existe", "YesNoCancel", "Question")
+                if ($ans -eq [System.Windows.Forms.DialogResult]::Cancel) { return }
+                if ($ans -eq [System.Windows.Forms.DialogResult]::No) {
+                    $baseDest = $destPath
+                    $n = 2
+                    while (Test-Path -LiteralPath "${baseDest}_${n}") { $n++ }
+                    $destPath = "${baseDest}_${n}"
                 }
-                $usedNames[$finalPkgName.ToLower()] = $true
-
-                $targetPkg = Join-Path -Path $destPath -ChildPath $finalPkgName
-                Copy-Item -LiteralPath $srcFolder -Destination $targetPkg -Recurse -Force -ErrorAction SilentlyContinue
-                $copied++
-                $exportedNames += "  - $($d.DisplayLabel)  ->  $finalPkgName"
-                $progFill1.Width = [int]($progBg1.Width * ($copied / [math]::Max($totalSel, 1)))
-                [System.Windows.Forms.Application]::DoEvents()
             }
-        }
 
-        $btnStart1.Enabled = $true; $btnBrowse1.Enabled = $true
-        $duration = [math]::Round(((Get-Date) - $startTime).TotalSeconds, 1)
-        $allFiles   = Get-ChildItem -LiteralPath $destPath -Recurse -File -ErrorAction SilentlyContinue
-        $totalBytes = if ($allFiles) { ($allFiles | Measure-Object -Property Length -Sum).Sum } else { 0 }
-        $totalMB    = [math]::Round(($totalBytes / 1MB), 2)
+            try { if (-not (Test-Path -LiteralPath $destPath)) { New-Item -ItemType Directory -Path $destPath -Force | Out-Null } }
+            catch { [System.Windows.Forms.MessageBox]::Show("Erro ao criar pasta: $($_.Exception.Message)", "Erro", "OK", "Error") | Out-Null; return }
 
-        $script:LastDest1 = $destPath
-        $script:LastInfo1 = Join-Path -Path $destPath -ChildPath "info-backup.txt"
+            $startTime = Get-Date
+            $copied = 0
+            $totalSel = @($selectedDrivers).Count
+            $exportedNames = @()
+            $usedNames = @{}
 
-        $fullProfile1 = switch ($cmbProfile1.SelectedIndex) {
-            0 { $sysMeta.OSCaption }
-            1 { "Windows 11" }
-            2 { "Windows 10" }
-            3 { $txtCustom1.Text }
-        }
+            $progFill1.Width = 0
+            $btnStart1.Enabled = $false; $btnBrowse1.Enabled = $false; $btnOpen1.Visible = $false; $btnInfo1.Visible = $false
+            $txtOut1.Text = "Exportando $totalSel pacote(s) de driver... Aguarde..."
+            [System.Windows.Forms.Application]::DoEvents()
 
-        $logContent = @(
-            "======================================================================"
-            "  INFORMA$([char]0x00C7)$([char]0x00D5)ES DETALHADAS DO BACKUP DE DRIVERS"
-            "======================================================================"
-            "Ferramenta         : $($script:ToolName) v$($script:ToolVersion)"
-            "Data e Hora        : $($startTime.ToString('dd/MM/yyyy HH:mm:ss'))"
-            "Dura$([char]0x00E7)$([char]0x00E3)o            : $duration segundos"
-            "Perfil Selecionado : $fullProfile1"
-            ""
-            "--- INFORMA$([char]0x00C7)$([char]0x00D5)ES DO SISTEMA E M$([char]0x00C1)QUINA ---"
-            "Sistema Operacional: $($sysMeta.OSCaption)"
-            "Build / Arquitetura: Build $($sysMeta.OSBuild) | $($sysMeta.Architecture)"
-            "Marca              : $($sysMeta.Manufacturer)"
-            "Modelo             : $($sysMeta.Model)"
-            "N$([char]0x00FA)mero de S$([char]0x00E9)rie    : $($sysMeta.SerialNumber)"
-            "Nome do Computador : $($sysMeta.Hostname)"
-            ""
-            "--- RESULTADO DO BACKUP ---"
-            "Pasta de Destino   : $destPath"
-            "Drivers Exportados : $copied pacote(s)"
-            "Tamanho Total      : $totalMB MB"
-            ""
-            "--- LISTA DE DRIVERS EXPORTADOS ---"
-        ) + $exportedNames
+            foreach ($d in $selectedDrivers) {
+                $srcFolder = Split-Path -Path $d.OriginalPath -Parent
+                if (Test-Path -LiteralPath $srcFolder) {
+                    $catSafe = ConvertTo-SafeFileName -Name $d.Category
+                    $provSafe = ConvertTo-SafeFileName -Name $d.Provider
+                    $infSafe = ConvertTo-SafeFileName -Name $d.InfBase
+                    $baseFolder = "${catSafe}_${provSafe}_${infSafe}"
+                    if ($baseFolder.Length -gt 65) { $baseFolder = $baseFolder.Substring(0, 65).TrimEnd('_') }
 
-        try { $logContent | Out-File -LiteralPath $script:LastInfo1 -Encoding UTF8 -Force; $btnInfo1.Visible = $true } catch {}
-        $btnOpen1.Visible = $true
-        $txtOut1.Text = "BACKUP CONCLU$([char]0x00CD)DO! $copied pacote(s) ($totalMB MB) em ${duration}s.`r`nDestino: $destPath"
+                    $finalPkgName = $baseFolder
+                    $suffix = 2
+                    while ($usedNames.ContainsKey($finalPkgName.ToLower())) {
+                        $finalPkgName = "${baseFolder}_${suffix}"
+                        $suffix++
+                    }
+                    $usedNames[$finalPkgName.ToLower()] = $true
 
-        if ($chkOpen1.Checked -and (Test-Path -LiteralPath $destPath)) {
-            Start-Process "explorer.exe" "`"$destPath`""
-        }
-    })
+                    $targetPkg = Join-Path -Path $destPath -ChildPath $finalPkgName
+                    Copy-Item -LiteralPath $srcFolder -Destination $targetPkg -Recurse -Force -ErrorAction SilentlyContinue
+                    $copied++
+                    $exportedNames += "  - $($d.DisplayLabel)  ->  $finalPkgName"
+                    $progFill1.Width = [int]($progBg1.Width * ($copied / [math]::Max($totalSel, 1)))
+                    [System.Windows.Forms.Application]::DoEvents()
+                }
+            }
+
+            $btnStart1.Enabled = $true; $btnBrowse1.Enabled = $true
+            $duration = [math]::Round(((Get-Date) - $startTime).TotalSeconds, 1)
+            $allFiles = Get-ChildItem -LiteralPath $destPath -Recurse -File -ErrorAction SilentlyContinue
+            $totalBytes = if ($allFiles) { ($allFiles | Measure-Object -Property Length -Sum).Sum } else { 0 }
+            $totalMB = [math]::Round(($totalBytes / 1MB), 2)
+
+            $script:LastDest1 = $destPath
+            $script:LastInfo1 = Join-Path -Path $destPath -ChildPath "info-backup.txt"
+
+            $fullProfile1 = switch ($cmbProfile1.SelectedIndex) {
+                0 { $sysMeta.OSCaption }
+                1 { "Windows 11" }
+                2 { "Windows 10" }
+                3 { $txtCustom1.Text }
+            }
+
+            $logContent = @(
+                "======================================================================"
+                "  INFORMA$([char]0x00C7)$([char]0x00D5)ES DETALHADAS DO BACKUP DE DRIVERS"
+                "======================================================================"
+                "Ferramenta         : $($script:ToolName) v$($script:ToolVersion)"
+                "Data e Hora        : $($startTime.ToString('dd/MM/yyyy HH:mm:ss'))"
+                "Dura$([char]0x00E7)$([char]0x00E3)o            : $duration segundos"
+                "Perfil Selecionado : $fullProfile1"
+                ""
+                "--- INFORMA$([char]0x00C7)$([char]0x00D5)ES DO SISTEMA E M$([char]0x00C1)QUINA ---"
+                "Sistema Operacional: $($sysMeta.OSCaption)"
+                "Build / Arquitetura: Build $($sysMeta.OSBuild) | $($sysMeta.Architecture)"
+                "Marca              : $($sysMeta.Manufacturer)"
+                "Modelo             : $($sysMeta.Model)"
+                "N$([char]0x00FA)mero de S$([char]0x00E9)rie    : $($sysMeta.SerialNumber)"
+                "Nome do Computador : $($sysMeta.Hostname)"
+                ""
+                "--- RESULTADO DO BACKUP ---"
+                "Pasta de Destino   : $destPath"
+                "Drivers Exportados : $copied pacote(s)"
+                "Tamanho Total      : $totalMB MB"
+                ""
+                "--- LISTA DE DRIVERS EXPORTADOS ---"
+            ) + $exportedNames
+
+            try { $logContent | Out-File -LiteralPath $script:LastInfo1 -Encoding UTF8 -Force; $btnInfo1.Visible = $true } catch {}
+            $btnOpen1.Visible = $true
+            $txtOut1.Text = "BACKUP CONCLU$([char]0x00CD)DO! $copied pacote(s) ($totalMB MB) em ${duration}s.`r`nDestino: $destPath"
+
+            if ($chkOpen1.Checked -and (Test-Path -LiteralPath $destPath)) {
+                Start-Process "explorer.exe" "`"$destPath`""
+            }
+        })
 
     # ==========================================================================
     # ABA 2: RESTAURAR DRIVERS (VALIDADO POR info-backup.txt)
@@ -2392,9 +2434,9 @@ function Show-DriverBackupGUI {
     $txtOut2.Location = New-Object System.Drawing.Point(0, 438); $txtOut2.Size = New-Object System.Drawing.Size(872, 112)
     $txtOut2.Text = "Selecione uma pasta de backup v$([char]0x00E1)lida (com info-backup.txt) para restaurar."
     $txtOut2.Add_TextChanged({
-        $lines = $txtOut2.Lines.Count
-        $txtOut2.ScrollBars = if ($lines -gt 5) { "Vertical" } else { "None" }
-    })
+            $lines = $txtOut2.Lines.Count
+            $txtOut2.ScrollBars = if ($lines -gt 5) { "Vertical" } else { "None" }
+        })
     $tabPanel2.Controls.Add($txtOut2)
 
     $script:RestoreDrivers2 = @(); $script:CheckedMap2 = @{}
@@ -2412,43 +2454,43 @@ function Show-DriverBackupGUI {
     }
 
     $chkList2.Add_ItemCheck({
-        param($s, $e)
-        $label = $chkList2.Items[$e.Index].ToString()
-        $drvObj = $script:RestoreDrivers2 | Where-Object { $_.DisplayLabel -eq $label } | Select-Object -First 1
-        if ($drvObj) { $script:CheckedMap2[$drvObj.FullPath] = ($e.NewValue -eq [System.Windows.Forms.CheckState]::Checked) }
-        $selTotal = ($script:CheckedMap2.Values | Where-Object { $_ -eq $true }).Count
-        $lblCount2.Text = "Selecionados: $selTotal"
-    })
+            param($s, $e)
+            $label = $chkList2.Items[$e.Index].ToString()
+            $drvObj = $script:RestoreDrivers2 | Where-Object { $_.DisplayLabel -eq $label } | Select-Object -First 1
+            if ($drvObj) { $script:CheckedMap2[$drvObj.FullPath] = ($e.NewValue -eq [System.Windows.Forms.CheckState]::Checked) }
+            $selTotal = ($script:CheckedMap2.Values | Where-Object { $_ -eq $true }).Count
+            $lblCount2.Text = "Selecionados: $selTotal"
+        })
     $cmbCat2.OnSelect({ & $refreshList2 })
     $btnMarkAll2.Add_Click({
-        $catFilter = $cmbCat2.SelectedItem.ToString()
-        foreach ($d in $script:RestoreDrivers2) { if ($catFilter -eq "Todos" -or $d.Category -eq $catFilter) { $script:CheckedMap2[$d.FullPath] = $true } }
-        & $refreshList2
-    })
+            $catFilter = $cmbCat2.SelectedItem.ToString()
+            foreach ($d in $script:RestoreDrivers2) { if ($catFilter -eq "Todos" -or $d.Category -eq $catFilter) { $script:CheckedMap2[$d.FullPath] = $true } }
+            & $refreshList2
+        })
     $btnUnmarkAll2.Add_Click({
-        $catFilter = $cmbCat2.SelectedItem.ToString()
-        foreach ($d in $script:RestoreDrivers2) { if ($catFilter -eq "Todos" -or $d.Category -eq $catFilter) { $script:CheckedMap2[$d.FullPath] = $false } }
-        & $refreshList2
-    })
+            $catFilter = $cmbCat2.SelectedItem.ToString()
+            foreach ($d in $script:RestoreDrivers2) { if ($catFilter -eq "Todos" -or $d.Category -eq $catFilter) { $script:CheckedMap2[$d.FullPath] = $false } }
+            & $refreshList2
+        })
 
     $btnBrowse2.Add_Click({
-        $fbd = New-Object System.Windows.Forms.FolderBrowserDialog
-        $fbd.Description = "Selecione a pasta de backup criada pelo $($script:ToolName)"
-        if ($fbd.ShowDialog() -eq "OK") {
-            $res = Get-BackupDriversFromFolder -FolderPath $fbd.SelectedPath
-            if (-not $res.Valid) {
-                [System.Windows.Forms.MessageBox]::Show($res.Reason, "Backup Inv$([char]0x00E1)lido", "OK", "Warning") | Out-Null
-                return
+            $fbd = New-Object System.Windows.Forms.FolderBrowserDialog
+            $fbd.Description = "Selecione a pasta de backup criada pelo $($script:ToolName)"
+            if ($fbd.ShowDialog() -eq "OK") {
+                $res = Get-BackupDriversFromFolder -FolderPath $fbd.SelectedPath
+                if (-not $res.Valid) {
+                    [System.Windows.Forms.MessageBox]::Show($res.Reason, "Backup Inv$([char]0x00E1)lido", "OK", "Warning") | Out-Null
+                    return
+                }
+                $txtSrc2.Text = $res.ResolvedFolder
+                $script:RestoreDrivers2 = $res.Drivers
+                $script:CheckedMap2 = @{}
+                & $refreshList2
+                $btnRestoreAll.Enabled = ($script:RestoreDrivers2.Count -gt 0)
+                $btnRestoreSel.Enabled = ($script:RestoreDrivers2.Count -gt 0)
+                $txtOut2.Text = "Backup validado! $($script:RestoreDrivers2.Count) pacote(s) encontrado(s) em $($res.ResolvedFolder)."
             }
-            $txtSrc2.Text = $res.ResolvedFolder
-            $script:RestoreDrivers2 = $res.Drivers
-            $script:CheckedMap2 = @{}
-            & $refreshList2
-            $btnRestoreAll.Enabled = ($script:RestoreDrivers2.Count -gt 0)
-            $btnRestoreSel.Enabled = ($script:RestoreDrivers2.Count -gt 0)
-            $txtOut2.Text = "Backup validado! $($script:RestoreDrivers2.Count) pacote(s) encontrado(s) em $($res.ResolvedFolder)."
-        }
-    })
+        })
 
     $timer2 = New-Object System.Windows.Forms.Timer; $timer2.Interval = 300
     $script:Proc2 = $null; $script:TmpOut2 = $null; $script:TmpErr2 = $null; $script:TmpBat2 = $null
@@ -2467,7 +2509,8 @@ function Show-DriverBackupGUI {
         if ($Mode -eq "ALL") {
             $folder = $txtSrc2.Text
             $script:Proc2 = Start-Process -FilePath "pnputil.exe" -ArgumentList "/add-driver `"$folder\*.inf`" /subdirs /install" -RedirectStandardOutput $script:TmpOut2 -RedirectStandardError $script:TmpErr2 -NoNewWindow -PassThru
-        } else {
+        }
+        else {
             $script:TmpBat2 = [System.IO.Path]::ChangeExtension([System.IO.Path]::GetTempFileName(), ".cmd")
             $cmds = @("@echo off") + ($InfPaths | ForEach-Object { "pnputil.exe /add-driver `"$_`" /install" })
             [System.IO.File]::WriteAllLines($script:TmpBat2, $cmds, [System.Text.Encoding]::GetEncoding(850))
@@ -2478,29 +2521,29 @@ function Show-DriverBackupGUI {
 
     $btnRestoreAll.Add_Click({ & $startRestore -Mode "ALL" -InfPaths @() })
     $btnRestoreSel.Add_Click({
-        $sel = ($script:RestoreDrivers2 | Where-Object { $script:CheckedMap2[$_.FullPath] -eq $true }).FullPath
-        if (-not $sel -or $sel.Count -eq 0) {
-            [System.Windows.Forms.MessageBox]::Show("Marque pelo menos um driver para restaurar.", "Aviso", "OK", "Information") | Out-Null; return
-        }
-        & $startRestore -Mode "SEL" -InfPaths $sel
-    })
+            $sel = ($script:RestoreDrivers2 | Where-Object { $script:CheckedMap2[$_.FullPath] -eq $true }).FullPath
+            if (-not $sel -or $sel.Count -eq 0) {
+                [System.Windows.Forms.MessageBox]::Show("Marque pelo menos um driver para restaurar.", "Aviso", "OK", "Information") | Out-Null; return
+            }
+            & $startRestore -Mode "SEL" -InfPaths $sel
+        })
 
     $timer2.Add_Tick({
-        if ($script:Proc2 -and (-not $script:Proc2.HasExited)) {
-            $progFill2.Width = if ($progFill2.Width -lt ($progBg2.Width - 32)) { $progFill2.Width + 14 } else { 60 }
-        }
-        if ($script:Proc2 -and $script:Proc2.HasExited) {
-            $timer2.Stop()
-            $exitCode = $script:Proc2.ExitCode
-            $oemEnc = [System.Text.Encoding]::GetEncoding(850)
-            $out = if (Test-Path -LiteralPath $script:TmpOut2) { [System.IO.File]::ReadAllText($script:TmpOut2, $oemEnc) } else { "" }
-            $err = if (Test-Path -LiteralPath $script:TmpErr2) { [System.IO.File]::ReadAllText($script:TmpErr2, $oemEnc) } else { "" }
-            Remove-Item -LiteralPath $script:TmpOut2, $script:TmpErr2, $script:TmpBat2 -Force -ErrorAction SilentlyContinue
-            $progFill2.Width = 872
-            $btnRestoreAll.Enabled = $true; $btnRestoreSel.Enabled = $true; $btnBrowse2.Enabled = $true
-            $txtOut2.Text = "Restaura$([char]0x00E7)$([char]0x00E3)o finalizada (C$([char]0x00F3)digo: $exitCode).`r`n" + (($out + "`r`n" + $err).Trim())
-        }
-    })
+            if ($script:Proc2 -and (-not $script:Proc2.HasExited)) {
+                $progFill2.Width = if ($progFill2.Width -lt ($progBg2.Width - 32)) { $progFill2.Width + 14 } else { 60 }
+            }
+            if ($script:Proc2 -and $script:Proc2.HasExited) {
+                $timer2.Stop()
+                $exitCode = $script:Proc2.ExitCode
+                $oemEnc = [System.Text.Encoding]::GetEncoding(850)
+                $out = if (Test-Path -LiteralPath $script:TmpOut2) { [System.IO.File]::ReadAllText($script:TmpOut2, $oemEnc) } else { "" }
+                $err = if (Test-Path -LiteralPath $script:TmpErr2) { [System.IO.File]::ReadAllText($script:TmpErr2, $oemEnc) } else { "" }
+                Remove-Item -LiteralPath $script:TmpOut2, $script:TmpErr2, $script:TmpBat2 -Force -ErrorAction SilentlyContinue
+                $progFill2.Width = 872
+                $btnRestoreAll.Enabled = $true; $btnRestoreSel.Enabled = $true; $btnBrowse2.Enabled = $true
+                $txtOut2.Text = "Restaura$([char]0x00E7)$([char]0x00E3)o finalizada (C$([char]0x00F3)digo: $exitCode).`r`n" + (($out + "`r`n" + $err).Trim())
+            }
+        })
 
     # ==========================================================================
     # ABA 3: OTIMIZACAO WINDOWS (PERFIS MODULARES .PS1 + BUSCA + DEBLOAT)
@@ -2515,10 +2558,10 @@ function Show-DriverBackupGUI {
         $dlg.MaximizeBox = $true; $dlg.MinimizeBox = $false
         $dlg.BackColor = $bgMain; $dlg.ForeColor = $fgText; $dlg.Font = $fontNorm
         $dlg.Add_HandleCreated({
-            if ($isDark) {
-                try { $val = 1; [Win32Helper]::DwmSetWindowAttribute($dlg.Handle, [Win32Helper]::DWMWA_USE_IMMERSIVE_DARK_MODE, [ref]$val, 4) | Out-Null } catch {}
-            }
-        })
+                if ($isDark) {
+                    try { $val = 1; [Win32Helper]::DwmSetWindowAttribute($dlg.Handle, [Win32Helper]::DWMWA_USE_IMMERSIVE_DARK_MODE, [ref]$val, 4) | Out-Null } catch {}
+                }
+            })
         $lblHdr = New-Object System.Windows.Forms.Label
         $lblHdr.Text = "$ScriptTitle ($ScriptFileName)"; $lblHdr.Font = $fontSec; $lblHdr.ForeColor = $fgText
         $lblHdr.Location = New-Object System.Drawing.Point(16, 12); $lblHdr.Size = New-Object System.Drawing.Size(910, 22); $lblHdr.Anchor = "Top, Left, Right"
@@ -2623,7 +2666,8 @@ function Show-DriverBackupGUI {
                 $item = $script:FilteredProfiles3[$idx]; $rp.Visible = $true; $rp.Tag = $item; $rt.Text = $item.Title
                 $isSel = ($null -ne $script:SelectedProfile3 -and $script:SelectedProfile3.Name -eq $item.Name)
                 $rp.BackColor = if ($isSel) { $accent } else { $bgInput }; $rt.ForeColor = if ($isSel) { [System.Drawing.Color]::White } else { $fgText }
-            } else { $rp.Visible = $false; $rp.Tag = $null }
+            }
+            else { $rp.Visible = $false; $rp.Tag = $null }
         }
         $lblPageInfo3.Text = "$total perfil(is) encontrado(s)"; $lblPageNum3.Text = "P$([char]0x00E1)g. $($script:CurrentPage3 + 1)/$totalPages"; $btnPrevPage3.Enabled = ($script:CurrentPage3 -gt 0); $btnNextPage3.Enabled = (($script:CurrentPage3 + 1) -lt $totalPages)
     }
@@ -2644,7 +2688,8 @@ function Show-DriverBackupGUI {
             if ($script:OptimizationProfiles3.Count -gt 0) { $lblSource3.Text = "$($script:OptimizationProfiles3[0].Source) ($($script:OptimizationProfiles3.Count))"; $lblStatus3.Text = "Perfis carregados. Selecione um item na lista ou use as op$([char]0x00E7)$([char]0x00F5)es inferiores." }
             else { $lblProfileDesc3.Text = if ($script:OptimizationProfileLoadError) { $script:OptimizationProfileLoadError } else { "Nenhum arquivo .ps1 encontrado na pasta 'scripts'." }; $lblStatus3.Text = "Nenhum perfil encontrado." }
             $script:ProfilesInitialized3 = $true
-        } catch { $lblStatus3.Text = "Erro ao carregar perfis: $($_.Exception.Message)" } finally { $btnRefreshProfiles3.Enabled = $true }
+        }
+        catch { $lblStatus3.Text = "Erro ao carregar perfis: $($_.Exception.Message)" } finally { $btnRefreshProfiles3.Enabled = $true }
     }
     $txtSearch3.Add_TextChanged({ & $applyFilter3 })
     $btnClearSel3.Add_Click({ $script:SelectedProfile3 = $null; if ($txtSearch3.Text -ne "") { $txtSearch3.Text = "" }; & $updateDetails3; & $renderList3; $lblStatus3.Text = "Sele$([char]0x00E7)$([char]0x00E3)o limpa." })
@@ -2655,13 +2700,13 @@ function Show-DriverBackupGUI {
     $openAppsModal3 = { param([string]$InitGrp); $changed = Show-DebloatAppsModal -IsDark $isDark -BgMain $bgMain -BgCard $bgCard -BgInput $bgInput -BgConsole $bgConsole -FgText $fgText -FgMuted $fgMuted -BorderCol $borderCol -Accent $accent -FontSec $fontSec -FontNorm $fontNorm -AllMsApps $allMsApps3 -All3pApps $all3pApps3 -SelectedMsMap $script:SelectedMsMap3 -Selected3pMap $script:Selected3pMap3 -InitialGroup $InitGrp; if ($changed) { $msCnt = 0; foreach ($a in $allMsApps3) { if ($script:SelectedMsMap3[$a.Pattern]) { $msCnt++ } }; $tpCnt = 0; foreach ($a in $all3pApps3) { if ($script:Selected3pMap3[$a.Pattern]) { $tpCnt++ } }; $script:SyncingList3 = $true; $chkMsApps3.Checked = ($msCnt -gt 0); $chk3pApps3.Checked = ($tpCnt -gt 0); $script:SyncingList3 = $false; & $updateAppsUi3; $lblStatus3.Text = "Sele$([char]0x00E7)$([char]0x00E3)o de apps atualizada ($msCnt Microsoft, $tpCnt Terceiros)." } }
     $btnMsApps3.Add_Click({ & $openAppsModal3 -InitGrp "MS" }); $btn3pApps3.Add_Click({ & $openAppsModal3 -InitGrp "3P" })
     $btnRunOpt3.Add_Click({
-        $selProf = $script:SelectedProfile3; $profContent = if ($selProf) { [string]$selProf.Content } else { "" }; $profTitle = if ($selProf) { [string]$selProf.Title } else { "Otimizacoes Selecionadas" }
-        $selMs = @(); if ($chkMsApps3.Checked) { foreach ($a in $allMsApps3) { if ($script:SelectedMsMap3[$a.Pattern]) { $selMs += $a.Pattern } } }
-        $sel3p = @(); if ($chk3pApps3.Checked) { foreach ($a in $all3pApps3) { if ($script:Selected3pMap3[$a.Pattern]) { $sel3p += $a.Pattern } } }
-        if (-not $selProf -and $selMs.Count -eq 0 -and $sel3p.Count -eq 0 -and -not $chkMas3.Checked) { [System.Windows.Forms.MessageBox]::Show("Selecione um perfil ou marque alguma op$([char]0x00E7)$([char]0x00E3)o inferior.", "Aviso", "OK", "Warning") | Out-Null; return }
-        $resp = [System.Windows.Forms.MessageBox]::Show("O perfil selecionado e as op$([char]0x00E7)$([char]0x00F5)es marcadas ser$([char]0x00E3)o executados em uma nova janela do PowerShell.`r`n`r`nDeseja continuar?", "Confirmar Execu$([char]0x00E7)$([char]0x00E3)o", "YesNo", "Question"); if ($resp -ne [System.Windows.Forms.DialogResult]::Yes) { return }
-        try { $tempOpt = New-OptimizationScriptFile -ProfileContent $profContent -ProfileTitle $profTitle -SelectedMsApps $selMs -MsCommandBody $appLists3.MicrosoftScript -Selected3pApps $sel3p -TpCommandBody $appLists3.ThirdPartyScript -RunMas $chkMas3.Checked -RestartExplorer $chkRestartExp3.Checked; Start-Process powershell.exe -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-NoExit", "-File", $tempOpt); $lblStatus3.Text = "Nova janela do PowerShell iniciada!" } catch { [System.Windows.Forms.MessageBox]::Show("Erro ao iniciar execu$([char]0x00E7)$([char]0x00E3)o: $($_.Exception.Message)", "Erro", "OK", "Error") | Out-Null }
-   })
+            $selProf = $script:SelectedProfile3; $profContent = if ($selProf) { [string]$selProf.Content } else { "" }; $profTitle = if ($selProf) { [string]$selProf.Title } else { "Otimizacoes Selecionadas" }
+            $selMs = @(); if ($chkMsApps3.Checked) { foreach ($a in $allMsApps3) { if ($script:SelectedMsMap3[$a.Pattern]) { $selMs += $a.Pattern } } }
+            $sel3p = @(); if ($chk3pApps3.Checked) { foreach ($a in $all3pApps3) { if ($script:Selected3pMap3[$a.Pattern]) { $sel3p += $a.Pattern } } }
+            if (-not $selProf -and $selMs.Count -eq 0 -and $sel3p.Count -eq 0 -and -not $chkMas3.Checked) { [System.Windows.Forms.MessageBox]::Show("Selecione um perfil ou marque alguma op$([char]0x00E7)$([char]0x00E3)o inferior.", "Aviso", "OK", "Warning") | Out-Null; return }
+            $resp = [System.Windows.Forms.MessageBox]::Show("O perfil selecionado e as op$([char]0x00E7)$([char]0x00F5)es marcadas ser$([char]0x00E3)o executados em uma nova janela do PowerShell.`r`n`r`nDeseja continuar?", "Confirmar Execu$([char]0x00E7)$([char]0x00E3)o", "YesNo", "Question"); if ($resp -ne [System.Windows.Forms.DialogResult]::Yes) { return }
+            try { $tempOpt = New-OptimizationScriptFile -ProfileContent $profContent -ProfileTitle $profTitle -SelectedMsApps $selMs -MsCommandBody $appLists3.MicrosoftScript -Selected3pApps $sel3p -TpCommandBody $appLists3.ThirdPartyScript -RunMas $chkMas3.Checked -RestartExplorer $chkRestartExp3.Checked; Start-Process powershell.exe -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $tempOpt); $lblStatus3.Text = "Nova janela do PowerShell iniciada!" } catch { [System.Windows.Forms.MessageBox]::Show("Erro ao iniciar execu$([char]0x00E7)$([char]0x00E3)o: $($_.Exception.Message)", "Erro", "OK", "Error") | Out-Null }  
+        })
     & $updateAppsUi3
 
     # ==========================================================================
@@ -2726,7 +2771,8 @@ function Show-DriverBackupGUI {
             $Row.Button.ForeColor = $fgText
             $Row.Button.FlatAppearance.BorderSize = 1
             $Row.Button.FlatAppearance.BorderColor = $borderCol
-        } else {
+        }
+        else {
             $Row.Badge.Text = $Row.Tweak.DefaultLabel
             $Row.Badge.ForeColor = $fgMuted
             $Row.Button.Text = $Row.Tweak.EnableText
@@ -2779,40 +2825,42 @@ function Show-DriverBackupGUI {
         }
         $btnA.Tag = $rowObj
         $btnA.Add_Click({
-            param($s, $e)
-            $r = $s.Tag
-            try {
-                if ($r.IsActive) {
-                    & $r.Tweak.DisableScript
-                    $acao = "restaurado para o padr$([char]0x00E3)o"
-                } else {
-                    & $r.Tweak.EnableScript
-                    $acao = "ativado"
+                param($s, $e)
+                $r = $s.Tag
+                try {
+                    if ($r.IsActive) {
+                        & $r.Tweak.DisableScript
+                        $acao = "restaurado para o padr$([char]0x00E3)o"
+                    }
+                    else {
+                        & $r.Tweak.EnableScript
+                        $acao = "ativado"
+                    }
+                    & $updateUiRow4 -Row $r
+                    $extra = if ($r.Tweak.RequiresExplorerRestart) { " (clique em 'Reiniciar Explorer' para aplicar)." } else { "." }
+                    $lblStatus4.Text = "$($r.Tweak.Name): $acao$extra"
                 }
-                & $updateUiRow4 -Row $r
-                $extra = if ($r.Tweak.RequiresExplorerRestart) { " (clique em 'Reiniciar Explorer' para aplicar)." } else { "." }
-                $lblStatus4.Text = "$($r.Tweak.Name): $acao$extra"
-            } catch {
-                $lblStatus4.Text = "Erro ao alterar '$($r.Tweak.Name)': $($_.Exception.Message)"
-            }
-        })
+                catch {
+                    $lblStatus4.Text = "Erro ao alterar '$($r.Tweak.Name)': $($_.Exception.Message)"
+                }
+            })
 
         $script:UiRows4 += $rowObj
         $rowY += 58
     }
 
     $btnRestartExp4.Add_Click({
-        $lblStatus4.Text = "Reiniciando Windows Explorer..."
-        Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
-        Start-Sleep -Milliseconds 300
-        Start-Process explorer.exe
-        $lblStatus4.Text = "Windows Explorer reiniciado! Altera$([char]0x00E7)$([char]0x00F5)es aplicadas."
-    })
+            $lblStatus4.Text = "Reiniciando Windows Explorer..."
+            Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Milliseconds 300
+            Start-Process explorer.exe
+            $lblStatus4.Text = "Windows Explorer reiniciado! Altera$([char]0x00E7)$([char]0x00F5)es aplicadas."
+        })
 
     $btnRefresh4.Add_Click({
-        & $refreshAllUi4
-        $lblStatus4.Text = "Status atualizado a partir do Registro do Windows."
-    })
+            & $refreshAllUi4
+            $lblStatus4.Text = "Status atualizado a partir do Registro do Windows."
+        })
 
     & $refreshAllUi4
 
@@ -3008,7 +3056,8 @@ function Show-DriverBackupGUI {
             $Btn.BackColor = $accent
             $Btn.ForeColor = [System.Drawing.Color]::White
             $Btn.FlatAppearance.BorderSize = 0
-        } else {
+        }
+        else {
             $Btn.BackColor = $bgInput
             $Btn.ForeColor = $fgText
             $Btn.FlatAppearance.BorderSize = 1
@@ -3025,16 +3074,16 @@ function Show-DriverBackupGUI {
         # 1. Energia
         $activeScheme = ""
         try { $activeScheme = (powercfg -getactivescheme) -join " " } catch {}
-        $isBal  = ($activeScheme -match "381b4222-f694-41f0-9685-ff5bb260df2e")
+        $isBal = ($activeScheme -match "381b4222-f694-41f0-9685-ff5bb260df2e")
         $isHigh = ($activeScheme -match "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c")
-        $isUlt  = ($activeScheme -match "e9a42b02-d5df-448d-aa00-03f14749eb61")
+        $isUlt = ($activeScheme -match "e9a42b02-d5df-448d-aa00-03f14749eb61")
         & $setToggleStyle5 -Btn $btnPowBal5  -IsSelected $isBal
         & $setToggleStyle5 -Btn $btnPowHigh5 -IsSelected $isHigh
         & $setToggleStyle5 -Btn $btnPowUlt5  -IsSelected $isUlt
         $lblPowerState5.Text = if ($isUlt) { "Atual: Desempenho M$([char]0x00E1)ximo" }
-                               elseif ($isHigh) { "Atual: Alto Desempenho" }
-                               elseif ($isBal) { "Atual: Equilibrado" }
-                               else { "Atual: Personalizado" }
+        elseif ($isHigh) { "Atual: Alto Desempenho" }
+        elseif ($isBal) { "Atual: Equilibrado" }
+        else { "Atual: Personalizado" }
 
         # 2. Windows Update
         $noAuto = $null; $deferF = $null
@@ -3045,9 +3094,9 @@ function Show-DriverBackupGUI {
         & $setToggleStyle5 -Btn $btnUpdSec5 -IsSelected ($updMode -eq "Security")
         & $setToggleStyle5 -Btn $btnUpdDis5 -IsSelected ($updMode -eq "Disable")
         $lblUpdState5.Text = switch ($updMode) {
-            "Disable"  { "Pol$([char]0x00ED)tica: Desativado" }
+            "Disable" { "Pol$([char]0x00ED)tica: Desativado" }
             "Security" { "Pol$([char]0x00ED)tica: Apenas Seguran$([char]0x00E7)a" }
-            default    { "Pol$([char]0x00ED)tica: Padr$([char]0x00E3)o do Windows" }
+            default { "Pol$([char]0x00ED)tica: Padr$([char]0x00E3)o do Windows" }
         }
 
         # 3. Defender
@@ -3056,11 +3105,13 @@ function Show-DriverBackupGUI {
             $mp = Get-MpComputerStatus -ErrorAction Stop
             $tamper = [bool]$mp.IsTamperProtected
             $rtDisabled = (-not [bool]$mp.RealTimeProtectionEnabled)
-        } catch {}
+        }
+        catch {}
         try {
             $pref = Get-MpPreference -ErrorAction Stop
             $cpuLim = [int]$pref.ScanAvgCPULoadFactor
-        } catch {}
+        }
+        catch {}
         $script:DefRealTimeDisabled5 = $rtDisabled
         $script:DefCpuLimited5 = ($cpuLim -gt 0 -and $cpuLim -le 25)
         $rtTxt = if ($rtDisabled) { "Desativada" } else { "Ativa" }
@@ -3075,7 +3126,7 @@ function Show-DriverBackupGUI {
         try { $hbVal = (Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power" -Name "HiberbootEnabled" -ErrorAction SilentlyContinue).HiberbootEnabled } catch {}
         $script:FastBootEnabled5 = ($hbVal -eq 1)
         $hibStr = if ($script:HibEnabled5) { "Ativa" } else { "Desativada" }
-        $fbStr  = if ($script:FastBootEnabled5) { "Ativa" } else { "Desativada" }
+        $fbStr = if ($script:FastBootEnabled5) { "Ativa" } else { "Desativada" }
         $lblExtraState5.Text = "Hiberna$([char]0x00E7)$([char]0x00E3)o: $hibStr  |  Inic. R$([char]0x00E1)pida: $fbStr"
         $btnHib5.Text = if ($script:HibEnabled5) { "Desativar Hiberna$([char]0x00E7)$([char]0x00E3)o" } else { "Ativar Hiberna$([char]0x00E7)$([char]0x00E3)o" }
         $btnFastBoot5.Text = if ($script:FastBootEnabled5) { "Desativar Inicializa$([char]0x00E7)$([char]0x00E3)o R$([char]0x00E1)pida" } else { "Ativar Inicializa$([char]0x00E7)$([char]0x00E3)o R$([char]0x00E1)pida" }
@@ -3097,110 +3148,114 @@ function Show-DriverBackupGUI {
     $btnPowUlt5.Add_Click({ & $activatePowerPlan5 -PlanName "Desempenho M$([char]0x00E1)ximo" -Guid "e9a42b02-d5df-448d-aa00-03f14749eb61" })
 
     $btnUpdDef5.Add_Click({
-        reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v "NoAutoUpdate" /f 2>$null | Out-Null
-        reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v "AUOptions" /f 2>$null | Out-Null
-        reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DeferFeatureUpdatesPeriodInDays" /f 2>$null | Out-Null
-        reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DeferQualityUpdatesPeriodInDays" /f 2>$null | Out-Null
-        Set-Service -Name "wuauserv" -StartupType Manual -ErrorAction SilentlyContinue
-        Start-Service -Name "wuauserv" -ErrorAction SilentlyContinue
-        & $refreshSystem5
-        $lblStatus5.Text = "Windows Update restaurado para o padr$([char]0x00E3)o."
-    })
+            reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v "NoAutoUpdate" /f 2>$null | Out-Null
+            reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v "AUOptions" /f 2>$null | Out-Null
+            reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DeferFeatureUpdatesPeriodInDays" /f 2>$null | Out-Null
+            reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DeferQualityUpdatesPeriodInDays" /f 2>$null | Out-Null
+            Set-Service -Name "wuauserv" -StartupType Manual -ErrorAction SilentlyContinue
+            Start-Service -Name "wuauserv" -ErrorAction SilentlyContinue
+            & $refreshSystem5
+            $lblStatus5.Text = "Windows Update restaurado para o padr$([char]0x00E3)o."
+        })
 
     $btnUpdSec5.Add_Click({
-        reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v "NoAutoUpdate" /f 2>$null | Out-Null
-        reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DeferFeatureUpdates" /t REG_DWORD /d 1 /f | Out-Null
-        reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DeferFeatureUpdatesPeriodInDays" /t REG_DWORD /d 365 /f | Out-Null
-        reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DeferQualityUpdates" /t REG_DWORD /d 1 /f | Out-Null
-        reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DeferQualityUpdatesPeriodInDays" /t REG_DWORD /d 4 /f | Out-Null
-        & $refreshSystem5
-        $lblStatus5.Text = "Windows Update configurado para Apenas Seguran$([char]0x00E7)a (adiamento de recursos)."
-    })
+            reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v "NoAutoUpdate" /f 2>$null | Out-Null
+            reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DeferFeatureUpdates" /t REG_DWORD /d 1 /f | Out-Null
+            reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DeferFeatureUpdatesPeriodInDays" /t REG_DWORD /d 365 /f | Out-Null
+            reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DeferQualityUpdates" /t REG_DWORD /d 1 /f | Out-Null
+            reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DeferQualityUpdatesPeriodInDays" /t REG_DWORD /d 4 /f | Out-Null
+            & $refreshSystem5
+            $lblStatus5.Text = "Windows Update configurado para Apenas Seguran$([char]0x00E7)a (adiamento de recursos)."
+        })
 
     $btnUpdDis5.Add_Click({
-        reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v "NoAutoUpdate" /t REG_DWORD /d 1 /f | Out-Null
-        reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v "AUOptions" /t REG_DWORD /d 1 /f | Out-Null
-        Stop-Service -Name "wuauserv" -Force -ErrorAction SilentlyContinue
-        Set-Service -Name "wuauserv" -StartupType Disabled -ErrorAction SilentlyContinue
-        & $refreshSystem5
-        $lblStatus5.Text = "Windows Update desativado."
-    })
+            reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v "NoAutoUpdate" /t REG_DWORD /d 1 /f | Out-Null
+            reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v "AUOptions" /t REG_DWORD /d 1 /f | Out-Null
+            Stop-Service -Name "wuauserv" -Force -ErrorAction SilentlyContinue
+            Set-Service -Name "wuauserv" -StartupType Disabled -ErrorAction SilentlyContinue
+            & $refreshSystem5
+            $lblStatus5.Text = "Windows Update desativado."
+        })
 
     $btnUpdCheck5.Add_Click({
-        Start-Process "ms-settings:windowsupdate-action"
-        $lblStatus5.Text = "Tela do Windows Update aberta para verifica$([char]0x00E7)$([char]0x00E3)o."
-    })
+            Start-Process "ms-settings:windowsupdate-action"
+            $lblStatus5.Text = "Tela do Windows Update aberta para verifica$([char]0x00E7)$([char]0x00E3)o."
+        })
 
     $btnUpdPause5.Add_Click({
-        reg add "HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "FlightSettingsMaxPauseDays" /t REG_DWORD /d 7300 /f | Out-Null
-        $lblStatus5.Text = "Limite de pausa do Windows Update estendido para 20 anos (7300 dias)."
-    })
+            reg add "HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "FlightSettingsMaxPauseDays" /t REG_DWORD /d 7300 /f | Out-Null
+            $lblStatus5.Text = "Limite de pausa do Windows Update estendido para 20 anos (7300 dias)."
+        })
 
     $btnDefToggle5.Add_Click({
-        try {
-            $newVal = (-not $script:DefRealTimeDisabled5)
-            Set-MpPreference -DisableRealtimeMonitoring $newVal -ErrorAction Stop
-            & $refreshSystem5
-            $lblStatus5.Text = if ($newVal) { "Prote$([char]0x00E7)$([char]0x00E3)o em Tempo Real desativada." } else { "Prote$([char]0x00E7)$([char]0x00E3)o em Tempo Real reativada." }
-        } catch {
-            $lblStatus5.Text = "Bloqueado pelo Tamper Protection. Abra 'Seguran$([char]0x00E7)a do Win' para desativar."
-        }
-    })
+            try {
+                $newVal = (-not $script:DefRealTimeDisabled5)
+                Set-MpPreference -DisableRealtimeMonitoring $newVal -ErrorAction Stop
+                & $refreshSystem5
+                $lblStatus5.Text = if ($newVal) { "Prote$([char]0x00E7)$([char]0x00E3)o em Tempo Real desativada." } else { "Prote$([char]0x00E7)$([char]0x00E3)o em Tempo Real reativada." }
+            }
+            catch {
+                $lblStatus5.Text = "Bloqueado pelo Tamper Protection. Abra 'Seguran$([char]0x00E7)a do Win' para desativar."
+            }
+        })
 
     $btnDefCpu5.Add_Click({
-        try {
-            $target = if ($script:DefCpuLimited5) { 50 } else { 25 }
-            Set-MpPreference -ScanAvgCPULoadFactor $target -ErrorAction Stop
-            & $refreshSystem5
-            $lblStatus5.Text = "Limite de CPU do Defender ajustado para $target%."
-        } catch {
-            $lblStatus5.Text = "Erro ao ajustar CPU do Defender: $($_.Exception.Message)"
-        }
-    })
+            try {
+                $target = if ($script:DefCpuLimited5) { 50 } else { 25 }
+                Set-MpPreference -ScanAvgCPULoadFactor $target -ErrorAction Stop
+                & $refreshSystem5
+                $lblStatus5.Text = "Limite de CPU do Defender ajustado para $target%."
+            }
+            catch {
+                $lblStatus5.Text = "Erro ao ajustar CPU do Defender: $($_.Exception.Message)"
+            }
+        })
 
     $btnDefScan5.Add_Click({
-        try {
-            Start-Process powershell.exe -ArgumentList @("-NoProfile", "-Command", "Write-Host 'Iniciando Varredura Rapida do Windows Defender...' -ForegroundColor Cyan; Start-MpScan -ScanType QuickScan; Write-Host 'Varredura concluida!' -ForegroundColor Green; Pause")
-            $lblStatus5.Text = "Varredura r$([char]0x00E1)pida iniciada em nova janela do PowerShell."
-        } catch {
-            $lblStatus5.Text = "Erro ao iniciar varredura."
-        }
-    })
+            try {
+                Start-Process powershell.exe -ArgumentList @("-NoProfile", "-Command", "Write-Host 'Iniciando Varredura Rapida do Windows Defender...' -ForegroundColor Cyan; Start-MpScan -ScanType QuickScan; Write-Host 'Varredura concluida!' -ForegroundColor Green; Pause")
+                $lblStatus5.Text = "Varredura r$([char]0x00E1)pida iniciada em nova janela do PowerShell."
+            }
+            catch {
+                $lblStatus5.Text = "Erro ao iniciar varredura."
+            }
+        })
 
     $btnDefOpen5.Add_Click({
-        Start-Process "windowsdefender:"
-        $lblStatus5.Text = "Seguran$([char]0x00E7)a do Windows aberta."
-    })
+            Start-Process "windowsdefender:"
+            $lblStatus5.Text = "Seguran$([char]0x00E7)a do Windows aberta."
+        })
 
     $btnHib5.Add_Click({
-        if ($script:HibEnabled5) { powercfg -h off | Out-Null } else { powercfg -h on | Out-Null }
-        & $refreshSystem5
-        $lblStatus5.Text = if ($script:HibEnabled5) { "Hiberna$([char]0x00E7)$([char]0x00E3)o ativada." } else { "Hiberna$([char]0x00E7)$([char]0x00E3)o desativada." }
-    })
+            if ($script:HibEnabled5) { powercfg -h off | Out-Null } else { powercfg -h on | Out-Null }
+            & $refreshSystem5
+            $lblStatus5.Text = if ($script:HibEnabled5) { "Hiberna$([char]0x00E7)$([char]0x00E3)o ativada." } else { "Hiberna$([char]0x00E7)$([char]0x00E3)o desativada." }
+        })
 
     $btnFastBoot5.Add_Click({
-        $v = if ($script:FastBootEnabled5) { 0 } else { 1 }
-        reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power" /v "HiberbootEnabled" /t REG_DWORD /d $v /f | Out-Null
-        & $refreshSystem5
-        $lblStatus5.Text = if ($v -eq 1) { "Inicializa$([char]0x00E7)$([char]0x00E3)o R$([char]0x00E1)pida ativada." } else { "Inicializa$([char]0x00E7)$([char]0x00E3)o R$([char]0x00E1)pida desativada." }
-    })
+            $v = if ($script:FastBootEnabled5) { 0 } else { 1 }
+            reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power" /v "HiberbootEnabled" /t REG_DWORD /d $v /f | Out-Null
+            & $refreshSystem5
+            $lblStatus5.Text = if ($v -eq 1) { "Inicializa$([char]0x00E7)$([char]0x00E3)o R$([char]0x00E1)pida ativada." } else { "Inicializa$([char]0x00E7)$([char]0x00E3)o R$([char]0x00E1)pida desativada." }
+        })
 
     $btnRestorePt5.Add_Click({
-        $lblStatus5.Text = "Criando Ponto de Restaura$([char]0x00E7)$([char]0x00E3)o... Aguarde..."
-        $form.Refresh()
-        try {
-            Enable-ComputerRestore -Drive $env:SystemDrive -ErrorAction SilentlyContinue
-            Checkpoint-Computer -Description "CLI-DriverBackup-Manual" -RestorePointType "MODIFY_SETTINGS" -ErrorAction Stop
-            $lblStatus5.Text = "Ponto de Restaura$([char]0x00E7)$([char]0x00E3)o criado com sucesso!"
-        } catch {
-            $lblStatus5.Text = "Aviso ao criar Ponto de Restaura$([char]0x00E7)$([char]0x00E3)o: $($_.Exception.Message)"
-        }
-    })
+            $lblStatus5.Text = "Criando Ponto de Restaura$([char]0x00E7)$([char]0x00E3)o... Aguarde..."
+            $form.Refresh()
+            try {
+                Enable-ComputerRestore -Drive $env:SystemDrive -ErrorAction SilentlyContinue
+                Checkpoint-Computer -Description "CLI-DriverBackup-Manual" -RestorePointType "MODIFY_SETTINGS" -ErrorAction Stop
+                $lblStatus5.Text = "Ponto de Restaura$([char]0x00E7)$([char]0x00E3)o criado com sucesso!"
+            }
+            catch {
+                $lblStatus5.Text = "Aviso ao criar Ponto de Restaura$([char]0x00E7)$([char]0x00E3)o: $($_.Exception.Message)"
+            }
+        })
 
     $btnRefresh5.Add_Click({
-        & $refreshSystem5
-        $lblStatus5.Text = "Status do sistema atualizado."
-    })
+            & $refreshSystem5
+            $lblStatus5.Text = "Status do sistema atualizado."
+        })
 
     & $refreshSystem5
 
@@ -3238,11 +3293,11 @@ function Show-DriverBackupGUI {
     $tabPanel6.Controls.Add($btnHwStress)
 
     # Sub-paineis (872 x 462)
-    $pnlHwCpu    = New-Object System.Windows.Forms.Panel; $pnlHwCpu.Location = New-Object System.Drawing.Point(0, 40); $pnlHwCpu.Size = New-Object System.Drawing.Size(872, 462); $pnlHwCpu.BackColor = $bgCard; $tabPanel6.Controls.Add($pnlHwCpu)
-    $pnlHwBoard  = New-Object System.Windows.Forms.Panel; $pnlHwBoard.Location = New-Object System.Drawing.Point(0, 40); $pnlHwBoard.Size = New-Object System.Drawing.Size(872, 462); $pnlHwBoard.BackColor = $bgCard; $pnlHwBoard.Visible = $false; $tabPanel6.Controls.Add($pnlHwBoard)
-    $pnlHwMem    = New-Object System.Windows.Forms.Panel; $pnlHwMem.Location = New-Object System.Drawing.Point(0, 40); $pnlHwMem.Size = New-Object System.Drawing.Size(872, 462); $pnlHwMem.BackColor = $bgCard; $pnlHwMem.Visible = $false; $tabPanel6.Controls.Add($pnlHwMem)
-    $pnlHwGpu    = New-Object System.Windows.Forms.Panel; $pnlHwGpu.Location = New-Object System.Drawing.Point(0, 40); $pnlHwGpu.Size = New-Object System.Drawing.Size(872, 462); $pnlHwGpu.BackColor = $bgCard; $pnlHwGpu.Visible = $false; $tabPanel6.Controls.Add($pnlHwGpu)
-    $pnlHwDisk   = New-Object System.Windows.Forms.Panel; $pnlHwDisk.Location = New-Object System.Drawing.Point(0, 40); $pnlHwDisk.Size = New-Object System.Drawing.Size(872, 462); $pnlHwDisk.BackColor = $bgCard; $pnlHwDisk.Visible = $false; $tabPanel6.Controls.Add($pnlHwDisk)
+    $pnlHwCpu = New-Object System.Windows.Forms.Panel; $pnlHwCpu.Location = New-Object System.Drawing.Point(0, 40); $pnlHwCpu.Size = New-Object System.Drawing.Size(872, 462); $pnlHwCpu.BackColor = $bgCard; $tabPanel6.Controls.Add($pnlHwCpu)
+    $pnlHwBoard = New-Object System.Windows.Forms.Panel; $pnlHwBoard.Location = New-Object System.Drawing.Point(0, 40); $pnlHwBoard.Size = New-Object System.Drawing.Size(872, 462); $pnlHwBoard.BackColor = $bgCard; $pnlHwBoard.Visible = $false; $tabPanel6.Controls.Add($pnlHwBoard)
+    $pnlHwMem = New-Object System.Windows.Forms.Panel; $pnlHwMem.Location = New-Object System.Drawing.Point(0, 40); $pnlHwMem.Size = New-Object System.Drawing.Size(872, 462); $pnlHwMem.BackColor = $bgCard; $pnlHwMem.Visible = $false; $tabPanel6.Controls.Add($pnlHwMem)
+    $pnlHwGpu = New-Object System.Windows.Forms.Panel; $pnlHwGpu.Location = New-Object System.Drawing.Point(0, 40); $pnlHwGpu.Size = New-Object System.Drawing.Size(872, 462); $pnlHwGpu.BackColor = $bgCard; $pnlHwGpu.Visible = $false; $tabPanel6.Controls.Add($pnlHwGpu)
+    $pnlHwDisk = New-Object System.Windows.Forms.Panel; $pnlHwDisk.Location = New-Object System.Drawing.Point(0, 40); $pnlHwDisk.Size = New-Object System.Drawing.Size(872, 462); $pnlHwDisk.BackColor = $bgCard; $pnlHwDisk.Visible = $false; $tabPanel6.Controls.Add($pnlHwDisk)
     $pnlHwStress = New-Object System.Windows.Forms.Panel; $pnlHwStress.Location = New-Object System.Drawing.Point(0, 40); $pnlHwStress.Size = New-Object System.Drawing.Size(872, 462); $pnlHwStress.BackColor = $bgMain; $pnlHwStress.Visible = $false; $tabPanel6.Controls.Add($pnlHwStress)
 
     # --- SUB-ABA 1: CPU (TEMPO REAL + INVENTARIO) ---
@@ -3328,120 +3383,122 @@ function Show-DriverBackupGUI {
 
     # Limpa a pasta temporaria automaticamente ao fechar a janela principal
     $pnlHwDisk.Add_HandleCreated({
-        $mainWin = $pnlHwDisk.FindForm()
-        if ($mainWin -and -not $script:CdiCleanupRegistered6) {
-            $script:CdiCleanupRegistered6 = $true
-            $mainWin.Add_FormClosing({
-                $cdiTemp = Join-Path $env:TEMP "CLI-Master-CrystalDiskInfo"
-                if (Test-Path -LiteralPath $cdiTemp) {
-                    Get-Process -Name "DiskInfo64", "DiskInfo32" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-                    Remove-Item -LiteralPath $cdiTemp -Recurse -Force -ErrorAction SilentlyContinue
-                }
-            })
-        }
-    })
+            $mainWin = $pnlHwDisk.FindForm()
+            if ($mainWin -and -not $script:CdiCleanupRegistered6) {
+                $script:CdiCleanupRegistered6 = $true
+                $mainWin.Add_FormClosing({
+                        $cdiTemp = Join-Path $env:TEMP "CLI-Master-CrystalDiskInfo"
+                        if (Test-Path -LiteralPath $cdiTemp) {
+                            Get-Process -Name "DiskInfo64", "DiskInfo32" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+                            Remove-Item -LiteralPath $cdiTemp -Recurse -Force -ErrorAction SilentlyContinue
+                        }
+                    })
+            }
+        })
 
     $btnCrystalDisk6.Add_Click({
-        $exeName    = if ([Environment]::Is64BitOperatingSystem) { "DiskInfo64.exe" } else { "DiskInfo32.exe" }
-        $extractDir = Join-Path $env:TEMP "CLI-Master-CrystalDiskInfo"
+            $exeName = if ([Environment]::Is64BitOperatingSystem) { "DiskInfo64.exe" } else { "DiskInfo32.exe" }
+            $extractDir = Join-Path $env:TEMP "CLI-Master-CrystalDiskInfo"
 
-        # 1. Se ja foi extraido nesta sessao, abre na hora sem modal
-        $cachedExe = Get-ChildItem -Path $extractDir -Filter $exeName -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($cachedExe) {
-            $lblStatus6.Text = "Abrindo CrystalDiskInfo..."
-            Start-Process -FilePath $cachedExe.FullName
-            return
-        }
-
-        # 2. Cria janela modal de carregamento
-        $btnCrystalDisk6.Enabled = $false
-        $ownerForm = $pnlHwDisk.FindForm()
-
-        $modal = New-Object System.Windows.Forms.Form
-        $modal.Text = "Carregando Ferramenta"
-        $modal.Size = New-Object System.Drawing.Size(400, 135)
-        $modal.FormBorderStyle = "FixedDialog"
-        $modal.ControlBox = $false
-        $modal.StartPosition = if ($ownerForm) { "CenterParent" } else { "CenterScreen" }
-        $modal.BackColor = $bgCard
-        $modal.TopMost = $true
-
-        $lblModal = New-Object System.Windows.Forms.Label
-        $lblModal.Text = "Aguarde, preparando o CrystalDiskInfo..."
-        $lblModal.Font = $fontSec
-        $lblModal.ForeColor = $fgText
-        $lblModal.Location = New-Object System.Drawing.Point(20, 20)
-        $lblModal.Size = New-Object System.Drawing.Size(350, 24)
-        $modal.Controls.Add($lblModal)
-
-        $pbModal = New-Object System.Windows.Forms.ProgressBar
-        $pbModal.Style = "Marquee"
-        $pbModal.MarqueeAnimationSpeed = 25
-        $pbModal.Location = New-Object System.Drawing.Point(20, 54)
-        $pbModal.Size = New-Object System.Drawing.Size(345, 20)
-        $modal.Controls.Add($pbModal)
-
-        if ($ownerForm) { $modal.Show($ownerForm) } else { $modal.Show() }
-        [System.Windows.Forms.Application]::DoEvents()
-
-        try {
-            $baseDir  = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
-            $localZip = Join-Path $baseDir "tools\CrystalDiskInfo.zip"
-            $zipToUse = $null
-            $isTemp   = $false
-
-            if (Test-Path -LiteralPath $localZip) {
-                $lblModal.Text = "Aguarde, extraindo pacote local (tools)..."
-                [System.Windows.Forms.Application]::DoEvents()
-                $zipToUse = $localZip
-            } else {
-                $lblModal.Text = "Aguarde, baixando do reposit$([char]0x00F3)rio GitHub..."
-                [System.Windows.Forms.Application]::DoEvents()
-
-            $zipToUse = Join-Path $env:TEMP "CrystalDiskInfo_Repo.zip"
-            $ghSub    = "raw"
-            $ghDom    = "githubusercontent.com"
-            $ghPath   = "marllonferreira/CLI-Master-Win/main/tools/CrystalDiskInfo.zip"
-            $repoUrl  = "https://$ghSub.$ghDom/$ghPath"
-
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-            Invoke-WebRequest -Uri $repoUrl -OutFile $zipToUse -UseBasicParsing -ErrorAction Stop
-            $isTemp = $true
-
+            # 1. Se ja foi extraido nesta sessao, abre na hora sem modal
+            $cachedExe = Get-ChildItem -Path $extractDir -Filter $exeName -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($cachedExe) {
+                $lblStatus6.Text = "Abrindo CrystalDiskInfo..."
+                Start-Process -FilePath $cachedExe.FullName
+                return
             }
 
-            $lblModal.Text = "Aguarde, descompactando arquivos..."
+            # 2. Cria janela modal de carregamento
+            $btnCrystalDisk6.Enabled = $false
+            $ownerForm = $pnlHwDisk.FindForm()
+
+            $modal = New-Object System.Windows.Forms.Form
+            $modal.Text = "Carregando Ferramenta"
+            $modal.Size = New-Object System.Drawing.Size(400, 135)
+            $modal.FormBorderStyle = "FixedDialog"
+            $modal.ControlBox = $false
+            $modal.StartPosition = if ($ownerForm) { "CenterParent" } else { "CenterScreen" }
+            $modal.BackColor = $bgCard
+            $modal.TopMost = $true
+
+            $lblModal = New-Object System.Windows.Forms.Label
+            $lblModal.Text = "Aguarde, preparando o CrystalDiskInfo..."
+            $lblModal.Font = $fontSec
+            $lblModal.ForeColor = $fgText
+            $lblModal.Location = New-Object System.Drawing.Point(20, 20)
+            $lblModal.Size = New-Object System.Drawing.Size(350, 24)
+            $modal.Controls.Add($lblModal)
+
+            $pbModal = New-Object System.Windows.Forms.ProgressBar
+            $pbModal.Style = "Marquee"
+            $pbModal.MarqueeAnimationSpeed = 25
+            $pbModal.Location = New-Object System.Drawing.Point(20, 54)
+            $pbModal.Size = New-Object System.Drawing.Size(345, 20)
+            $modal.Controls.Add($pbModal)
+
+            if ($ownerForm) { $modal.Show($ownerForm) } else { $modal.Show() }
             [System.Windows.Forms.Application]::DoEvents()
 
-            if (-not (Test-Path -LiteralPath $extractDir)) {
-                New-Item -Path $extractDir -ItemType Directory -Force | Out-Null
-            }
+            try {
+                $baseDir = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+                $localZip = Join-Path $baseDir "tools\CrystalDiskInfo.zip"
+                $zipToUse = $null
+                $isTemp = $false
 
-            Expand-Archive -Path $zipToUse -DestinationPath $extractDir -Force
-            if ($isTemp -and (Test-Path -LiteralPath $zipToUse)) {
-                Remove-Item -LiteralPath $zipToUse -Force -ErrorAction SilentlyContinue
-            }
+                if (Test-Path -LiteralPath $localZip) {
+                    $lblModal.Text = "Aguarde, extraindo pacote local (tools)..."
+                    [System.Windows.Forms.Application]::DoEvents()
+                    $zipToUse = $localZip
+                }
+                else {
+                    $lblModal.Text = "Aguarde, baixando do reposit$([char]0x00F3)rio GitHub..."
+                    [System.Windows.Forms.Application]::DoEvents()
 
-            $foundExe = Get-ChildItem -Path $extractDir -Filter $exeName -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-            $modal.Close()
-            $modal.Dispose()
+                    $zipToUse = Join-Path $env:TEMP "CrystalDiskInfo_Repo.zip"
+                    $ghSub = "raw"
+                    $ghDom = "githubusercontent.com"
+                    $ghPath = "marllonferreira/CLI-Master-Win/main/tools/CrystalDiskInfo.zip"
+                    $repoUrl = "https://$ghSub.$ghDom/$ghPath"
 
-            if ($foundExe) {
-                $lblStatus6.Text = "CrystalDiskInfo iniciado com sucesso."
-                Start-Process -FilePath $foundExe.FullName
-            } else {
-                throw "Execut$([char]0x00E1)vel $exeName n$([char]0x00E3)o encontrado dentro de tools\CrystalDiskInfo.zip."
+                    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+                    Invoke-WebRequest -Uri $repoUrl -OutFile $zipToUse -UseBasicParsing -ErrorAction Stop
+                    $isTemp = $true
+
+                }
+
+                $lblModal.Text = "Aguarde, descompactando arquivos..."
+                [System.Windows.Forms.Application]::DoEvents()
+
+                if (-not (Test-Path -LiteralPath $extractDir)) {
+                    New-Item -Path $extractDir -ItemType Directory -Force | Out-Null
+                }
+
+                Expand-Archive -Path $zipToUse -DestinationPath $extractDir -Force
+                if ($isTemp -and (Test-Path -LiteralPath $zipToUse)) {
+                    Remove-Item -LiteralPath $zipToUse -Force -ErrorAction SilentlyContinue
+                }
+
+                $foundExe = Get-ChildItem -Path $extractDir -Filter $exeName -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+                $modal.Close()
+                $modal.Dispose()
+
+                if ($foundExe) {
+                    $lblStatus6.Text = "CrystalDiskInfo iniciado com sucesso."
+                    Start-Process -FilePath $foundExe.FullName
+                }
+                else {
+                    throw "Execut$([char]0x00E1)vel $exeName n$([char]0x00E3)o encontrado dentro de tools\CrystalDiskInfo.zip."
+                }
             }
-        }
-        catch {
-            if ($modal -and -not $modal.IsDisposed) { $modal.Close(); $modal.Dispose() }
-            $lblStatus6.Text = "Falha ao abrir CrystalDiskInfo."
-            [System.Windows.Forms.MessageBox]::Show("N$([char]0x00E3)o foi poss$([char]0x00ED)vel iniciar o CrystalDiskInfo.`n`nDetalhe: $($_.Exception.Message)", "CrystalDiskInfo", "OK", "Warning")
-        }
-        finally {
-            $btnCrystalDisk6.Enabled = $true
-        }
-    })
+            catch {
+                if ($modal -and -not $modal.IsDisposed) { $modal.Close(); $modal.Dispose() }
+                $lblStatus6.Text = "Falha ao abrir CrystalDiskInfo."
+                [System.Windows.Forms.MessageBox]::Show("N$([char]0x00E3)o foi poss$([char]0x00ED)vel iniciar o CrystalDiskInfo.`n`nDetalhe: $($_.Exception.Message)", "CrystalDiskInfo", "OK", "Warning")
+            }
+            finally {
+                $btnCrystalDisk6.Enabled = $true
+            }
+        })
 
 
     # --- SUB-ABA 6: SENSORES & ESTRESSE DE CPU ---
@@ -3506,10 +3563,10 @@ function Show-DriverBackupGUI {
 
     $cmbStressMode6 = New-StyledComboBox -X 152 -Y 44 -Width 310 -Height 26 -BgInput $bgInput -FgText $fgText -BorderColor $borderCol -Accent $accent
     $cmbStressMode6.AddItems(@(
-        "Multi-Thread (100% - Todos os N$([char]0x00FA)cleos)",
-        "Multi-Thread (50% - Carga Moderada)",
-        "Single-Thread (1 Thread)"
-    ))
+            "Multi-Thread (100% - Todos os N$([char]0x00FA)cleos)",
+            "Multi-Thread (50% - Carga Moderada)",
+            "Single-Thread (1 Thread)"
+        ))
     $cmbStressMode6.SetIndex(0)
     $pnlStressCard6.Controls.Add($cmbStressMode6.Control)
 
@@ -3581,13 +3638,13 @@ function Show-DriverBackupGUI {
     $tabPanel6.Controls.Add($lblLoading6)
     $lblLoading6.BringToFront()
 
-    $script:HwInv6          = $null
-    $script:SensorEngine6   = $null
-    $script:HwInitialized6  = $false
-    $script:HwLoading6      = $false
-    $script:StressHandle6   = $null
-    $script:StressStartDt6  = $null
-    $script:PeakCpuTemp6    = $null
+    $script:HwInv6 = $null
+    $script:SensorEngine6 = $null
+    $script:HwInitialized6 = $false
+    $script:HwLoading6 = $false
+    $script:StressHandle6 = $null
+    $script:StressStartDt6 = $null
+    $script:PeakCpuTemp6 = $null
 
     $setStopButtonStyle6 = {
         param([bool]$Running)
@@ -3596,7 +3653,8 @@ function Show-DriverBackupGUI {
             $btnStressStop6.BackColor = [System.Drawing.Color]::FromArgb(200, 48, 48)
             $btnStressStop6.ForeColor = [System.Drawing.Color]::White
             $btnStressStop6.FlatAppearance.BorderSize = 0
-        } else {
+        }
+        else {
             $btnStressStop6.Enabled = $false
             $btnStressStop6.BackColor = $bgInput
             $btnStressStop6.ForeColor = $fgMuted
@@ -3608,19 +3666,19 @@ function Show-DriverBackupGUI {
     $switchHwSubTab = {
         param([int]$SubIdx)
         $script:CurrentHwSubTab = $SubIdx
-        $pnlHwCpu.Visible    = ($SubIdx -eq 1)
-        $pnlHwBoard.Visible  = ($SubIdx -eq 2)
-        $pnlHwMem.Visible    = ($SubIdx -eq 3)
-        $pnlHwGpu.Visible    = ($SubIdx -eq 4)
-        $pnlHwDisk.Visible   = ($SubIdx -eq 5)
+        $pnlHwCpu.Visible = ($SubIdx -eq 1)
+        $pnlHwBoard.Visible = ($SubIdx -eq 2)
+        $pnlHwMem.Visible = ($SubIdx -eq 3)
+        $pnlHwGpu.Visible = ($SubIdx -eq 4)
+        $pnlHwDisk.Visible = ($SubIdx -eq 5)
         $pnlHwStress.Visible = ($SubIdx -eq 6)
 
         $pairs = @(
-            @{ B = $btnHwCpu;    I = 1 },
-            @{ B = $btnHwBoard;  I = 2 },
-            @{ B = $btnHwMem;    I = 3 },
-            @{ B = $btnHwGpu;    I = 4 },
-            @{ B = $btnHwDisk;   I = 5 },
+            @{ B = $btnHwCpu; I = 1 },
+            @{ B = $btnHwBoard; I = 2 },
+            @{ B = $btnHwMem; I = 3 },
+            @{ B = $btnHwGpu; I = 4 },
+            @{ B = $btnHwDisk; I = 5 },
             @{ B = $btnHwStress; I = 6 }
         )
         foreach ($p in $pairs) {
@@ -3743,7 +3801,8 @@ function Show-DriverBackupGUI {
         if ($script:SensorEngine6.Available) {
             $lblSensSrc6.Text = "Motor: $($script:SensorEngine6.Source)"
             $lblStatus6.Text = "Hardware e sensores carregados."
-        } else {
+        }
+        else {
             $lblSensSrc6.Text = "Motor: Indispon$([char]0x00ED)vel (offline/sem DLL)"
             $txtSensors6.Text = "Sensores avan$([char]0x00E7)ados indispon$([char]0x00ED)veis neste ambiente ($($script:SensorEngine6.Error)).`r`nO invent$([char]0x00E1)rio completo e o teste de estresse continuam funcionando."
             $lblStatus6.Text = "Hardware carregado (sensores via DLL indispon$([char]0x00ED)veis)."
@@ -3761,21 +3820,22 @@ function Show-DriverBackupGUI {
     $script:HwBgAsync6 = $null
 
     $hwLoadTimer6.Add_Tick({
-        if ($script:HwBgAsync6 -and $script:HwBgAsync6.IsCompleted) {
-            $hwLoadTimer6.Stop()
-            $invRes = $null
-            try { $invRes = $script:HwBgPS6.EndInvoke($script:HwBgAsync6) | Select-Object -First 1 } catch {}
-            try { if ($script:HwBgPS6) { $script:HwBgPS6.Dispose() } } catch {}
-            $script:HwLoading6 = $false
-            if ($invRes) {
-                & $populateHardwareUI6 -inv $invRes
-            } else {
-                $lblLoading6.Visible = $false
-                $btnRefreshHw6.Enabled = $true
-                $lblStatus6.Text = "Falha ao ler informa$([char]0x00E7)$([char]0x00F5)es de hardware."
+            if ($script:HwBgAsync6 -and $script:HwBgAsync6.IsCompleted) {
+                $hwLoadTimer6.Stop()
+                $invRes = $null
+                try { $invRes = $script:HwBgPS6.EndInvoke($script:HwBgAsync6) | Select-Object -First 1 } catch {}
+                try { if ($script:HwBgPS6) { $script:HwBgPS6.Dispose() } } catch {}
+                $script:HwLoading6 = $false
+                if ($invRes) {
+                    & $populateHardwareUI6 -inv $invRes
+                }
+                else {
+                    $lblLoading6.Visible = $false
+                    $btnRefreshHw6.Enabled = $true
+                    $lblStatus6.Text = "Falha ao ler informa$([char]0x00E7)$([char]0x00F5)es de hardware."
+                }
             }
-        }
-    })
+        })
 
     $loadHardwareData6 = {
         if ($script:HwLoading6) { return }
@@ -3792,7 +3852,7 @@ function Show-DriverBackupGUI {
         $fnResMem = ${function:Resolve-MemoryTypeName}.ToString()
         $fnGetInv = ${function:Get-HardwareInventory}.ToString()
         [void]$ps.AddScript("function Resolve-MemoryTypeName { $fnResMem }`nfunction Get-HardwareInventory { $fnGetInv }`nGet-HardwareInventory")
-        $script:HwBgPS6    = $ps
+        $script:HwBgPS6 = $ps
         $script:HwBgAsync6 = $ps.BeginInvoke()
         $hwLoadTimer6.Start()
     }
@@ -3812,7 +3872,7 @@ function Show-DriverBackupGUI {
 
         if ($script:SensorEngine6 -and $script:SensorEngine6.Available) {
             $tStr = if ($null -ne $snap.CpuTemp) { "$($snap.CpuTemp) $([char]0x00B0)C" } else { "-- $([char]0x00B0)C" }
-			$uStr = if ($null -ne $snap.CpuLoadPct) { if ($null -ne $snap.CpuUtilPct) { "$($snap.CpuLoadPct) % (Win: $($snap.CpuUtilPct) %)" } else { "$($snap.CpuLoadPct) %" } } else { "-- %" }
+            $uStr = if ($null -ne $snap.CpuLoadPct) { if ($null -ne $snap.CpuUtilPct) { "$($snap.CpuLoadPct) % (Win: $($snap.CpuUtilPct) %)" } else { "$($snap.CpuLoadPct) %" } } else { "-- %" }
             $cStr = if ($null -ne $snap.CpuClockMHz) { "$($snap.CpuClockMHz) MHz" } else { "-- MHz" }
             $vStr = if ($null -ne $snap.CpuVoltage) { "$($snap.CpuVoltage) V" } else { "-- V" }
             $pStr = if ($null -ne $snap.CpuPowerW) { "$($snap.CpuPowerW) W" } else { "N/D" }
@@ -3846,7 +3906,7 @@ function Show-DriverBackupGUI {
                 if ($null -ne $snap.CpuClockMHz) { $lines += "Clock M$([char]0x00E9)dio N$([char]0x00FA)cleos : $($snap.CpuClockMHz) MHz" }
                 if ($snap.GpuName) { $lines += "GPU ($($snap.GpuName)): Temp $gT | Uso $gL | Clock $gC" }
                 if ($snap.DiskTemps.Count -gt 0) { $lines += "Discos: " + ($snap.DiskTemps -join "  |  ") }
-                if ($snap.FansRpm.Count -gt 0)   { $lines += "Ventoinhas: " + ($snap.FansRpm -join "  |  ") }
+                if ($snap.FansRpm.Count -gt 0) { $lines += "Ventoinhas: " + ($snap.FansRpm -join "  |  ") }
                 if ($lines.Count -eq 0) { $lines += "Aguardando leitura dos sensores..." }
                 $txtSensors6.Text = $lines -join "`r`n"
 
@@ -3863,7 +3923,8 @@ function Show-DriverBackupGUI {
                         $lblStressTimer6.ForeColor = [System.Drawing.Color]::FromArgb(235, 75, 75)
                         $lblStatus6.Text = "Estresse interrompido: CPU manteve >= 92 $([char]0x00B0)C por 3s ($($snap.CpuTemp) $([char]0x00B0)C)!"
                     }
-                } else {
+                }
+                else {
                     $script:ThermalOverTicks6 = 0
                 }
 
@@ -3874,104 +3935,106 @@ function Show-DriverBackupGUI {
     $sensorTimer6 = New-Object System.Windows.Forms.Timer
     $sensorTimer6.Interval = 1500
     $sensorTimer6.Add_Tick({
-        if (-not $tabPanel6.Visible -and -not $script:StressHandle6) { $sensorTimer6.Stop(); return }
-        if (-not $chkLiveSensors6.Checked -and -not $script:StressHandle6) { $sensorTimer6.Stop(); return }
+            if (-not $tabPanel6.Visible -and -not $script:StressHandle6) { $sensorTimer6.Stop(); return }
+            if (-not $chkLiveSensors6.Checked -and -not $script:StressHandle6) { $sensorTimer6.Stop(); return }
 
-        $scope = if ($script:StressHandle6) {
-            "All"
-        } else {
-            switch ($script:CurrentHwSubTab) {
-                1 { "Cpu" }
-                2 { "None" }
-                3 { "Memory" }
-                4 { "Gpu" }
-                5 { "Disk" }
-                6 { "All" }
-                default { "None" }
+            $scope = if ($script:StressHandle6) {
+                "All"
             }
-        }
-        if ($scope -ne "None") { & $updateLiveView6 -Scope $scope }
+            else {
+                switch ($script:CurrentHwSubTab) {
+                    1 { "Cpu" }
+                    2 { "None" }
+                    3 { "Memory" }
+                    4 { "Gpu" }
+                    5 { "Disk" }
+                    6 { "All" }
+                    default { "None" }
+                }
+            }
+            if ($scope -ne "None") { & $updateLiveView6 -Scope $scope }
 
-        if ($script:StressHandle6 -and $script:StressStartDt6) {
-            $el = (Get-Date) - $script:StressStartDt6
-            $tsStr = "{0:mm\:ss}" -f $el
-            $lblStressTimer6.Text = "Tempo: $tsStr  |  Ativo ($($script:StressHandle6.Threads) thread(s))"
-            $lblStressTimer6.ForeColor = $accentOk
-        }
-    })
+            if ($script:StressHandle6 -and $script:StressStartDt6) {
+                $el = (Get-Date) - $script:StressStartDt6
+                $tsStr = "{0:mm\:ss}" -f $el
+                $lblStressTimer6.Text = "Tempo: $tsStr  |  Ativo ($($script:StressHandle6.Threads) thread(s))"
+                $lblStressTimer6.ForeColor = $accentOk
+            }
+        })
 
     $chkLiveSensors6.Add_CheckedChanged({
-        if ($chkLiveSensors6.Checked) {
-            if ($script:HwInitialized6) { & $updateLiveView6 -Scope "All" }
-            $sensorTimer6.Start()
-            $lblStatus6.Text = "Monitoramento em tempo real ativado."
-        } else {
-            if (-not $script:StressHandle6) { $sensorTimer6.Stop() }
-            $lblStatus6.Text = "Monitoramento em tempo real pausado."
-        }
-    })
+            if ($chkLiveSensors6.Checked) {
+                if ($script:HwInitialized6) { & $updateLiveView6 -Scope "All" }
+                $sensorTimer6.Start()
+                $lblStatus6.Text = "Monitoramento em tempo real ativado."
+            }
+            else {
+                if (-not $script:StressHandle6) { $sensorTimer6.Stop() }
+                $lblStatus6.Text = "Monitoramento em tempo real pausado."
+            }
+        })
 
     $btnStressStart6.Add_Click({
-        $allT = [Environment]::ProcessorCount
-        $nThreads = switch ($cmbStressMode6.SelectedIndex) {
-            1 { [math]::Max(1, [int]($allT / 2)) }
-            2 { 1 }
-            default { $allT }
-        }
-        $script:PeakCpuTemp6 = $null
-        $script:StressStartDt6 = Get-Date
-        $script:StressHandle6 = Start-CpuStressWorkers -ThreadCount $nThreads
-        $btnStressStart6.Enabled = $false
-        & $setStopButtonStyle6 -Running $true
-        $lblStressTimer6.Text = "Tempo: 00:00  |  Ativo ($nThreads thread(s))"
-        $lblStatus6.Text = "Estresse de CPU iniciado ($nThreads thread(s))."
-        $sensorTimer6.Start()
-    })
+            $allT = [Environment]::ProcessorCount
+            $nThreads = switch ($cmbStressMode6.SelectedIndex) {
+                1 { [math]::Max(1, [int]($allT / 2)) }
+                2 { 1 }
+                default { $allT }
+            }
+            $script:PeakCpuTemp6 = $null
+            $script:StressStartDt6 = Get-Date
+            $script:StressHandle6 = Start-CpuStressWorkers -ThreadCount $nThreads
+            $btnStressStart6.Enabled = $false
+            & $setStopButtonStyle6 -Running $true
+            $lblStressTimer6.Text = "Tempo: 00:00  |  Ativo ($nThreads thread(s))"
+            $lblStatus6.Text = "Estresse de CPU iniciado ($nThreads thread(s))."
+            $sensorTimer6.Start()
+        })
 
     $btnStressStop6.Add_Click({
-        if ($script:StressHandle6) {
-            Stop-CpuStressWorkers -StressHandle $script:StressHandle6
-            $script:StressHandle6 = $null
-        }
-        $btnStressStart6.Enabled = $true
-        & $setStopButtonStyle6 -Running $false
-        $lblStressTimer6.Text = "Estado: Parado manualmente"
-        $lblStressTimer6.ForeColor = $fgMuted
-        $lblStatus6.Text = "Estresse de CPU encerrado."
-    })
+            if ($script:StressHandle6) {
+                Stop-CpuStressWorkers -StressHandle $script:StressHandle6
+                $script:StressHandle6 = $null
+            }
+            $btnStressStart6.Enabled = $true
+            & $setStopButtonStyle6 -Running $false
+            $lblStressTimer6.Text = "Estado: Parado manualmente"
+            $lblStressTimer6.ForeColor = $fgMuted
+            $lblStatus6.Text = "Estresse de CPU encerrado."
+        })
 
     $btnRefreshHw6.Add_Click({ & $loadHardwareData6 })
 
     $btnExportHw6.Add_Click({
-        if (-not $script:HwInitialized6) { & $loadHardwareData6 }
-        $sfd = New-Object System.Windows.Forms.SaveFileDialog
-        $sfd.Filter = "Texto (*.txt)|*.txt"
-        $sfd.FileName = "Relatorio-Hardware-$($env:COMPUTERNAME).txt"
-        if ($sfd.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-            $rep = @(
-                "$($script:ToolName) v$($script:ToolVersion) - Relat$([char]0x00F3)rio de Hardware",
-                "Data: $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss') | M$([char]0x00E1)quina: $($env:COMPUTERNAME)",
-                "",
-                $lblCpuLive6.Text, $txtHwCpu.Text, "",
-                $txtHwBoard.Text, "",
-                $lblMemLive6.Text, $txtHwMem.Text, "",
-                $lblGpuLive6.Text, $txtHwGpu.Text, "",
-                $txtHwDisk.Text, "",
-                "=== SENSORES ===",
-                "$($lblCpuTempLive6.Text) | $($lblCpuMaxLive6.Text) | $($lblCpuVoltLive6.Text)",
-                $txtSensors6.Text
-            ) -join "`r`n"
-            [System.IO.File]::WriteAllText($sfd.FileName, $rep, (New-Object System.Text.UTF8Encoding($true)))
-            $lblStatus6.Text = "Relat$([char]0x00F3)rio salvo em: $($sfd.FileName)"
-        }
-    })
+            if (-not $script:HwInitialized6) { & $loadHardwareData6 }
+            $sfd = New-Object System.Windows.Forms.SaveFileDialog
+            $sfd.Filter = "Texto (*.txt)|*.txt"
+            $sfd.FileName = "Relatorio-Hardware-$($env:COMPUTERNAME).txt"
+            if ($sfd.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                $rep = @(
+                    "$($script:ToolName) v$($script:ToolVersion) - Relat$([char]0x00F3)rio de Hardware",
+                    "Data: $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss') | M$([char]0x00E1)quina: $($env:COMPUTERNAME)",
+                    "",
+                    $lblCpuLive6.Text, $txtHwCpu.Text, "",
+                    $txtHwBoard.Text, "",
+                    $lblMemLive6.Text, $txtHwMem.Text, "",
+                    $lblGpuLive6.Text, $txtHwGpu.Text, "",
+                    $txtHwDisk.Text, "",
+                    "=== SENSORES ===",
+                    "$($lblCpuTempLive6.Text) | $($lblCpuMaxLive6.Text) | $($lblCpuVoltLive6.Text)",
+                    $txtSensors6.Text
+                ) -join "`r`n"
+                [System.IO.File]::WriteAllText($sfd.FileName, $rep, (New-Object System.Text.UTF8Encoding($true)))
+                $lblStatus6.Text = "Relat$([char]0x00F3)rio salvo em: $($sfd.FileName)"
+            }
+        })
 
     $cmbTheme.OnSelect({
-        $script:ThemeChoiceIndex = $cmbTheme.SelectedIndex
-        $script:InitialTabIndex  = $script:CurrentTabIndex
-        $script:RestartGui       = $true
-        $form.Close()
-    })
+            $script:ThemeChoiceIndex = $cmbTheme.SelectedIndex
+            $script:InitialTabIndex = $script:CurrentTabIndex
+            $script:RestartGui = $true
+            $form.Close()
+        })
 
     # ==========================================================================
     # TROCA DE ABAS E CARREGAMENTO INICIAL DOS DRIVERS
@@ -4005,7 +4068,8 @@ function Show-DriverBackupGUI {
         if ($TabIndex -eq 6) {
             if (-not $script:HwInitialized6) { & $loadHardwareData6 }
             elseif ($chkLiveSensors6.Checked) { $sensorTimer6.Start() }
-        } else {
+        }
+        else {
             if (-not $script:StressHandle6) { $sensorTimer6.Stop() }
         }
     }
@@ -4025,63 +4089,65 @@ function Show-DriverBackupGUI {
     $script:BgAsync = $null
 
     $loadTimer.Add_Tick({
-        if ($script:BgAsync -and (-not $script:BgAsync.IsCompleted)) {
-            $progFill1.Width = if ($progFill1.Width -lt ($progBg1.Width - 32)) { $progFill1.Width + 24 } else { 60 }
-            return
-        }
-        if ($script:BgAsync -and $script:BgAsync.IsCompleted) {
-            $loadTimer.Stop()
-            try {
-                $loaded = $script:BgPS.EndInvoke($script:BgAsync)
-                $script:AllDrivers1 = @($loaded)
-                foreach ($d in $script:AllDrivers1) { $script:CheckedMap1[$d.OriginalPath] = $true }
-            } catch {
-                $script:AllDrivers1 = @()
-            } finally {
-                if ($script:BgPS) { $script:BgPS.Dispose() }
+            if ($script:BgAsync -and (-not $script:BgAsync.IsCompleted)) {
+                $progFill1.Width = if ($progFill1.Width -lt ($progBg1.Width - 32)) { $progFill1.Width + 24 } else { 60 }
+                return
             }
-            $lblLoading1.Visible = $false
-            $progFill1.Width = 0
-            $btnStart1.Enabled = $true
-            & $refreshList1
-            $txtOut1.Text = "$($script:AllDrivers1.Count) driver(s) encontrado(s) e marcados. Clique em Iniciar Backup ou ajuste sua sele$([char]0x00E7)$([char]0x00E3)o."
-        }
-    })
+            if ($script:BgAsync -and $script:BgAsync.IsCompleted) {
+                $loadTimer.Stop()
+                try {
+                    $loaded = $script:BgPS.EndInvoke($script:BgAsync)
+                    $script:AllDrivers1 = @($loaded)
+                    foreach ($d in $script:AllDrivers1) { $script:CheckedMap1[$d.OriginalPath] = $true }
+                }
+                catch {
+                    $script:AllDrivers1 = @()
+                }
+                finally {
+                    if ($script:BgPS) { $script:BgPS.Dispose() }
+                }
+                $lblLoading1.Visible = $false
+                $progFill1.Width = 0
+                $btnStart1.Enabled = $true
+                & $refreshList1
+                $txtOut1.Text = "$($script:AllDrivers1.Count) driver(s) encontrado(s) e marcados. Clique em Iniciar Backup ou ajuste sua sele$([char]0x00E7)$([char]0x00E3)o."
+            }
+        })
 
     $btnLoadDrivers1.Add_Click({
-        $btnLoadDrivers1.Visible = $false
-        $lblLoading1.Visible     = $true
-        $progFill1.Width         = 40
-        $txtOut1.Text            = "Carregando drivers do sistema... Aguarde..."
+            $btnLoadDrivers1.Visible = $false
+            $lblLoading1.Visible = $true
+            $progFill1.Width = 40
+            $txtOut1.Text = "Carregando drivers do sistema... Aguarde..."
 
-        $rs = [runspacefactory]::CreateRunspace()
-        $rs.Open()
-        $ps = [powershell]::Create()
-        $ps.Runspace = $rs
-        $fnResolve = ${function:Resolve-DriverCategory}.ToString()
-        $fnGetDrv  = ${function:Get-ThirdPartyDrivers}.ToString()
-        [void]$ps.AddScript("function Resolve-DriverCategory { $fnResolve }`nfunction Get-ThirdPartyDrivers { $fnGetDrv }`nGet-ThirdPartyDrivers")
-        $script:BgPS    = $ps
-        $script:BgAsync = $ps.BeginInvoke()
-        $loadTimer.Start()
-    })
+            $rs = [runspacefactory]::CreateRunspace()
+            $rs.Open()
+            $ps = [powershell]::Create()
+            $ps.Runspace = $rs
+            $fnResolve = ${function:Resolve-DriverCategory}.ToString()
+            $fnGetDrv = ${function:Get-ThirdPartyDrivers}.ToString()
+            [void]$ps.AddScript("function Resolve-DriverCategory { $fnResolve }`nfunction Get-ThirdPartyDrivers { $fnGetDrv }`nGet-ThirdPartyDrivers")
+            $script:BgPS = $ps
+            $script:BgAsync = $ps.BeginInvoke()
+            $loadTimer.Start()
+        })
 
     $form.Add_Shown({
-        $form.TopMost = $true
-        $form.Activate()
-        $form.TopMost = $false
-        $form.ActiveControl = $null
+            $form.TopMost = $true
+            $form.Activate()
+            $form.TopMost = $false
+            $form.ActiveControl = $null
 
-        $btnStart1.Enabled = $false
-        $txtOut1.Text = "Clique em 'Carregar Lista de Drivers' ou acesse a aba Restaurar Drivers."
-    })
+            $btnStart1.Enabled = $false
+            $txtOut1.Text = "Clique em 'Carregar Lista de Drivers' ou acesse a aba Restaurar Drivers."
+        })
 
     $form.Add_FormClosed({
-        try { if ($sensorTimer6) { $sensorTimer6.Stop() } } catch {}
-        try { if ($script:StressHandle6) { Stop-CpuStressWorkers -StressHandle $script:StressHandle6 } } catch {}
-        try { if ($script:SensorEngine6 -and $script:SensorEngine6.Computer) { $script:SensorEngine6.Computer.Close() } } catch {}
-        if (-not $script:RestartGui) { [System.Environment]::Exit(0) }
-    })
+            try { if ($sensorTimer6) { $sensorTimer6.Stop() } } catch {}
+            try { if ($script:StressHandle6) { Stop-CpuStressWorkers -StressHandle $script:StressHandle6 } } catch {}
+            try { if ($script:SensorEngine6 -and $script:SensorEngine6.Computer) { $script:SensorEngine6.Computer.Close() } } catch {}
+            if (-not $script:RestartGui) { [System.Environment]::Exit(0) }
+        })
     [void]$form.ShowDialog()
 }
 
@@ -4090,11 +4156,13 @@ try {
         $script:RestartGui = $false
         Show-DriverBackupGUI
     } while ($script:RestartGui)
-} catch {
+}
+catch {
     try {
         $cPtr = [Win32Helper]::GetConsoleWindow()
         if ($cPtr -ne [IntPtr]::Zero) { [Win32Helper]::ShowWindow($cPtr, [Win32Helper]::SW_SHOW) | Out-Null }
-    } catch {}
+    }
+    catch {}
     $errMsg = "[ERRO CR$([char]0x00CD)TICO] $($_.Exception.Message)`r`n$($_.ScriptStackTrace)"
     try { $errMsg | Out-File -FilePath "$env:TEMP\driver-backup-error.log" -Encoding UTF8 -Force } catch {}
     Write-Host ""
